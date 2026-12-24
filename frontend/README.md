@@ -6,6 +6,14 @@ Server-rendered by Django: the views are in [../backend/](../backend/README.md) 
 and `viewer3d`), which loads this folder through `FRONTEND_DIR` in `backend/config/settings.py`.
 Nothing here is run on its own; start the backend and open http://127.0.0.1:8000/.
 
+## Design
+
+Dark theme taken from the FMDV illustration in `assets/3d/virus-illustration.jpg`: deep navy
+gradient with a faint molecular network (`static/img/network.svg`), translucent rounded panels,
+white bold headings, and the illustration's colours as accents: blue (activity, links), red
+(alerts, heart rate), green (normal), gold (temperature, SIMULATED), violet (alert markers on
+curves). Colours are CSS variables at the top of `static/css/app.css`.
+
 ## Layout
 
 | Path | Content |
@@ -41,7 +49,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 - Any logged-in user can change an alert status; every change records user, time and note.
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
 - Every page ends with: "This system detects anomalies… It does not make a diagnosis".
-- Map tiles: CARTO Voyager basemap (OpenStreetMap data; free for non-commercial use), internet needed.
+- Map tiles: CARTO Dark Matter basemap (OpenStreetMap data; free for non-commercial use), internet needed.
   The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
   JavaScript syntax checked with Node. **Not checked in a real browser yet** (look, map tiles,

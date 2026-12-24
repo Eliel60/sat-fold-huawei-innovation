@@ -11,10 +11,10 @@ Files shown on the `/3d/` page. Format of `catalog.json`: see `docs/DATA_CONTRAC
 
 Images can be zoomed; models can be rotated with the mouse or a finger.
 
-## Pending
+## Content
 
-- `virus-illustration.png` — the supplied virus illustration **has not been added yet**. Its
-  catalog entry already exists; until the file is copied here, `/3d/` shows it as "file missing".
-  Fill in its `credit` field (author / licence) when adding it.
+- `virus-illustration.jpg` — foot-and-mouth disease virus (FMDV) infographic supplied by the
+  project team (2026-12-24). Its `credit` field (author / licence) is still to be filled.
+  The site's dark design follows this illustration (see `frontend/README.md`).
 
 Illustrations are educational. They must not be presented as a diagnosis of any animal.

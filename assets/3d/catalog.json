@@ -2,11 +2,11 @@
   "items": [
     {
       "id": "virus-illustration",
-      "title": "Virus illustration",
+      "title": "Foot-and-mouth disease virus (FMDV): capsid, VP1 protein, mutation",
       "type": "image",
-      "file": "virus-illustration.png",
-      "description": "Educational illustration. Not related to any animal's condition.",
-      "credit": "to be filled"
+      "file": "virus-illustration.jpg",
+      "description": "Educational illustration (labels in French): capsid structure, VP1 surface protein, and how a mutation of the surface loop can escape antibodies. Not related to any animal's condition.",
+      "credit": "Supplied by the project team; author and licence to be filled"
     }
   ]
 }

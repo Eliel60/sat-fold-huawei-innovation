@@ -17,7 +17,7 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [ ] `simulator/`: fictional herd, 14 days of history, continuous stream, anomaly trigger.
 - [ ] `firmware/`: PlatformIO skeleton for the T-Beam, one module per sensor, fake-data mode.
 - [ ] `infra/`: docker-compose with MySQL 8.
-- [ ] `/3d/` page showing the supplied virus illustration.
+- [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; credit to be filled).
 
 **Done when:**
 - backend, simulator and AI tests pass;

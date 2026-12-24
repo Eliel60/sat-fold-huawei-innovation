@@ -5,10 +5,14 @@
   const statusEl = document.getElementById("chart-status");
   if (!root || !window.Chart) return;
 
+  // Dark theme: light text, faint grid.
+  Chart.defaults.color = "#a7b6cb";
+  Chart.defaults.borderColor = "rgba(143, 180, 230, 0.15)";
+
   const SERIES = [
-    { key: "temp_c", color: "#c2410c", digits: 1 },
-    { key: "activity", color: "#1d4ed8", digits: 3 },
-    { key: "heart_rate", color: "#7e22ce", digits: 0 },
+    { key: "temp_c", color: "#f0b84d", digits: 1 },
+    { key: "activity", color: "#4a8fe0", digits: 3 },
+    { key: "heart_rate", color: "#e5534b", digits: 0 },
   ];
 
   function timeLabel(ms, withDate) {
@@ -23,7 +27,7 @@
     afterDatasetsDraw(chart, _args, opts) {
       const { ctx, chartArea, scales } = chart;
       ctx.save();
-      ctx.strokeStyle = "#b42318";
+      ctx.strokeStyle = "#c46bff";
       ctx.setLineDash([6, 4]);
       ctx.lineWidth = 1.5;
       for (const t of opts.times || []) {

@@ -7,7 +7,7 @@
   const map = L.map(el, { scrollWheelZoom: false });
   // CARTO basemap (OpenStreetMap data). The volunteer-run tile.openstreetmap.org
   // servers block apps that do not meet their tile usage policy.
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
     maxZoom: 19,
     subdomains: "abcd",
     referrerPolicy: "strict-origin-when-cross-origin",
@@ -40,8 +40,8 @@
         const url = el.dataset.animalUrl.replace("TAG", encodeURIComponent(a.tag));
         L.circleMarker([p.lat, p.lon], {
           radius: a.has_open_alert ? 10 : 7,
-          color: a.has_open_alert ? "#b42318" : "#1f6f43",
-          fillColor: a.has_open_alert ? "#f04438" : "#32a467",
+          color: a.has_open_alert ? "#ffb3ae" : "#a9e8c3",
+          fillColor: a.has_open_alert ? "#e5534b" : "#3fb36f",
           fillOpacity: 0.85,
           weight: 2,
         })

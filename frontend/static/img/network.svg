@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="420" viewBox="0 0 480 420">
+  <!-- Faint molecular network drawn behind every page (decoration only). -->
+  <g fill="none" stroke="#8fb4e6" stroke-width="1.2" opacity="0.5">
+    <path d="M40 60 L95 30 L150 60 L150 120 L95 150 L40 120 Z"/>
+    <path d="M150 60 L205 30 L260 60 M150 120 L205 150 L205 215 M95 150 L95 215 L40 250"/>
+    <path d="M330 250 L385 220 L440 250 L440 310 L385 340 L330 310 Z"/>
+    <path d="M330 250 L275 220 L205 215 M385 340 L385 400 M440 250 L475 230"/>
+    <path d="M260 60 L320 95 L380 70"/>
+  </g>
+  <g fill="#8fb4e6" opacity="0.6">
+    <circle cx="40" cy="60" r="3"/><circle cx="95" cy="30" r="3"/><circle cx="150" cy="60" r="3"/>
+    <circle cx="150" cy="120" r="3"/><circle cx="95" cy="150" r="3"/><circle cx="40" cy="120" r="3"/>
+    <circle cx="205" cy="30" r="3"/><circle cx="260" cy="60" r="3"/><circle cx="205" cy="150" r="3"/>
+    <circle cx="205" cy="215" r="4"/><circle cx="95" cy="215" r="3"/><circle cx="40" cy="250" r="3"/>
+    <circle cx="330" cy="250" r="3"/><circle cx="385" cy="220" r="3"/><circle cx="440" cy="250" r="3"/>
+    <circle cx="440" cy="310" r="3"/><circle cx="385" cy="340" r="3"/><circle cx="330" cy="310" r="3"/>
+    <circle cx="275" cy="220" r="3"/><circle cx="385" cy="400" r="3"/><circle cx="320" cy="95" r="3"/>
+    <circle cx="380" cy="70" r="3"/>
+  </g>
+</svg>

@@ -184,7 +184,7 @@ Recipients: `ALERT_SMS_RECIPIENTS` in `.env` (comma-separated, E.164 format).
       "id": "virus-illustration",
       "title": "Virus illustration",
       "type": "image",
-      "file": "virus-illustration.png",
+      "file": "virus-illustration.jpg",
       "description": "Educational illustration.",
       "credit": "to be filled"
     }

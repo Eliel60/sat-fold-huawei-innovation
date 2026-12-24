@@ -91,4 +91,8 @@ def test_broken_catalog_json(client, settings, tmp_path):
 
 def test_real_repository_catalog_lists_virus_illustration(client):
     html = client.get("/3d/").content.decode()
-    assert "Virus illustration" in html
+    assert "Foot-and-mouth disease virus" in html
+    assert "/3d/files/virus-illustration.jpg" in html  # file present, not "file missing"
+    response = client.get("/3d/files/virus-illustration.jpg")
+    assert response.status_code == 200
+    assert response["Content-Type"] == "image/jpeg"
