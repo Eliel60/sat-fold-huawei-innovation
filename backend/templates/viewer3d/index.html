@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static assets %}
 {% block title %}3D and illustrations — Livestock Monitor{% endblock %}
 {% block content %}
 <section class="card">
@@ -61,5 +61,5 @@
 {% endblock %}
 {% block scripts %}
 <script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>
-<script src="{% static 'js/viewer3d.js' %}"></script>
+<script src="{% asset 'js/viewer3d.js' %}"></script>
 {% endblock %}

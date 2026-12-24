@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static assets %}
 {% block title %}Dashboard — Livestock Monitor{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
@@ -73,5 +73,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
-<script src="{% static 'js/dashboard-map.js' %}"></script>
+<script src="{% asset 'js/dashboard-map.js' %}"></script>
 {% endblock %}
