@@ -2,8 +2,9 @@
 
 Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovation track.
 
-> **Status:** specification written, implementation not started (see `docs/ROADMAP.md`).
-> Everything below describes the target of Phase 1 (local MVP).
+> **Status (2026-12-24):** backend ingestion (herd, telemetry, IoTDA push) and simulator are
+> implemented and tested; AI, scoring, alerts, dashboard, viewer3d, firmware and infra are not
+> started (see `docs/ROADMAP.md`).
 
 ## The idea
 
@@ -29,8 +30,9 @@ the outcome in the dashboard.
 ```
 
 Each cloud service has a `local` and a `huawei` implementation chosen in `.env`.
-Phase 1 runs entirely on a Windows PC with no cloud account; the `huawei` implementations raise
-`NotImplementedError` until Phase 3.
+Phase 1 runs entirely on a Windows PC with no cloud account. IoTDA reception is implemented
+(MQTTS from the simulator, HTTPS push to Django — setup in `infra/README.md`); the other
+`huawei` implementations raise `NotImplementedError` until Phase 3.
 
 | Service | `.env` variable | Local implementation |
 |---|---|---|

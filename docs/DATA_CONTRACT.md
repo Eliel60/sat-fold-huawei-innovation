@@ -60,8 +60,55 @@ sent as `null`, never as `0`.
 Deduplication is enforced by a **unique database constraint** on `message_id`, not only by a
 check in code, so concurrent duplicates are also stored once.
 
-In `IOT_BACKEND=huawei` mode, IoTDA data forwarding pushes to `POST /api/iotda/push/`; the
-Huawei adapter unwraps the IoTDA envelope into this same message. (Phase 3 — not implemented.)
+`/api/telemetry/` stays available in every mode (the simulator uploads history with it).
+
+### 2.1 Through Huawei Cloud IoTDA (`IOT_BACKEND=huawei`)
+
+1. The collar connects to IoTDA with **MQTT over TLS** (port 8883) and publishes the §1 message,
+   unchanged, as a **device message** on `$oc/devices/{iotda_device_id}/sys/messages/up`.
+   - Username = IoTDA device ID; ClientId = `{iotda_device_id}_0_0_{YYYYMMDDHH}` (UTC);
+     password = hex HMAC-SHA256 of the device secret, keyed with that timestamp. [1][2]
+   - The collar's IoTDA **node ID** is its `device_id` (`COL-0007`).
+2. An IoTDA **data forwarding rule** (data source "device message", target HTTP/HTTPS push)
+   POSTs a notification to `https://<public host>/api/iotda/push/`. [3][4]
+3. The backend checks the signature, extracts the message and stores it like §2.
+
+Notification received (fields used by the backend): [4]
+
+```json
+{
+  "resource": "device.message",
+  "event": "report",
+  "event_time": "20261224T093000Z",
+  "notify_data": {
+    "header": { "device_id": "<iotda device id>", "node_id": "COL-0007", "product_id": "..." },
+    "body": { "topic": "...", "content": "<the §1 message, as JSON text or object>" }
+  }
+}
+```
+
+Authentication of the push: [5] the rule has **signature enabled** and a **token** (3–32 letters
+and digits, = `IOTDA_PUSH_TOKEN`). IoTDA adds the headers `timestamp`, `nonce`, `signature`, with
+`signature = hex(SHA-256(concat(sort([token, timestamp, nonce]))))`.
+
+| Case | Status |
+|---|---|
+| Stored / duplicate / notification type not used (acknowledged, ignored) | `200` |
+| Bad or missing signature, `timestamp` older than `IOTDA_PUSH_MAX_SKEW_S` | `401` |
+| Invalid message, unknown collar, `node_id` ≠ `device_id` in content | `400` |
+| `IOTDA_PUSH_TOKEN` not set on the server | `503` |
+| `IOT_BACKEND` is not `huawei` | `404` |
+
+IoTDA requires `200 OK` within 15 s; a timeout or 5xx discards the message, and 10 consecutive
+failures block-list the URL (retried every 3 minutes). The target must use a certificate from a
+commercial CA (not self-signed). [5]
+
+Sources (Huawei Cloud documentation, read 2026-12-24):
+[1] https://support.huaweicloud.com/intl/en-us/devg-iothub/iot_02_0203.html (secret authentication) ·
+[2] https://support.huaweicloud.com/intl/en-us/api-iothub/iot_06_v5_3004.html (topics) ·
+[3] https://support.huaweicloud.com/intl/en-us/api-iothub/iot_06_v5_01303.html (rule action: `signature_enable`, `token`) ·
+[4] https://support.huaweicloud.com/intl/en-us/api-iothub/iot_06_v5_01205.html (device message notification) ·
+[5] https://support.huaweicloud.com/intl/en-us/usermanual-iothub/iot_01_0001.html (HTTP push, token signature, retry rules)
 
 ## 3. Herd registration (simulator / setup)
 

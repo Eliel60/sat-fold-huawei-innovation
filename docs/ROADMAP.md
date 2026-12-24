@@ -34,6 +34,8 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 
 ## Phase 3 — Huawei Cloud integration
 - IoTDA: device registration, MQTT from the collar, data forwarding to Django.
+  Done early (2026-12-24) for the simulator: MQTTS sending and HTTPS push reception, tested
+  locally; real IoTDA test pending (`infra/README.md`). Firmware MQTT still to do.
 - ModelArts: deploy the scoring model as an online service.
 - SMN: real SMS to the farmer.
 - OBS: model artifacts and 3D assets.

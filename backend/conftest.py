@@ -1,0 +1,53 @@
+import uuid
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from rest_framework.test import APIClient
+
+from herd.models import Animal, Collar
+
+INGEST_TOKEN = "test-ingest-token"
+PUSH_TOKEN = "testpushtoken01"
+
+
+@pytest.fixture(autouse=True)
+def _project_settings(settings):
+    settings.INGEST_TOKEN = INGEST_TOKEN
+    settings.IOTDA_PUSH_TOKEN = PUSH_TOKEN
+    settings.IOT_BACKEND = "huawei"
+    settings.IOTDA_PUSH_MAX_SKEW_S = 300
+
+
+@pytest.fixture
+def collar(db):
+    animal = Animal.objects.create(tag="0007", name="Daisy", simulated=True)
+    return Collar.objects.create(device_id="COL-0007", animal=animal)
+
+
+@pytest.fixture
+def api():
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Token {INGEST_TOKEN}")
+    return client
+
+
+@pytest.fixture
+def make_message():
+    def _make(**overrides):
+        msg = {
+            "schema_version": 1,
+            "message_id": str(uuid.uuid4()),
+            "device_id": "COL-0007",
+            "ts": (datetime.now(timezone.utc) - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "lat": 46.01,
+            "lon": 2.0,
+            "temp_c": 38.6,
+            "activity": 0.14,
+            "heart_rate": 64,
+            "battery_pct": 87,
+            "simulated": True,
+        }
+        msg.update(overrides)
+        return msg
+
+    return _make

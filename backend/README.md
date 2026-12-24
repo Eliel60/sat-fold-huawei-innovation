@@ -1,6 +1,9 @@
 # backend/ — Django + Django REST Framework
 
-> Status: planned (Phase 1). Not yet implemented.
+> Status (2026-12-24): **implemented** — settings, apps `herd` and `telemetry`, local ingestion
+> `POST /api/telemetry/`, registration `POST /api/herd/animals/`, IoTDA push reception
+> `POST /api/iotda/push/` (`services/iot/huawei.py`), admin. **Not yet implemented:** scoring,
+> alerts, dashboard, viewer3d, `train_model`.
 
 ## Layout
 
@@ -54,9 +57,16 @@ History uploads (timestamps in the past, sent before training) are stored withou
 python backend\manage.py migrate
 python backend\manage.py createsuperuser
 python backend\manage.py runserver
-python backend\manage.py train_model     # trains Isolation Forest on stored history
+python backend\manage.py train_model     # (not yet implemented)
 pytest backend
 ```
+
+## IoTDA push reception
+
+`POST /api/iotda/push/`, active when `IOT_BACKEND=huawei`. Format, signature and status codes:
+`docs/DATA_CONTRACT.md` §2.1. Setup with a public HTTPS tunnel: `infra/README.md`.
+Each accepted push is logged as `IoTDA push COL-0007: {'stored': 1, 'duplicates': 0}`.
+Measurements received this way have `source = iotda`.
 
 ## Settings from `.env`
 
