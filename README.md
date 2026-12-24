@@ -1,0 +1,88 @@
+# Livestock Monitor
+
+Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovation track.
+
+> **Status:** specification written, implementation not started (see `docs/ROADMAP.md`).
+> Everything below describes the target of Phase 1 (local MVP).
+
+## The idea
+
+A collar on each animal measures body temperature, activity, heart rate and GPS position.
+The measurements reach a Django backend, an AI model compares each animal with its own normal
+behaviour and returns an anomaly score, and when an anomaly persists the farmer receives an SMS
+with the animal's number and position. A vet or the farmer then examines the animal and records
+the outcome in the dashboard.
+
+**The system detects an anomaly; it never makes a diagnosis.**
+
+## Architecture
+
+```
+ Collar (LILYGO T-Beam)          Huawei Cloud (Phase 3)          Backend (Django)
+ ┌──────────────────┐  MQTT   ┌───────────┐  HTTP push   ┌───────────────────────────┐
+ │ GPS, temp, IMU,  │ ──────► │  IoTDA    │ ───────────► │ telemetry  (ingest, dedup) │
+ │ heart rate       │         └───────────┘              │ scoring ──► ModelArts / IF │
+ └──────────────────┘                                    │ alerts  ──► SMN (SMS)      │
+ Simulator (Phase 1) ─────────── HTTP POST ────────────► │ dashboard, viewer3d        │
+                                                         └───────────────────────────┘
+                                                           MySQL (prod) / SQLite (dev)
+```
+
+Each cloud service has a `local` and a `huawei` implementation chosen in `.env`
+(see `CLAUDE.md`). Phase 1 runs entirely on a Windows PC with no cloud account.
+
+## Sub-projects
+
+| Folder | What it is | README |
+|---|---|---|
+| `backend/` | Django + Django REST Framework | [backend/README.md](backend/README.md) |
+| `simulator/` | Fictional herd and message sender | [simulator/README.md](simulator/README.md) |
+| `ai/` | Features, Isolation Forest, autoencoder interface | [ai/README.md](ai/README.md) |
+| `firmware/` | PlatformIO project for the T-Beam collar | [firmware/README.md](firmware/README.md) |
+| `infra/` | docker-compose (MySQL) | [infra/README.md](infra/README.md) |
+| `assets/3d/` | Illustrations and 3D models for `/3d/` | [assets/3d/README.md](assets/3d/README.md) |
+
+The message format between all of them is defined in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
+
+## Quick start (Windows PowerShell) — target, not yet implemented
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env          # then edit .env
+
+python backend\manage.py migrate
+python backend\manage.py createsuperuser
+python backend\manage.py runserver   # keep this window open
+
+# in a second PowerShell window (venv activated)
+python -m simulator init-herd
+python -m simulator history --days 14
+python backend\manage.py train_model
+python -m simulator stream           # keep open
+
+# in a third window
+python -m simulator trigger --animal 7 --type fever
+```
+
+Dashboard: http://127.0.0.1:8000/ — 3D viewer: http://127.0.0.1:8000/3d/
+
+Tests: `pytest`
+
+## Performance
+
+No figure has been measured yet. Nothing in this repository should be read as a claim.
+
+| Metric | Value |
+|---|---|
+| Detection delay (anomaly onset → SMS) | to be measured |
+| False alerts per animal per month | to be measured |
+| Collar battery life | to be measured |
+| GPS position error | to be measured |
+| Message loss rate | to be measured |
+
+## Data and privacy
+
+- Simulated data is always flagged `simulated` and shown as **SIMULATED**.
+- Phone numbers and credentials live only in `.env` / the database, never in Git.

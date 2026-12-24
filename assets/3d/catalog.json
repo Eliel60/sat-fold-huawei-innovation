@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "virus-illustration",
+      "title": "Virus illustration",
+      "type": "image",
+      "file": "virus-illustration.png",
+      "description": "Educational illustration. Not related to any animal's condition.",
+      "credit": "to be filled"
+    }
+  ]
+}
