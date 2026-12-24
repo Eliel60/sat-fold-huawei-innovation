@@ -224,6 +224,31 @@ Recipients: `ALERT_SMS_RECIPIENTS` in `.env` (comma-separated, E.164 format).
 | `type` | yes | `image` (png, jpg, webp, svg — zoomable) or `model` (glb — rotatable) |
 | `file` | yes | path relative to `assets/3d/`, no `..` |
 | `description`, `credit` | no | |
+| `details` | no | models only: a `.json` file in `assets/3d/` (below). The first model with details is shown in the large viewer at the top of `/3d/`. |
+
+### Model details file
+
+```json
+{
+  "facts": [["Source", "PDB 1BBT"], ["Method", "X-ray crystallography, 2.6 Å"]],
+  "parts": [{"material": "VP1", "label": "VP1", "color": "#4a8fe0", "role": "Outer surface protein"}],
+  "variants": [
+    {"id": "full", "label": "Full capsid", "file": "fmdv-capsid.glb",
+     "hotspots": [{"id": "fivefold", "label": "5-fold axis", "text": "Five VP1 proteins meet here.",
+                   "position": [0.73, -0.09, 1.23], "normal": [0.53, 0.0, 0.85]}]},
+    {"id": "cutaway", "label": "Cut-away", "file": "fmdv-capsid-cutaway.glb", "hotspots": []}
+  ]
+}
+```
+
+- `parts[].material` is the name of a material in the `.glb`; clicking the part on the page dims
+  every other material.
+- `variants[].file` must be a `.glb` in `assets/3d/`; only files listed in the catalog (entry
+  files and variant files) are served.
+- `hotspots[].position` / `normal` are in model units (metres in glTF). Invalid hotspots are
+  skipped; an invalid details file is listed as a catalog problem and the model is shown in
+  the gallery instead.
+- File URLs carry `?v=<modification time>`: an updated file is fetched again despite the cache.
 
 Adding a file and a catalog entry is enough to show it on `/3d/`; no code change. An entry whose
 file is missing is shown as "file missing", not as an error page.

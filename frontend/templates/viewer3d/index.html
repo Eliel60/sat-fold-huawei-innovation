@@ -1,53 +1,135 @@
 {% extends "base.html" %}
 {% load static assets %}
-{% block title %}3D and illustrations — Livestock Monitor{% endblock %}
+{% block title %}3D structures and illustrations — Livestock Monitor{% endblock %}
 {% block content %}
-<section class="card">
-  <h1>Illustrations and 3D models</h1>
-  <p class="muted">Images: click to enlarge, then zoom with the wheel, a pinch or the + / − buttons, and drag to move.
-    3D models: drag (mouse or finger) to rotate, wheel or pinch to zoom.</p>
+{% if catalog.errors %}
+  <div class="error" role="alert">
+    <strong>catalog.json problems</strong> (entries skipped):
+    <ul>{% for e in catalog.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
 
-  {% if catalog.errors %}
-    <div class="error" role="alert">
-      <strong>catalog.json problems</strong> (entries skipped):
-      <ul>{% for e in catalog.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+{% if featured %}
+{% with d=featured.details %}
+<section class="structure" aria-labelledby="structure-title">
+  <div class="structure-stage" id="stage">
+    <model-viewer id="mv" src="{{ d.variants.0.url }}" alt="{{ featured.title }}"
+                  camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500"
+                  rotation-per-second="10deg" environment-image="neutral" exposure="1.15"
+                  tone-mapping="neutral" shadow-intensity="0" interaction-prompt="none"
+                  camera-orbit="0deg 75deg 105%" min-camera-orbit="auto auto 35%"
+                  max-camera-orbit="auto auto 250%" field-of-view="30deg">
+      {% for v in d.variants %}{% for h in v.hotspots %}
+        <button type="button" class="hotspot" slot="hotspot-{{ v.id }}-{{ h.id }}" data-variant="{{ v.id }}"
+                data-position="{{ h.position }}" data-normal="{{ h.normal }}"
+                data-visibility-attribute="visible" {% if not forloop.parentloop.first %}hidden{% endif %}
+                aria-label="{{ h.label }}: {{ h.text }}">
+          <span class="hotspot-dot" aria-hidden="true"></span>
+          <span class="hotspot-label"><strong>{{ h.label }}</strong><span>{{ h.text }}</span></span>
+        </button>
+      {% endfor %}{% endfor %}
+      <div class="mv-loading" slot="progress-bar">
+        <div class="mv-bar"><span id="mv-progress"></span></div>
+        <span class="mv-loading-text">Loading 3D structure…</span>
+      </div>
+    </model-viewer>
+
+    <div class="stage-toolbar" role="toolbar" aria-label="3D view controls">
+      <button type="button" class="tool" data-action="rotate" aria-pressed="true" title="Auto-rotate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4M5 4v5h5"/></svg><span>Rotate</span></button>
+      <button type="button" class="tool" data-action="labels" aria-pressed="true" title="Show labels">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10l4 5-4 5H4z"/></svg><span>Labels</span></button>
+      <button type="button" class="tool" data-action="reset" title="Reset view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Reset</span></button>
+      <button type="button" class="tool" data-action="snapshot" title="Save an image">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Image</span></button>
+      <button type="button" class="tool" data-action="fullscreen" title="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
     </div>
-  {% endif %}
+    <p class="stage-hint" aria-hidden="true">Drag to rotate · scroll or pinch to zoom · right-drag to move</p>
+  </div>
 
-  {% if catalog.items %}
+  <aside class="structure-panel">
+    <p class="eyebrow">Real 3D structure · PDB data</p>
+    <h1 id="structure-title">{{ featured.title }}</h1>
+    <p class="muted">{{ featured.description }}</p>
+
+    {% if d.variants|length > 1 %}
+    <div class="segmented" role="radiogroup" aria-label="View">
+      {% for v in d.variants %}
+        <button type="button" role="radio" data-variant="{{ v.id }}" data-src="{{ v.url }}"
+                aria-checked="{% if forloop.first %}true{% else %}false{% endif %}"
+                {% if not v.exists %}disabled title="File missing: assets/3d/{{ v.file }}"{% endif %}>{{ v.label }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if d.parts %}
+    <h2 class="panel-h">Proteins <span class="muted small">click to highlight</span></h2>
+    <ul class="legend-list">
+      {% for p in d.parts %}
+        <li>
+          <button type="button" class="legend-item" data-material="{{ p.material }}" aria-pressed="false">
+            <span class="swatch" style="--c: {{ p.color }}"></span>
+            <span><strong>{{ p.label }}</strong><span class="legend-role">{{ p.role }}</span></span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if d.facts %}
+    <h2 class="panel-h">Structure</h2>
+    <dl class="facts">
+      {% for fact in d.facts %}<div><dt>{{ fact.0 }}</dt><dd>{{ fact.1 }}</dd></div>{% endfor %}
+    </dl>
+    {% endif %}
+    {% if featured.credit %}<p class="credit">{{ featured.credit }}</p>{% endif %}
+    <p class="disclaimer">Educational. This structure is not related to any animal monitored by
+      this system, and the system makes no diagnosis.</p>
+  </aside>
+</section>
+{% endwith %}
+{% endif %}
+
+{% if others %}
+<section class="card" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">{% if featured %}Illustrations and other models{% else %}Illustrations and 3D models{% endif %}</h2>
+  <p class="muted">Images: click to enlarge, then zoom with the wheel, a pinch or the + / − buttons, and drag to move.
+    3D models: drag to rotate, wheel or pinch to zoom.</p>
   <div class="gallery">
-    {% for item in catalog.items %}
-      <article class="asset-card{% if item.type == "model" %} asset-model{% endif %}" id="{{ item.id }}">
+    {% for item in others %}
+      <article class="asset-card" id="{{ item.id }}">
         <div class="asset-media">
           {% if not item.exists %}
             <div class="missing" role="img" aria-label="File missing">
               File missing<br><code>assets/3d/{{ item.file }}</code>
             </div>
           {% elif item.type == "image" %}
-            <button type="button" class="zoom-open" data-src="{% url 'viewer3d:asset' item.file %}"
+            <button type="button" class="zoom-open" data-src="{{ item.url }}"
                     data-title="{{ item.title }}" aria-label="Enlarge {{ item.title }}">
-              <img src="{% url 'viewer3d:asset' item.file %}" alt="{{ item.title }}" loading="lazy">
+              <img src="{{ item.url }}" alt="{{ item.title }}" loading="lazy">
             </button>
           {% else %}
-            <model-viewer src="{% url 'viewer3d:asset' item.file %}" alt="{{ item.title }}"
-                          camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0"
-                          rotation-per-second="12deg" environment-image="neutral" exposure="1.1"
-                          shadow-intensity="0" tone-mapping="neutral" interaction-prompt="auto"
-                          min-camera-orbit="auto auto 20%" max-camera-orbit="auto auto 300%">
-            </model-viewer>
+            <model-viewer src="{{ item.url }}" alt="{{ item.title }}"
+                          camera-controls touch-action="pan-y" auto-rotate environment-image="neutral"
+                          tone-mapping="neutral" interaction-prompt="auto"></model-viewer>
           {% endif %}
         </div>
-        <h2>{{ item.title }}</h2>
+        <h3>{{ item.title }}</h3>
         {% if item.description %}<p>{{ item.description }}</p>{% endif %}
         {% if item.credit %}<p class="muted">Credit: {{ item.credit }}</p>{% endif %}
       </article>
     {% endfor %}
   </div>
-  {% else %}
-    <p class="muted">The catalog is empty. Add a file to <code>assets/3d/</code> and an entry to
-      <code>assets/3d/catalog.json</code>.</p>
-  {% endif %}
 </section>
+{% elif not featured %}
+<section class="card">
+  <h1>Illustrations and 3D models</h1>
+  <p class="muted">The catalog is empty. Add a file to <code>assets/3d/</code> and an entry to
+    <code>assets/3d/catalog.json</code>.</p>
+</section>
+{% endif %}
 
 <div id="zoom" class="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zoom-title">
   <div class="zoom-bar">
@@ -65,4 +147,5 @@
 {% block scripts %}
 <script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>
 <script src="{% asset 'js/viewer3d.js' %}"></script>
+{% if featured %}<script src="{% asset 'js/structure-viewer.js' %}"></script>{% endif %}
 {% endblock %}

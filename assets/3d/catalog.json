@@ -2,11 +2,12 @@
   "items": [
     {
       "id": "fmdv-capsid",
-      "title": "FMDV capsid: real 3D structure",
+      "title": "Foot-and-mouth disease virus capsid",
       "type": "model",
       "file": "fmdv-capsid.glb",
-      "description": "Complete virus shell (about 30 nm) rebuilt from the measured atom positions of PDB 1BBT: 60 copies of VP1 (blue), VP2 (green), VP3 (red) and VP4 (gold, inside). Molecular surface; the flexible GH loop of VP1 is not resolved in this structure. Educational, not related to any animal's condition.",
-      "credit": "Structure: PDB 1BBT, Acharya, Fry, Logan, Stuart (Acta Cryst. A 1993), RCSB PDB, CC0. Model built with assets/3d/tools/build_fmdv_capsid.py"
+      "description": "Real 3D structure of the virus shell, rebuilt from the measured atom positions of PDB 1BBT. Molecular surface coloured by protein. Switch to the cut-away to see the shell thickness and the inside. Educational, not related to any animal's condition.",
+      "credit": "Structure: PDB 1BBT, Acharya, Fry, Logan, Stuart (Acta Cryst. A 1993), RCSB PDB, CC0. Model built with assets/3d/tools/build_fmdv_capsid.py",
+      "details": "fmdv-capsid.details.json"
     },
     {
       "id": "virus-illustration",

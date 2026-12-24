@@ -31,9 +31,9 @@ def test_image_and_model_are_shown_without_code_change(client, assets):
         [("virus.png", PNG_1PX), ("models/cow.glb", b"glTF-fake")],
     )
     html = client.get("/3d/").content.decode()
-    assert "Virus illustration" in html and 'src="/3d/files/virus.png"' in html
+    assert "Virus illustration" in html and 'src="/3d/files/virus.png?v=' in html
     assert "zoom-open" in html
-    assert "<model-viewer" in html and 'src="/3d/files/models/cow.glb"' in html
+    assert "<model-viewer" in html and 'src="/3d/files/models/cow.glb?v=' in html
     assert "camera-controls" in html
 
     resp = client.get("/3d/files/virus.png")
@@ -106,3 +106,52 @@ def test_real_repository_catalog_serves_fmdv_capsid_model(client):
     assert response["Content-Type"] == "model/gltf-binary"
     head = b"".join(response.streaming_content)[:4] if response.streaming else response.content[:4]
     assert head == b"glTF"
+
+
+DETAILS = {
+    "facts": [["Source", "PDB 1BBT"]],
+    "parts": [{"material": "VP1", "label": "VP1", "color": "#4a8fe0", "role": "Outer protein"}],
+    "variants": [
+        {"id": "full", "label": "Full capsid", "file": "cap.glb",
+         "hotspots": [{"id": "fivefold", "label": "5-fold axis", "text": "Five VP1 meet",
+                       "position": [0.1, 0.2, 1.4], "normal": [0, 0, 1]},
+                      {"id": "bad", "label": "no position"}]},
+        {"id": "cutaway", "label": "Cut-away", "file": "cap-cut.glb", "hotspots": []},
+    ],
+}
+
+
+def test_featured_model_with_details_variants_and_labels(client, assets):
+    assets(
+        [{"id": "capsid", "title": "Capsid", "type": "model", "file": "cap.glb",
+          "details": "cap.details.json"}],
+        [("cap.glb", b"glTF-full"), ("cap-cut.glb", b"glTF-cut"),
+         ("cap.details.json", json.dumps(DETAILS).encode())],
+    )
+    html = client.get("/3d/").content.decode()
+    assert 'id="mv"' in html and "structure-viewer.js" in html
+    assert 'data-src="/3d/files/cap-cut.glb?v=' in html  # view switch
+    assert 'data-position="0.1m 0.2m 1.4m"' in html and "5-fold axis" in html
+    assert "no position" not in html  # invalid hotspot skipped
+    assert 'data-material="VP1"' in html and "PDB 1BBT" in html
+    assert b"".join(client.get("/3d/files/cap-cut.glb").streaming_content) == b"glTF-cut"  # variant served
+    assert client.get("/3d/files/cap.details.json").status_code == 404  # not a listed file
+
+
+def test_bad_details_file_is_reported(client, assets):
+    assets(
+        [{"id": "capsid", "title": "Capsid", "type": "model", "file": "cap.glb",
+          "details": "../secret.json"}],
+        [("cap.glb", b"glTF-full")],
+    )
+    html = client.get("/3d/").content.decode()
+    assert "details must be a .json path inside assets/3d/" in html
+    assert 'src="/3d/files/cap.glb?v=' in html  # still shown, in the gallery
+
+
+def test_real_capsid_details(client):
+    html = client.get("/3d/").content.decode()
+    assert "fmdv-capsid-cutaway.glb" in html
+    for label in ("5-fold axis", "3-fold axis", "2-fold axis", "VP1 G-H loop", "VP4"):
+        assert label in html
+    assert client.get("/3d/files/fmdv-capsid-cutaway.glb")["Content-Type"] == "model/gltf-binary"

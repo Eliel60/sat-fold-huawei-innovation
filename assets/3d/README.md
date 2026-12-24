@@ -13,13 +13,18 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
 
 ## Content
 
-- `fmdv-capsid.glb` — **real 3D structure** of the foot-and-mouth disease virus capsid
-  (about 30 nm), built from the measured atom positions of PDB entry
-  [1BBT](https://www.rcsb.org/structure/1BBT) (X-ray, 2.6 Å; Acharya, Fry, Logan, Stuart;
-  public domain, CC0). The 60 BIOMT symmetry operations rebuild the full icosahedral shell
-  (308 520 atoms); a Gaussian molecular surface is coloured by protein: VP1 blue, VP2 green,
-  VP3 red, VP4 gold (inside). 250 000 triangles, 6.5 MB. The flexible GH loop of VP1 is not
-  resolved in this crystal structure, so it is absent from the model.
+- `fmdv-capsid.glb` and `fmdv-capsid-cutaway.glb` — **real 3D structure** of the
+  foot-and-mouth disease virus capsid (about 30 nm), built from the measured atom positions of
+  PDB entry [1BBT](https://www.rcsb.org/structure/1BBT) (strain BFS 1860, X-ray, 2.6 Å;
+  Acharya, Fry, Logan, Stuart; public domain, CC0). The 60 BIOMT symmetry operations rebuild
+  the icosahedral shell (308 520 atoms). Gaussian molecular surface, one mesh and one material
+  per protein (VP1 blue, VP2 green, VP3 red, VP4 gold), shaded by ambient occlusion (atoms
+  around each point). The cut-away removes the front half to show the shell and VP4 inside.
+  About 220 000 triangles and 6 MB each.
+- `fmdv-capsid.details.json` — written by the same script: facts, protein parts, both views and
+  their labels. Label positions come from the structure: the 5-, 3- and 2-fold axes from the
+  BIOMT rotations; the VP1 G-H loop between its resolved ends (residues 134 and 157; residues
+  135–156, with the RGD motif at 145–147, are not resolved in 1BBT).
   Rebuild (tools only, not needed to run the site):
 
   ```powershell

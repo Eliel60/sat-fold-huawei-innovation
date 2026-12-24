@@ -1,0 +1,184 @@
+{
+  "generated_by": "assets/3d/tools/build_fmdv_capsid.py",
+  "facts": [
+    [
+      "Source",
+      "PDB 1BBT (RCSB Protein Data Bank)"
+    ],
+    [
+      "Organism",
+      "Foot-and-mouth disease virus, strain BFS 1860"
+    ],
+    [
+      "Method",
+      "X-ray crystallography, 2.6 Å resolution"
+    ],
+    [
+      "Symmetry",
+      "Icosahedral: 60 copies of VP1-VP4"
+    ],
+    [
+      "Atoms",
+      "308 520"
+    ],
+    [
+      "Diameter",
+      "about 30 nm"
+    ],
+    [
+      "Shell thickness",
+      "about 4 nm"
+    ],
+    [
+      "Not resolved",
+      "VP1 135-156, 209-213; VP2 1-8; VP4 1-14, 40-64; the RNA genome"
+    ]
+  ],
+  "parts": [
+    {
+      "material": "VP1",
+      "label": "VP1",
+      "color": "#4a8fe0",
+      "role": "Outer surface protein. Carries the G-H loop, the main antibody site, with the RGD motif used to attach to host cells."
+    },
+    {
+      "material": "VP2",
+      "label": "VP2",
+      "color": "#3fb36f",
+      "role": "Outer surface protein, between VP1 and VP3."
+    },
+    {
+      "material": "VP3",
+      "label": "VP3",
+      "color": "#e5534b",
+      "role": "Outer surface protein, grouped around the 3-fold axes."
+    },
+    {
+      "material": "VP4",
+      "label": "VP4",
+      "color": "#f0b84d",
+      "role": "Small protein on the inner face of the shell; hidden in the full view, visible in the cut-away."
+    }
+  ],
+  "variants": [
+    {
+      "id": "full",
+      "label": "Full capsid",
+      "file": "fmdv-capsid.glb",
+      "hotspots": [
+        {
+          "id": "fivefold",
+          "label": "5-fold axis",
+          "text": "Five VP1 proteins meet here (12 such points).",
+          "position": [
+            0.7302,
+            -0.0948,
+            1.2252
+          ],
+          "normal": [
+            0.5257,
+            0.0,
+            0.8507
+          ]
+        },
+        {
+          "id": "threefold",
+          "label": "3-fold axis",
+          "text": "VP2 and VP3 alternate around this point (20 such points).",
+          "position": [
+            -0.8277,
+            0.9124,
+            0.8789
+          ],
+          "normal": [
+            -0.5774,
+            0.5774,
+            0.5774
+          ]
+        },
+        {
+          "id": "twofold",
+          "label": "2-fold axis",
+          "text": "Two protomers meet across this point (30 such points).",
+          "position": [
+            0.3552,
+            -0.7391,
+            1.2079
+          ],
+          "normal": [
+            0.309,
+            -0.5,
+            0.809
+          ]
+        },
+        {
+          "id": "ghloop",
+          "label": "VP1 G-H loop",
+          "text": "Main antibody site; contains the RGD motif (VP1 145-147). Too flexible to be located in this crystal, so it is absent from the surface.",
+          "position": [
+            -0.6368,
+            -0.5154,
+            1.23
+          ],
+          "normal": [
+            -0.4665,
+            -0.357,
+            0.8092
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cutaway",
+      "label": "Cut-away",
+      "file": "fmdv-capsid-cutaway.glb",
+      "hotspots": [
+        {
+          "id": "shell",
+          "label": "Protein shell",
+          "text": "About 4 nm thick, made of 60 copies of VP1-VP4.",
+          "position": [
+            -1.324,
+            -0.0056,
+            0.0004
+          ],
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "vp4",
+          "label": "VP4",
+          "text": "Lines the inside of the shell, next to the RNA genome.",
+          "position": [
+            -0.0047,
+            0.1596,
+            -1.1251
+          ],
+          "normal": [
+            0.0012,
+            -0.1339,
+            0.991
+          ]
+        },
+        {
+          "id": "genome",
+          "label": "Genome cavity",
+          "text": "Holds the single-stranded RNA genome (about 8 400 nucleotides). The RNA is not ordered in this crystal structure and is not shown.",
+          "position": [
+            0.0,
+            0.0,
+            -0.397
+          ],
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

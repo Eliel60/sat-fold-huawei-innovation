@@ -23,7 +23,7 @@ curves). Colours are CSS variables at the top of `static/css/app.css`.
 | `templates/dashboard/` | dashboard (`index.html`, `_alert_actions.html`) and animal page (`animal.html`) |
 | `templates/viewer3d/index.html` | illustrations and 3D models |
 | `static/css/app.css` | all styles |
-| `static/js/` | `dashboard-map.js` (Leaflet map), `animal-charts.js` (Chart.js curves), `viewer3d.js` (zoom / rotate) |
+| `static/js/` | `dashboard-map.js` (Leaflet map), `animal-charts.js` (Chart.js curves), `viewer3d.js` (image zoom), `structure-viewer.js` (main 3D viewer) |
 | `static/vendor/` | Leaflet, Chart.js, model-viewer (see [static/vendor/README.md](static/vendor/README.md)) |
 
 Templates link the app's own CSS and JS with `{% asset 'js/…' %}` (tag in
@@ -42,7 +42,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
 | `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm), recorded in `AlertEvent` | yes |
 | `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
-| `/3d/` | **Illustrations and 3D models** from `assets/3d/catalog.json`: images zoom (wheel, pinch, double-tap, + / −, drag), `.glb` rotate with mouse or finger (`<model-viewer>`) | no |
+| `/3d/` | **3D structure viewer** for the first catalog model with details (FMDV capsid): full / cut-away views, protein highlight, labels on symmetry axes and the VP1 G-H loop, auto-rotate, reset, image download, full screen; `?view=cutaway` and `?rotate=0` in the URL. Below: **illustrations and other models** (images zoom with wheel, pinch, double-tap, + / −, drag) | no |
 | `/3d/files/<file>` | serves only files listed in the catalog (SVG with a sandbox policy) | no |
 | `/accounts/login/` | login (accounts created by an admin) | — |
 
@@ -52,5 +52,6 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 - Map tiles: CARTO Dark Matter basemap (OpenStreetMap data; free for non-commercial use), internet needed.
   The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
-  JavaScript syntax checked with Node. **Not checked in a real browser yet** (look, map tiles,
-  touch gestures on a phone).
+  JavaScript syntax checked with Node. `/3d/` rendered in headless Chrome (software WebGL):
+  both views, labels and the side panel display correctly. **Not checked yet**: the dashboard in
+  a browser, clicks on the 3D toolbar and legend, touch gestures on a phone.

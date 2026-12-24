@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from django.conf import settings
+from django.urls import reverse
 
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 EXTENSIONS = {
@@ -22,6 +23,18 @@ class Item:
     description: str = ""
     credit: str = ""
     exists: bool = False
+    details: dict | None = None  # models only: facts, parts, variants with hotspots
+
+    @property
+    def url(self):
+        return file_url(self.file)
+
+    def files(self):
+        """Every file this item may serve (its file and its variants' files)."""
+        names = [self.file]
+        if self.details:
+            names += [v["file"] for v in self.details["variants"]]
+        return names
 
 
 @dataclass
@@ -30,9 +43,9 @@ class Catalog:
     errors: list = field(default_factory=list)
 
     def get_file(self, name):
-        """The catalog item whose `file` is `name`, if it exists on disk."""
+        """The catalog item that lists file `name` (its file or a variant), if it is on disk."""
         for item in self.items:
-            if item.file == name and item.exists:
+            if name in item.files() and (assets_dir() / name).is_file():
                 return item
         return None
 
@@ -41,10 +54,54 @@ def assets_dir():
     return Path(settings.ASSETS_3D_DIR)
 
 
+def file_url(name):
+    """URL of a catalog file, with ?v=<modification time> so an updated file is fetched again
+    (files are served with a one-hour cache)."""
+    url = reverse("viewer3d:asset", args=[name])
+    path = assets_dir() / name
+    return f"{url}?v={int(path.stat().st_mtime)}" if path.is_file() else url
+
+
 def safe_relative(name):
     """True if `name` is a plain relative path inside the assets folder."""
     p = PurePosixPath(name)
     return bool(name) and "\\" not in name and not p.is_absolute() and ".." not in p.parts
+
+
+def _vec3(value):
+    return (isinstance(value, list) and len(value) == 3
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in value))
+
+
+def load_details(name, main_file):
+    """Read and check a model's details file. Returns (details, error)."""
+    if not safe_relative(name) or PurePosixPath(name).suffix.lower() != ".json":
+        return None, "details must be a .json path inside assets/3d/"
+    try:
+        raw = json.loads((assets_dir() / name).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, f"details file {name} not found"
+    except json.JSONDecodeError as exc:
+        return None, f"{name} is not valid JSON (line {exc.lineno})"
+    facts = [[str(k), str(v)] for k, v in raw.get("facts", []) if isinstance(k, str)]
+    parts = [{"material": str(p["material"]), "label": str(p.get("label", p["material"])),
+              "color": str(p.get("color", "#888888")), "role": str(p.get("role", ""))}
+             for p in raw.get("parts", []) if isinstance(p, dict) and p.get("material")]
+    variants = []
+    for v in raw.get("variants", []) or [{"id": "main", "label": "Model", "file": main_file}]:
+        f = str(v.get("file", ""))
+        if not safe_relative(f) or PurePosixPath(f).suffix.lower() != ".glb":
+            return None, f"variant file '{f}' must be a .glb inside assets/3d/"
+        spots = [{"id": str(h["id"]), "label": str(h["label"]), "text": str(h.get("text", "")),
+                  "position": " ".join(f"{x}m" for x in h["position"]),
+                  "normal": " ".join(f"{x}m" for x in h["normal"])}
+                 for h in v.get("hotspots", [])
+                 if ID_RE.match(str(h.get("id", ""))) and h.get("label")
+                 and _vec3(h.get("position")) and _vec3(h.get("normal"))]
+        variants.append({"id": str(v.get("id", f"v{len(variants)}")), "label": str(v.get("label", f)),
+                         "file": f, "url": file_url(f), "exists": (assets_dir() / f).is_file(),
+                         "hotspots": spots})
+    return {"facts": facts, "parts": parts, "variants": variants}, None
 
 
 def load_catalog():
@@ -55,9 +112,11 @@ def load_catalog():
     except FileNotFoundError:
         catalog.errors.append(f"{path.name} not found in assets/3d/.")
         return catalog
+
     except json.JSONDecodeError as exc:
         catalog.errors.append(f"catalog.json is not valid JSON (line {exc.lineno}): {exc.msg}")
         return catalog
+
 
     seen = set()
     for i, entry in enumerate(raw.get("items", []) if isinstance(raw, dict) else []):
@@ -83,6 +142,11 @@ def load_catalog():
             allowed = ", ".join(sorted(EXTENSIONS[kind]))
             catalog.errors.append(f"{where} ({item_id}): a {kind} must be one of {allowed}")
             continue
+        details = None
+        if kind == "model" and entry.get("details"):
+            details, error = load_details(str(entry["details"]), name)
+            if error:
+                catalog.errors.append(f"{where} ({item_id}): {error}")
         seen.add(item_id)
         catalog.items.append(
             Item(
@@ -93,6 +157,13 @@ def load_catalog():
                 description=str(entry.get("description", "")),
                 credit=str(entry.get("credit", "")),
                 exists=(assets_dir() / name).is_file(),
+                details=details,
             )
         )
     return catalog
+
+
+def featured_and_others(catalog):
+    """The first model with details is shown in the main viewer; the rest in the gallery."""
+    featured = next((i for i in catalog.items if i.type == "model" and i.details and i.exists), None)
+    return featured, [i for i in catalog.items if i is not featured]
