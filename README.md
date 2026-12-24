@@ -47,6 +47,7 @@ Phase 1 runs entirely on a Windows PC with no cloud account. IoTDA reception is 
 | Folder | What it is | README |
 |---|---|---|
 | `backend/` | Django + Django REST Framework | [backend/README.md](backend/README.md) |
+| `frontend/` | Templates, CSS, JavaScript, vendored libraries (served by the backend) | [frontend/README.md](frontend/README.md) |
 | `simulator/` | Fictional herd and message sender | [simulator/README.md](simulator/README.md) |
 | `ai/` | Features, Isolation Forest, autoencoder interface | [ai/README.md](ai/README.md) |
 | `firmware/` | PlatformIO project for the T-Beam collar | [firmware/README.md](firmware/README.md) |
