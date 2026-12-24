@@ -25,3 +25,7 @@ firmware/.pio/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Downloaded structure files used to build 3D models
+assets/3d/tools/*.pdb
+.venv3d/

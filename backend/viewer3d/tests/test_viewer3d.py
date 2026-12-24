@@ -96,3 +96,13 @@ def test_real_repository_catalog_lists_virus_illustration(client):
     response = client.get("/3d/files/virus-illustration.jpg")
     assert response.status_code == 200
     assert response["Content-Type"] == "image/jpeg"
+
+
+def test_real_repository_catalog_serves_fmdv_capsid_model(client):
+    html = client.get("/3d/").content.decode()
+    assert "/3d/files/fmdv-capsid.glb" in html
+    response = client.get("/3d/files/fmdv-capsid.glb")
+    assert response.status_code == 200
+    assert response["Content-Type"] == "model/gltf-binary"
+    head = b"".join(response.streaming_content)[:4] if response.streaming else response.content[:4]
+    assert head == b"glTF"

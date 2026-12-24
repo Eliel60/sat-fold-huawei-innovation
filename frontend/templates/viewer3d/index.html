@@ -17,7 +17,7 @@
   {% if catalog.items %}
   <div class="gallery">
     {% for item in catalog.items %}
-      <article class="asset-card" id="{{ item.id }}">
+      <article class="asset-card{% if item.type == "model" %} asset-model{% endif %}" id="{{ item.id }}">
         <div class="asset-media">
           {% if not item.exists %}
             <div class="missing" role="img" aria-label="File missing">
@@ -30,8 +30,11 @@
             </button>
           {% else %}
             <model-viewer src="{% url 'viewer3d:asset' item.file %}" alt="{{ item.title }}"
-                          camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1"
-                          interaction-prompt="auto"></model-viewer>
+                          camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0"
+                          rotation-per-second="12deg" environment-image="neutral" exposure="1.1"
+                          shadow-intensity="0" tone-mapping="neutral" interaction-prompt="auto"
+                          min-camera-orbit="auto auto 20%" max-camera-orbit="auto auto 300%">
+            </model-viewer>
           {% endif %}
         </div>
         <h2>{{ item.title }}</h2>

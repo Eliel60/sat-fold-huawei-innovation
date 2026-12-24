@@ -1,0 +1,6 @@
+# Only for rebuilding the 3D models in assets/3d/ — not needed to run the site.
+numpy
+scipy
+scikit-image
+trimesh
+fast-simplification
