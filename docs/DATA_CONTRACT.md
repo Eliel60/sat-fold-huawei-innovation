@@ -33,7 +33,7 @@ collar; configurable in the simulator (default 10 s in demo streaming mode).
 | `lat` | float \| null | yes | WGS84 decimal degrees | −90 … 90 | `null` if no GPS fix. |
 | `lon` | float \| null | yes | WGS84 decimal degrees | −180 … 180 | `null` if no GPS fix. |
 | `temp_c` | float \| null | yes | °C | 30.0 … 45.0 | Body temperature. `null` if sensor absent or failed. |
-| `activity` | float \| null | yes | g (mean dynamic acceleration over the tick) | 0.0 … 4.0 | From the IMU. |
+| `activity` | float \| null | yes | g (mean dynamic acceleration over a sampling window) | 0.0 … 4.0 | From the IMU. Collar: 5 s at 50 Hz at each wake-up, gravity removed by subtracting the per-axis window mean. |
 | `heart_rate` | int \| null | yes | beats per minute | 20 … 250 | Experimental sensor, often `null`. |
 | `battery_pct` | int \| null | yes | % | 0 … 100 | |
 | `simulated` | bool | yes | — | — | `true` for simulator and firmware fake-data mode. |
