@@ -1,0 +1,48 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Livestock Monitor{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard:index' %}">Livestock Monitor</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard:index' %}">Dashboard</a>
+      {% endif %}
+      <a href="{% url 'viewer3d:index' %}">3D</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}<button type="submit" class="link">Log out ({{ user.get_username }})</button>
+        </form>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if simulated_data %}
+    <div class="banner-simulated" role="status">
+      <strong>SIMULATED</strong> — this page shows data from the simulator or the fake-data
+      collar, not from real animals.
+    </div>
+  {% endif %}
+
+  {% if messages %}
+    <ul class="messages">
+      {% for m in messages %}<li class="msg-{{ m.tags }}">{{ m }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>
+    This system detects anomalies in measurements. It does not make a diagnosis:
+    an alert means "examine this animal".
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

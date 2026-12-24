@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}3D and illustrations — Livestock Monitor{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Illustrations and 3D models</h1>
+  <p class="muted">Images: click to enlarge, then zoom with the wheel, a pinch or the + / − buttons, and drag to move.
+    3D models: drag (mouse or finger) to rotate, wheel or pinch to zoom.</p>
+
+  {% if catalog.errors %}
+    <div class="error" role="alert">
+      <strong>catalog.json problems</strong> (entries skipped):
+      <ul>{% for e in catalog.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  {% if catalog.items %}
+  <div class="gallery">
+    {% for item in catalog.items %}
+      <article class="asset-card" id="{{ item.id }}">
+        <div class="asset-media">
+          {% if not item.exists %}
+            <div class="missing" role="img" aria-label="File missing">
+              File missing<br><code>assets/3d/{{ item.file }}</code>
+            </div>
+          {% elif item.type == "image" %}
+            <button type="button" class="zoom-open" data-src="{% url 'viewer3d:asset' item.file %}"
+                    data-title="{{ item.title }}" aria-label="Enlarge {{ item.title }}">
+              <img src="{% url 'viewer3d:asset' item.file %}" alt="{{ item.title }}" loading="lazy">
+            </button>
+          {% else %}
+            <model-viewer src="{% url 'viewer3d:asset' item.file %}" alt="{{ item.title }}"
+                          camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1"
+                          interaction-prompt="auto"></model-viewer>
+          {% endif %}
+        </div>
+        <h2>{{ item.title }}</h2>
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        {% if item.credit %}<p class="muted">Credit: {{ item.credit }}</p>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="muted">The catalog is empty. Add a file to <code>assets/3d/</code> and an entry to
+      <code>assets/3d/catalog.json</code>.</p>
+  {% endif %}
+</section>
+
+<div id="zoom" class="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zoom-title">
+  <div class="zoom-bar">
+    <span id="zoom-title"></span>
+    <span>
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="reset">Reset</button>
+      <button type="button" data-zoom="close" aria-label="Close">✕</button>
+    </span>
+  </div>
+  <div class="zoom-stage"><img id="zoom-img" alt=""></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>
+<script src="{% static 'js/viewer3d.js' %}"></script>
+{% endblock %}

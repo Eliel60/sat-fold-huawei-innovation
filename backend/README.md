@@ -1,9 +1,9 @@
 # backend/ — Django + Django REST Framework
 
-> Status (2026-12-24): **implemented** — settings, apps `herd` and `telemetry`, local ingestion
-> `POST /api/telemetry/`, registration `POST /api/herd/animals/`, IoTDA push reception
-> `POST /api/iotda/push/` (`services/iot/huawei.py`), admin. **Not yet implemented:** scoring,
-> alerts, dashboard, viewer3d, `train_model`.
+> Status (2026-12-24): **implemented** — apps `herd`, `telemetry` (local ingestion, IoTDA push),
+> `alerts` (model, status changes; one open alert per animal), `dashboard`, `viewer3d`, admin.
+> **Not yet implemented:** `scoring`, the alert-creation rule, `train_model`. Until then alerts
+> are only created by hand (admin) or by tests, so "Animals to examine" stays empty in normal use.
 
 ## Layout
 
@@ -42,14 +42,29 @@ backend/
 
 History uploads (timestamps in the past, sent before training) are stored without scoring.
 
-## Dashboard
+## Front-end
 
-- Login required (Django auth). Any authenticated user can change an alert status; every change
-  is recorded in `AlertEvent`.
-- Map (Leaflet + OpenStreetMap tiles — needs Internet; without it the map shows positions on a
-  blank background), curves per animal (Chart.js), list of animals to examine (open alerts).
-- A **SIMULATED** banner appears when any displayed data is simulated.
-- JS libraries are vendored in `static/` so the page does not depend on a CDN.
+Server-rendered Django templates + small plain-JavaScript files; no build step, no npm at run
+time. Libraries are vendored in `static/vendor/` (versions, licences, checksums in
+[static/vendor/README.md](static/vendor/README.md)).
+
+| URL | Page | Login |
+|---|---|---|
+| `/` | **Dashboard**: animals to examine (open alerts, status buttons, note), herd map, herd table with latest values | yes |
+| `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
+| `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm), recorded in `AlertEvent` | yes |
+| `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
+| `/3d/` | **Illustrations and 3D models** from `assets/3d/catalog.json`: images zoom (wheel, pinch, double-tap, + / −, drag), `.glb` rotate with mouse or finger (`<model-viewer>`) | no |
+| `/3d/files/<file>` | serves only files listed in the catalog (SVG with a sandbox policy) | no |
+| `/accounts/login/` | login (accounts created by an admin) | — |
+
+- Any logged-in user can change an alert status; every change records user, time and note.
+- A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
+- Every page ends with: "This system detects anomalies… It does not make a diagnosis".
+- Map tiles: OpenStreetMap, internet needed; offline, the markers show on a blank background.
+- Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
+  JavaScript syntax checked with Node. **Not checked in a real browser yet** (look, map tiles,
+  touch gestures on a phone).
 
 ## Commands (PowerShell, from repository root)
 

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard — Livestock Monitor{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<section class="card" aria-labelledby="examine-title">
+  <h1 id="examine-title">Animals to examine <span class="count">{{ open_alerts|length }}</span></h1>
+  {% if open_alerts %}
+    <ul class="alert-list">
+      {% for alert in open_alerts %}
+        <li class="alert-item">
+          <div class="alert-head">
+            <a class="tag" href="{% url 'dashboard:animal' alert.animal.tag %}">#{{ alert.animal.tag }}</a>
+            <span>{{ alert.animal.name }}</span>
+            <span class="chip s-{{ alert.status }}">{{ alert.get_status_display }}</span>
+            {% if alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
+          </div>
+          <div class="alert-meta">
+            Anomaly since {{ alert.opened_at|date:"Y-m-d H:i" }} UTC
+            · {{ alert.anomaly_count }} anomalous reading{{ alert.anomaly_count|pluralize }}
+            {% if alert.lat is not None %}
+              · position {{ alert.lat|floatformat:5 }}, {{ alert.lon|floatformat:5 }}
+            {% endif %}
+          </div>
+          {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No animal to examine.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="map-title">
+  <h2 id="map-title">Herd map</h2>
+  <div id="map" class="map" data-api="{% url 'dashboard:api-animals' %}"
+       data-animal-url="{% url 'dashboard:animal' 'TAG' %}" role="region" aria-label="Map of the herd"></div>
+  <p class="legend"><span class="dot ok"></span> normal <span class="dot alert"></span> to examine
+    <span class="muted" id="map-status"></span></p>
+</section>
+
+<section class="card" aria-labelledby="herd-title">
+  <h2 id="herd-title">Herd <span class="count">{{ animals|length }}</span></h2>
+  {% if animals %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Animal</th><th>Collar</th><th>Last seen (UTC)</th><th>Temp °C</th>
+            <th>Activity g</th><th>Heart rate</th><th>Battery</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for a in animals %}
+        <tr>
+          <td><a href="{% url 'dashboard:animal' a.tag %}">#{{ a.tag }}</a> {{ a.name }}
+              {% if a.simulated %}<span class="chip sim">SIM</span>{% endif %}</td>
+          <td>{{ a.collar.device_id|default:"—" }}</td>
+          <td>{{ a.last_ts|date:"Y-m-d H:i"|default:"never" }}</td>
+          <td>{{ a.last_temp_c|floatformat:1|default:"—" }}</td>
+          <td>{{ a.last_activity|floatformat:3|default:"—" }}</td>
+          <td>{% if a.last_heart_rate %}{{ a.last_heart_rate }} bpm{% else %}—{% endif %}</td>
+          <td>{% if a.last_battery_pct is not None %}{{ a.last_battery_pct }} %{% else %}—{% endif %}</td>
+          <td>{% if a.has_open_alert %}<span class="chip s-new">To examine</span>{% else %}<span class="chip ok">Normal</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No animal registered yet. With the simulator:
+      <code>python -m simulator init-herd</code></p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/dashboard-map.js' %}"></script>
+{% endblock %}

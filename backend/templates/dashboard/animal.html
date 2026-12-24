@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}#{{ animal.tag }} {{ animal.name }} — Livestock Monitor{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard:index' %}">← Dashboard</a></p>
+<section class="card">
+  <h1>#{{ animal.tag }} {{ animal.name }}
+    {% if animal.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}</h1>
+  <p class="muted">{{ animal.species|capfirst }} · collar {{ animal.collar.device_id|default:"none" }}</p>
+
+  <div class="range" role="group" aria-label="Period">
+    {% for d in day_choices %}
+      <a href="?days={{ d }}" class="range-btn{% if d == days %} active{% endif %}"
+         {% if d == days %}aria-current="true"{% endif %}>{{ d }} day{{ d|pluralize }}</a>
+    {% endfor %}
+  </div>
+
+  <div id="charts" data-api="{% url 'dashboard:api-series' animal.tag %}?days={{ days }}">
+    <figure><figcaption>Body temperature (°C)</figcaption><div class="chart"><canvas id="chart-temp_c"></canvas></div></figure>
+    <figure><figcaption>Activity (g, mean dynamic acceleration)</figcaption><div class="chart"><canvas id="chart-activity"></canvas></div></figure>
+    <figure><figcaption>Heart rate (bpm, experimental sensor)</figcaption><div class="chart"><canvas id="chart-heart_rate"></canvas></div></figure>
+  </div>
+  <p class="muted" id="chart-status">Loading…</p>
+  <p class="muted">Dashed red lines: alert opened.</p>
+</section>
+
+<section class="card">
+  <h2>Alerts</h2>
+  {% for alert in alerts %}
+    <div class="alert-item">
+      <div class="alert-head">
+        <span class="chip s-{{ alert.status }}">{{ alert.get_status_display }}</span>
+        {% if alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
+        opened {{ alert.opened_at|date:"Y-m-d H:i" }} UTC
+        {% if alert.closed_at %}· closed {{ alert.closed_at|date:"Y-m-d H:i" }} UTC{% endif %}
+      </div>
+      {% if alert.events.all %}
+        <ul class="events">
+          {% for e in alert.events.all %}
+            <li>{{ e.at|date:"Y-m-d H:i" }} — {{ e.user.get_username|default:"?" }}:
+              {{ e.get_from_status_display }} → {{ e.get_to_status_display }}{% if e.note %} — “{{ e.note }}”{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if alert.is_open %}
+        {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">No alert for this animal.</p>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/animal-charts.js' %}"></script>
+{% endblock %}

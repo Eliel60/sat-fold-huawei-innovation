@@ -12,6 +12,8 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
       (raises `NotImplementedError`).
 - [ ] `backend/`: apps herd, telemetry, scoring, alerts, dashboard, viewer3d; local backends for
       IoTDA, ModelArts, SMN, OBS; Huawei backends raise `NotImplementedError`.
+      Done: herd, telemetry, alerts (status workflow), dashboard, viewer3d, IoTDA push.
+      To do: scoring, alert-creation rule + SMS, ModelArts/SMN/OBS interfaces.
 - [ ] `simulator/`: fictional herd, 14 days of history, continuous stream, anomaly trigger.
 - [ ] `firmware/`: PlatformIO skeleton for the T-Beam, one module per sensor, fake-data mode.
 - [ ] `infra/`: docker-compose with MySQL 8.

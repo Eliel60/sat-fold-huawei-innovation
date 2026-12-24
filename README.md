@@ -2,9 +2,10 @@
 
 Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovation track.
 
-> **Status (2026-12-24):** backend ingestion (herd, telemetry, IoTDA push) and simulator are
-> implemented and tested; AI, scoring, alerts, dashboard, viewer3d, firmware and infra are not
-> started (see `docs/ROADMAP.md`).
+> **Status (2026-12-24):** implemented and tested — backend ingestion (herd, telemetry, IoTDA
+> push), alerts (status workflow), dashboard, `/3d/` viewer, simulator; firmware compiles (not
+> yet run on a board). Not started: AI, scoring and the alert-creation rule, infra
+> (see `docs/ROADMAP.md`).
 
 ## The idea
 

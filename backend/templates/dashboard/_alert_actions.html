@@ -1,0 +1,10 @@
+{# Status change form for one open alert. Expects `alert` and `next_url`. #}
+<form method="post" action="{% url 'dashboard:alert-status' alert.id %}" class="alert-actions">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <label class="sr-only" for="note-{{ alert.id }}">Note</label>
+  <input id="note-{{ alert.id }}" name="note" maxlength="500" placeholder="Note (optional)">
+  {% for value, label in alert.allowed_next %}
+    <button type="submit" name="status" value="{{ value }}" class="status-btn s-{{ value }}">{{ label }}</button>
+  {% endfor %}
+</form>
