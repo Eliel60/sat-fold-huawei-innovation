@@ -61,7 +61,8 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 - Any logged-in user can change an alert status; every change records user, time and note.
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
 - Every page ends with: "This system detects anomalies… It does not make a diagnosis".
-- Map tiles: OpenStreetMap, internet needed; offline, the markers show on a blank background.
+- Map tiles: CARTO Voyager basemap (OpenStreetMap data; free for non-commercial use), internet needed.
+  The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
   JavaScript syntax checked with Node. **Not checked in a real browser yet** (look, map tiles,
   touch gestures on a phone).

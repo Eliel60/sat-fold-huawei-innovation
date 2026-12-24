@@ -5,9 +5,15 @@
   if (!el || !window.L) return;
   const statusEl = document.getElementById("map-status");
   const map = L.map(el, { scrollWheelZoom: false });
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  // CARTO basemap (OpenStreetMap data). The volunteer-run tile.openstreetmap.org
+  // servers block apps that do not meet their tile usage policy.
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
     maxZoom: 19,
-    attribution: "&copy; OpenStreetMap contributors",
+    subdomains: "abcd",
+    referrerPolicy: "strict-origin-when-cross-origin",
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
+      '&copy; <a href="https://carto.com/attributions">CARTO</a>',
   }).addTo(map);
   map.setView([0, 0], 2);
   const layer = L.layerGroup().addTo(map);
