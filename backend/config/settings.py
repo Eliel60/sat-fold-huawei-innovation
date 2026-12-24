@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "telemetry",
     "scoring",
     "alerts",
+    "lab",
     "dashboard",
     "viewer3d",
 ]
@@ -113,6 +114,13 @@ STATICFILES_DIRS = [FRONTEND_DIR / "static"]
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard:index"
 LOGOUT_REDIRECT_URL = "login"
+
+# Lab files uploaded by vets (images, PDF reports). Private: served only through a login-required
+# view, never as public static files. Not in Git.
+MEDIA_ROOT = REPO_ROOT / env("MEDIA_DIR", "media")
+MEDIA_URL = "/media-not-public/"  # never routed; lab files go through lab:file
+LAB_MAX_UPLOAD_MB = int(env("LAB_MAX_UPLOAD_MB", "10"))
+DATA_UPLOAD_MAX_NUMBER_FILES = 10
 
 # Images and .glb models shown on /3d/, listed in catalog.json.
 ASSETS_3D_DIR = REPO_ROOT / "assets" / "3d"

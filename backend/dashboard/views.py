@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -11,6 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 from alerts.models import Alert
 from alerts.services import TransitionError, change_status
 from herd.models import Animal
+from lab.forms import ResultForm, SampleForm
 from telemetry.models import Measurement
 
 from .queries import animals_with_latest, any_simulated_data
@@ -36,6 +38,7 @@ def index(request):
     open_alerts = (
         Alert.objects.filter(status__in=Alert.OPEN_STATUSES)
         .select_related("animal")
+        .prefetch_related("lab_samples")
         .order_by("status", "opened_at")
     )
     animals = list(animals_with_latest())
@@ -68,6 +71,26 @@ def animal_detail(request, tag):
             or animal.measurements.filter(simulated=True).exists(),
         },
     )
+
+
+@login_required
+@require_GET
+def alert_detail(request, alert_id):
+    """One alert: status, history and lab follow-up (samples, results, images, reports)."""
+    alert = get_object_or_404(
+        Alert.objects.select_related("animal").prefetch_related(
+            "events__user", "notifications", "lab_samples__files__uploaded_by",
+            "lab_samples__taken_by", "lab_samples__result_by"),
+        pk=alert_id,
+    )
+    return render(request, "dashboard/alert.html", {
+        "alert": alert,
+        "samples": alert.lab_samples.all(),
+        "sample_form": SampleForm(initial={"taken_at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")}),
+        "result_form": ResultForm,
+        "simulated_data": alert.simulated,
+        "max_mb": settings.LAB_MAX_UPLOAD_MB,
+    })
 
 
 @login_required

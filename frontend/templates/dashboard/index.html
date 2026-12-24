@@ -14,6 +14,10 @@
             <span>{{ alert.animal.name }}</span>
             <span class="chip s-{{ alert.status }}">{{ alert.get_status_display }}</span>
             {% if alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
+            {% with sample=alert.latest_lab_sample %}{% if sample %}
+              <span class="chip r-{{ sample.result }}">Lab: {{ sample.get_result_display|lower }}</span>
+            {% endif %}{% endwith %}
+            <a class="open-link" href="{% url 'dashboard:alert' alert.id %}">Open · lab follow-up →</a>
           </div>
           <div class="alert-meta">
             Anomaly since {{ alert.opened_at|date:"Y-m-d H:i" }} UTC

@@ -14,23 +14,27 @@ class Alert(models.Model):
     EXAMINING = "examining"
     RESOLVED = "resolved"
     FALSE_ALARM = "false_alarm"
+    LAB_CONFIRMED = "lab_confirmed"
     STATUSES = [
         (NEW, "New"),
         (EXAMINING, "Being examined"),
         (RESOLVED, "Resolved"),
         (FALSE_ALARM, "False alarm"),
+        (LAB_CONFIRMED, "Confirmed by lab"),
     ]
     OPEN_STATUSES = (NEW, EXAMINING)
-    # Allowed transitions; resolved and false_alarm are final.
+    # Allowed transitions; resolved, false_alarm and lab_confirmed are final.
+    # lab_confirmed also needs a positive lab result (alerts/services.py): the lab decides.
     TRANSITIONS = {
         NEW: (EXAMINING, RESOLVED, FALSE_ALARM),
-        EXAMINING: (RESOLVED, FALSE_ALARM),
+        EXAMINING: (RESOLVED, FALSE_ALARM, LAB_CONFIRMED),
         RESOLVED: (),
         FALSE_ALARM: (),
+        LAB_CONFIRMED: (),
     }
 
     animal = models.ForeignKey(Animal, on_delete=models.PROTECT, related_name="alerts")
-    status = models.CharField(max_length=12, choices=STATUSES, default=NEW)
+    status = models.CharField(max_length=13, choices=STATUSES, default=NEW)
     opened_at = models.DateTimeField()
     last_anomaly_at = models.DateTimeField()
     anomaly_count = models.PositiveIntegerField(default=1)
@@ -59,14 +63,25 @@ class Alert(models.Model):
     def is_open(self):
         return self.status in self.OPEN_STATUSES
 
+    @property
+    def latest_lab_sample(self):
+        samples = list(self.lab_samples.all())  # uses prefetched rows when available
+        return samples[-1] if samples else None
+
+    def has_positive_lab_result(self):
+        return self.lab_samples.filter(result="positive").exists()
+
     def allowed_next(self):
-        return [(s, label) for s, label in self.STATUSES if s in self.TRANSITIONS[self.status]]
+        allowed = [(s, label) for s, label in self.STATUSES if s in self.TRANSITIONS[self.status]]
+        if any(s == self.LAB_CONFIRMED for s, _ in allowed) and not self.has_positive_lab_result():
+            allowed = [(s, label) for s, label in allowed if s != self.LAB_CONFIRMED]
+        return allowed
 
 
 class AlertEvent(models.Model):
     alert = models.ForeignKey(Alert, on_delete=models.CASCADE, related_name="events")
-    from_status = models.CharField(max_length=12, choices=Alert.STATUSES)
-    to_status = models.CharField(max_length=12, choices=Alert.STATUSES)
+    from_status = models.CharField(max_length=13, choices=Alert.STATUSES)
+    to_status = models.CharField(max_length=13, choices=Alert.STATUSES)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     at = models.DateTimeField(auto_now_add=True)
     note = models.CharField(max_length=500, blank=True)

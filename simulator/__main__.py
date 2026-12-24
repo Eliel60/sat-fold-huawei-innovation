@@ -4,12 +4,16 @@ import sys
 import time
 from datetime import datetime, timezone
 
+import requests
+
 from . import anomalies
 from .config import env
 from .generator import ANOMALY_TYPES, HerdGenerator
 from .herd import generate_herd, load_herd, save_herd
 from .iotda import IotdaConnectionError
 from .senders import HttpSender, IotdaSender
+
+MAX_PENDING = 500  # messages kept while the backend is unreachable
 
 
 def _farm():
@@ -74,6 +78,7 @@ def cmd_stream(args):
             raise SystemExit(f"ERROR: {exc}")
         print(f"Collars {', '.join(iotda.node_ids)} go through IoTDA; the others go over local HTTP.")
     print(f"[SIMULATED] streaming every {args.interval}s — Ctrl+C to stop")
+    pending = []
     try:
         n = 0
         while args.ticks is None or n < args.ticks:
@@ -86,10 +91,18 @@ def cmd_stream(args):
             via_http = [m for m in messages if m not in via_iotda]
             if via_iotda:
                 iotda.send(via_iotda)
-            result = http.send(via_http) if via_http else {"stored": 0, "duplicates": 0}
+            # If the backend is unreachable (restarting...), keep the messages and send them with
+            # the next tick. Re-sending is safe: a message_id is stored once.
+            pending = (pending + via_http)[-MAX_PENDING:]
             stamp = datetime.now().strftime("%H:%M:%S")
             flag = f" anomalies={sorted(active)}" if active else ""
-            print(f"{stamp} http stored={result['stored']} iotda published={len(via_iotda)}{flag}", flush=True)
+            try:
+                result = http.send(pending) if pending else {"stored": 0, "duplicates": 0}
+                pending = []
+                print(f"{stamp} http stored={result['stored']} iotda published={len(via_iotda)}{flag}", flush=True)
+            except requests.RequestException as exc:
+                print(f"{stamp} backend unreachable ({type(exc).__name__}); {len(pending)} message(s) "
+                      f"kept for the next tick{flag}", flush=True)
             n += 1
             if args.ticks is None or n < args.ticks:
                 time.sleep(args.interval)

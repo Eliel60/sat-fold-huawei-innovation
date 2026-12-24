@@ -184,8 +184,9 @@ rate on real animals are **to be measured**.
 - The notification (SMS) is sent **once**, when the alert is created, and recorded in
   `Notification` (unique per alert). If `ALERT_SMS_RECIPIENTS` is empty or sending fails, the
   error is recorded and the alert stays on the dashboard.
-- Statuses: `new` → `examining` → `resolved` | `false_alarm`. Every change is recorded with user
-  and time. After closing, a new sequence of consecutive anomalies (all later than the closed
+- Statuses: `new` → `examining` → `resolved` | `false_alarm` | `lab_confirmed`. Every change is
+  recorded with user and time. `lab_confirmed` ("Confirmed by lab") is accepted only when a
+  positive lab result is recorded for the alert (§8): the lab decides, not the system. After closing, a new sequence of consecutive anomalies (all later than the closed
   alert's last anomaly) can create a new alert.
 - The alert keeps the union of its scores' `reasons`, shown on the dashboard.
 
@@ -252,3 +253,21 @@ Recipients: `ALERT_SMS_RECIPIENTS` in `.env` (comma-separated, E.164 format).
 
 Adding a file and a catalog entry is enough to show it on `/3d/`; no code change. An entry whose
 file is missing is shown as "file missing", not as an error page.
+
+## 8. Lab follow-up
+
+When the vet suspects a disease, they record on the alert page (`/alerts/<id>/`):
+
+| Record | Fields |
+|---|---|
+| `LabSample` | `sample_type` (blood, serum, swab, tissue, other), `test` (ELISA, PCR / RT-PCR, microscopy, culture, other), `tested_for` (free text, e.g. foot-and-mouth disease), `lab_name`, `taken_at`, `taken_by`, `note`, `result` (pending, positive, negative, inconclusive), `result_at`, `result_by`, `result_note`, `simulated` (copied from the alert) |
+| `LabFile` | `sample`, `kind` (image, pdf), `content_type`, `original_name`, `size`, `caption`, `uploaded_by`, `uploaded_at` |
+
+- Accepted files: JPEG, PNG, WebP images and PDF reports, up to `LAB_MAX_UPLOAD_MB` (default
+  10) each, 10 per upload. The type is read from the file's first bytes; a file whose content
+  does not match is refused, and an upload with one bad file stores none.
+- Files are stored under `MEDIA_DIR` (default `media\`, not in Git) with random names, and are
+  served only to logged-in users (`/lab/files/<id>/`), never as public static files.
+- The result is **entered by a person** from the lab's report. The system does not read or
+  interpret lab images and makes no diagnosis. Notifiable diseases (such as foot-and-mouth
+  disease) must be reported to the veterinary authorities by the vet, outside this system.

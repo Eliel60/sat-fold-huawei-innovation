@@ -18,6 +18,7 @@ backend/
   telemetry/         Measurement, POST /api/telemetry/ (validation, dedup)
   scoring/           Score, scoring of each new measurement, `train_model` command
   alerts/            Alert, AlertEvent, Notification, consecutive-anomaly rule (rules.py)
+  lab/               LabSample, LabFile: lab follow-up of an alert, private file uploads
   dashboard/         map, curves, list of animals to examine, status changes
   viewer3d/          /3d/ page reading assets/3d/catalog.json
 ```
@@ -30,7 +31,8 @@ backend/
 | `Collar` | `device_id` (unique), `animal` (FK, nullable) |
 | `Measurement` | `message_id` (**unique**), `collar`, `animal`, `ts`, `lat`, `lon`, `temp_c`, `activity`, `heart_rate`, `battery_pct`, `simulated`, `received_at` |
 | `Score` | `measurement` (1-1), `score`, `threshold`, `is_anomaly`, `model_version`, `features` (JSON), `simulated` |
-| `Alert` | `animal`, `status` (new/examining/resolved/false_alarm), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `simulated` |
+| `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/lab_confirmed), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |
+| `LabSample`, `LabFile` | lab follow-up: see DATA_CONTRACT §8 |
 | `AlertEvent` | `alert`, `from_status`, `to_status`, `user`, `at`, `note` |
 
 ## Flow of one message

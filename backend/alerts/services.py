@@ -16,6 +16,8 @@ def change_status(alert_id, to_status, user, note=""):
             raise TransitionError(
                 f"Cannot go from '{alert.get_status_display()}' to '{to_status}'."
             )
+        if to_status == Alert.LAB_CONFIRMED and not alert.has_positive_lab_result():
+            raise TransitionError("Record a positive lab result before confirming by lab.")
         AlertEvent.objects.create(
             alert=alert, from_status=alert.status, to_status=to_status, user=user, note=note[:500]
         )

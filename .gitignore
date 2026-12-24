@@ -15,6 +15,7 @@ backend/staticfiles/
 
 # Generated data
 models/
+media/
 simulator/state/
 
 # PlatformIO

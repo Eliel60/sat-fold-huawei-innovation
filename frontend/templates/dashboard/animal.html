@@ -33,6 +33,7 @@
         {% if alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
         opened {{ alert.opened_at|date:"Y-m-d H:i" }} UTC
         {% if alert.closed_at %}· closed {{ alert.closed_at|date:"Y-m-d H:i" }} UTC{% endif %}
+        <a class="open-link" href="{% url 'dashboard:alert' alert.id %}">Open · lab follow-up →</a>
       </div>
       {% if alert.events.all %}
         <ul class="events">

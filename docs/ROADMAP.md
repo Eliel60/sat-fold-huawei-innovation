@@ -17,6 +17,9 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] `firmware/`: PlatformIO project for the T-Beam, one module per sensor, fake-data mode
       (compiles; not yet run on a board).
 - [ ] `infra/`: docker-compose with MySQL 8.
+- [x] Lab follow-up on each alert (added 2026-12-24): samples, results entered by the vet,
+      private upload of lab images and PDF reports, "Confirmed by lab" only after a positive
+      result. No automatic reading of lab images (no labelled data; see below).
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; credit to be filled).
 
 **Done when:**
@@ -53,6 +56,12 @@ animals had one isolated anomalous reading each and got no alert. Remaining in P
 ## Phase 4 — Field pilot
 - A small number of animals on a partner farm (to be found), with a vet recording outcomes.
 - Measure detection delay and false alerts per animal per month against the vet's records.
+
+- Lab outcomes as labels: alerts closed as "Confirmed by lab", "False alarm" or after a negative
+  result give the real false-alert rate and labelled examples to retrain the anomaly model.
+- Model reading lab images: only if real lab images with lab-confirmed results are collected
+  (with the lab's and owners' consent). Without such data no image model is trained, and any
+  such model would assist the vet, not replace the lab.
 
 ## Phase 5 — MindSpore autoencoder
 - Implement `ai/autoencoder.py` with MindSpore, compare with Isolation Forest on pilot data
