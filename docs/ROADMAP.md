@@ -4,7 +4,7 @@ Competition dates are to be confirmed against the official Huawei ICT Competitio
 calendar; phases below are ordered, not dated.
 
 ## Phase 0 — Specification ✅ (2026-12-24)
-- CLAUDE.md, README.md, DATA_CONTRACT.md, ROADMAP.md, sub-project READMEs.
+- README.md, DATA_CONTRACT.md, ROADMAP.md, sub-project READMEs.
 
 ## Phase 1 — Local MVP (current)
 Runs on a Windows PC, no Huawei Cloud account, SQLite by default.

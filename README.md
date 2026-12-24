@@ -28,8 +28,16 @@ the outcome in the dashboard.
                                                            MySQL (prod) / SQLite (dev)
 ```
 
-Each cloud service has a `local` and a `huawei` implementation chosen in `.env`
-(see `CLAUDE.md`). Phase 1 runs entirely on a Windows PC with no cloud account.
+Each cloud service has a `local` and a `huawei` implementation chosen in `.env`.
+Phase 1 runs entirely on a Windows PC with no cloud account; the `huawei` implementations raise
+`NotImplementedError` until Phase 3.
+
+| Service | `.env` variable | Local implementation |
+|---|---|---|
+| IoTDA (device ingestion) | `IOT_BACKEND` | HTTP POST to Django |
+| ModelArts (scoring) | `SCORING_BACKEND` | in-process Isolation Forest |
+| SMN (SMS) | `NOTIFY_BACKEND` | print SMS to console |
+| OBS (object storage) | `STORAGE_BACKEND` | local filesystem |
 
 ## Sub-projects
 
