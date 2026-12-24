@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "herd",
     "telemetry",
+    "scoring",
     "alerts",
     "dashboard",
     "viewer3d",
@@ -134,6 +135,17 @@ IOTDA_PUSH_TOKEN = env("IOTDA_PUSH_TOKEN", "")
 # Reject pushes whose `timestamp` header is older/newer than this many seconds (0 = no check).
 IOTDA_PUSH_MAX_SKEW_S = int(env("IOTDA_PUSH_MAX_SKEW_S", "300"))
 
+# AI and scoring (DATA_CONTRACT §4-§5)
+SCORING_BACKEND = env("SCORING_BACKEND", "local")  # local | huawei (ModelArts, Phase 3)
+AI_MODEL = env("AI_MODEL", "iforest")  # iforest | autoencoder (Phase 5)
+AI_MODEL_DIR = REPO_ROOT / env("AI_MODEL_DIR", "models")  # relative to the repository root
+AI_THRESHOLD_QUANTILE = float(env("AI_THRESHOLD_QUANTILE", "0.995"))
+
+# Alerts (DATA_CONTRACT §6)
+NOTIFY_BACKEND = env("NOTIFY_BACKEND", "console")  # console | huawei (SMN, Phase 3)
+ALERT_CONSECUTIVE = int(env("ALERT_CONSECUTIVE", "3"))
+ALERT_SMS_RECIPIENTS = env_list("ALERT_SMS_RECIPIENTS", "")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -141,5 +153,7 @@ LOGGING = {
     "loggers": {
         "telemetry": {"handlers": ["console"], "level": "INFO"},
         "services": {"handlers": ["console"], "level": "INFO"},
+        "scoring": {"handlers": ["console"], "level": "INFO"},
+        "alerts": {"handlers": ["console"], "level": "INFO"},
     },
 }

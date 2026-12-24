@@ -11,8 +11,13 @@ PUSH_TOKEN = "testpushtoken01"
 
 
 @pytest.fixture(autouse=True)
-def _project_settings(settings):
+def _project_settings(settings, tmp_path):
     settings.INGEST_TOKEN = INGEST_TOKEN
+    settings.AI_MODEL_DIR = tmp_path / "models"  # empty: no model unless a test trains one
+    settings.SCORING_BACKEND = "local"
+    settings.NOTIFY_BACKEND = "console"
+    settings.ALERT_CONSECUTIVE = 3
+    settings.ALERT_SMS_RECIPIENTS = ["+10000000000"]
     settings.IOTDA_PUSH_TOKEN = PUSH_TOKEN
     settings.IOT_BACKEND = "huawei"
     settings.IOTDA_PUSH_MAX_SKEW_S = 300

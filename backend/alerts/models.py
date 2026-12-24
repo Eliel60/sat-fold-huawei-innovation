@@ -1,6 +1,6 @@
 """Alerts (DATA_CONTRACT §6). An alert says "this animal should be examined" — never a diagnosis.
 
-Creation by the consecutive-anomaly rule comes with the scoring app (not implemented yet).
+Created by the consecutive-anomaly rule in `alerts/rules.py`, called after scoring.
 """
 from django.conf import settings
 from django.db import models
@@ -36,7 +36,8 @@ class Alert(models.Model):
     anomaly_count = models.PositiveIntegerField(default=1)
     lat = models.FloatField(null=True)
     lon = models.FloatField(null=True)
-    score = models.FloatField(null=True)
+    score = models.FloatField(null=True)  # highest anomaly score seen in this alert
+    reasons = models.JSONField(default=list, blank=True)  # e.g. ["temperature high"]; not a diagnosis
     simulated = models.BooleanField()
     closed_at = models.DateTimeField(null=True, blank=True)
 
@@ -72,3 +73,24 @@ class AlertEvent(models.Model):
 
     class Meta:
         ordering = ["at"]
+
+
+class Notification(models.Model):
+    """An SMS sent for an alert. Unique per alert and channel: the SMS is sent once."""
+
+    alert = models.ForeignKey(Alert, on_delete=models.CASCADE, related_name="notifications")
+    channel = models.CharField(max_length=8, default="sms")
+    backend = models.CharField(max_length=16)  # console | huawei
+    recipients = models.JSONField(default=list)
+    text = models.CharField(max_length=160)
+    sent_at = models.DateTimeField(null=True)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["alert", "channel"], name="one_notification_per_alert")
+        ]
+
+    def __str__(self):
+        return f"{self.channel} for alert #{self.alert_id}: {self.text}"

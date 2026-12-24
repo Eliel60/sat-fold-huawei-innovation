@@ -3,9 +3,9 @@
 Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovation track.
 
 > **Status (2026-12-24):** implemented and tested — backend ingestion (herd, telemetry, IoTDA
-> push), alerts (status workflow), dashboard, `/3d/` viewer, simulator; firmware compiles (not
-> yet run on a board). Not started: AI, scoring and the alert-creation rule, infra
-> (see `docs/ROADMAP.md`).
+> push), AI (Isolation Forest) and live scoring, alert rule with console SMS, dashboard, `/3d/`
+> viewer, simulator. The end-to-end scenario ran locally on simulated data. Firmware compiles
+> (not yet run on a board). Not started: infra docker-compose (see `docs/ROADMAP.md`).
 
 ## The idea
 
@@ -56,7 +56,7 @@ Phase 1 runs entirely on a Windows PC with no cloud account. IoTDA reception is 
 
 The message format between all of them is defined in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 
-## Quick start (Windows PowerShell) — target, not yet implemented
+## Quick start (Windows PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -77,6 +77,11 @@ python -m simulator stream           # keep open
 # in a third window
 python -m simulator trigger --animal 7 --type fever
 ```
+
+About a minute later the server window prints the alert SMS (with the `[SIMULATED]` prefix,
+the animal number and its position) and the dashboard lists the animal under
+"Animals to examine". `ALERT_SMS_RECIPIENTS` in `.env` must hold at least one (fictional)
+number for the console SMS to be printed.
 
 Dashboard: http://127.0.0.1:8000/ — 3D viewer: http://127.0.0.1:8000/3d/
 

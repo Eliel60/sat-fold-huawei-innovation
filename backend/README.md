@@ -1,9 +1,9 @@
 # backend/ — Django + Django REST Framework
 
 > Status (2026-12-24): **implemented** — apps `herd`, `telemetry` (local ingestion, IoTDA push),
-> `alerts` (model, status changes; one open alert per animal), `dashboard`, `viewer3d`, admin.
-> **Not yet implemented:** `scoring`, the alert-creation rule, `train_model`. Until then alerts
-> are only created by hand (admin) or by tests, so "Animals to examine" stays empty in normal use.
+> `scoring` (Score, live scoring, `train_model`), `alerts` (consecutive-anomaly rule, console SMS,
+> status changes; one open alert per animal), `dashboard`, `viewer3d`, admin.
+> Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
 
 ## Layout
 
@@ -11,12 +11,13 @@
 backend/
   manage.py
   config/            settings (reads .env), urls, wsgi
-  services/          cloud interfaces: iot, scoring, notify, storage
-                     each with local.py and huawei.py (huawei raises NotImplementedError)
+  services/          cloud interfaces: iot, scoring, notify — local + huawei versions
+                     (huawei scoring/notify raise NotImplementedError; models are stored
+                     locally by ai/registry.py, OBS comes in Phase 3)
   herd/              Animal, Collar
   telemetry/         Measurement, POST /api/telemetry/ (validation, dedup)
   scoring/           Score, scoring of each new measurement, `train_model` command
-  alerts/            Alert, AlertEvent, consecutive-anomaly rule, notification
+  alerts/            Alert, AlertEvent, Notification, consecutive-anomaly rule (rules.py)
   dashboard/         map, curves, list of animals to examine, status changes
   viewer3d/          /3d/ page reading assets/3d/catalog.json
 ```
@@ -36,11 +37,16 @@ backend/
 
 1. `POST /api/telemetry/` → validate (DATA_CONTRACT §1) → insert; a duplicate `message_id` hits
    the unique constraint and is counted as duplicate.
-2. If a model is loaded: compute features → `ScoringBackend.score()` → store `Score`.
-3. Alert rule (DATA_CONTRACT §6): N consecutive anomalies → create one `Alert` →
-   `NotificationBackend.send_sms()`; the local backend prints the SMS to the console.
+2. After the commit, if a model is trained (`AI_MODEL_DIR\LATEST`): `scoring/pipeline.py` loads
+   the context (the animal's 2 previous readings, the herd's positions in the last 15 min),
+   computes the features with the `ai` package and stores one `Score` per new measurement.
+   A scoring error is logged and never loses the measurement.
+3. Alert rule (`alerts/rules.py`, DATA_CONTRACT §6): `ALERT_CONSECUTIVE` anomalies in a row →
+   one `Alert` → after commit, one SMS through `NOTIFY_BACKEND` (console: printed in the server
+   window as `[SMS -> +1...] [SIMULATED] Livestock alert: ...`), recorded in `Notification`.
 
-History uploads (timestamps in the past, sent before training) are stored without scoring.
+Only measurements newer than the model's training period are scored, so history uploaded
+before (or after) training is stored without score.
 
 ## Front-end
 
@@ -54,7 +60,7 @@ JavaScript and vendored libraries live in [../frontend/](../frontend/README.md)
 python backend\manage.py migrate
 python backend\manage.py createsuperuser
 python backend\manage.py runserver
-python backend\manage.py train_model     # (not yet implemented)
+python backend\manage.py train_model     # last 14 days; the running server picks it up
 pytest backend
 ```
 

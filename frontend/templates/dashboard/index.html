@@ -22,6 +22,11 @@
               · position {{ alert.lat|floatformat:5 }}, {{ alert.lon|floatformat:5 }}
             {% endif %}
           </div>
+          {% if alert.reasons %}
+            <ul class="reasons" aria-label="What differs from this animal's normal">
+              {% for r in alert.reasons %}<li>{{ r }}</li>{% endfor %}
+            </ul>
+          {% endif %}
           {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
         </li>
       {% endfor %}

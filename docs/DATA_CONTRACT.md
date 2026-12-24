@@ -129,17 +129,24 @@ Sources (Huawei Cloud documentation, read 2026-12-24):
 
 ## 4. Features (AI input)
 
-Computed per animal for each new measurement, from that animal's own data only:
+Computed per animal for each new measurement, from that animal's own data only (code:
+`ai/features.py`, the same for training and live scoring):
 
 1. **Rolling median** of the last 3 measurements for `temp_c`, `activity`, `heart_rate`.
-   A median of 3 ignores a single isolated peak.
-2. **Baseline** per animal: median and MAD (median absolute deviation) of each signal over its
-   training period (the 14 days of history).
+   A median of 3 ignores a single isolated peak. Activity is taken on a log scale,
+   `log(activity + 0.01)`, because it varies multiplicatively (twice as active, not +0.1 g).
+2. **Baseline** per animal **and per 6-hour block of the day** (UTC 0–5, 6–11, 12–17, 18–23):
+   median and MAD (median absolute deviation) of each rolling median over the training period
+   (the 14 days of history). Cattle are more active by day, so a noon reading is compared with
+   other noons. A block needs at least 50 values; the MAD has a floor (0.05 °C, 0.03 log-units
+   of activity, 1 bpm) so an unusually flat history does not inflate deviations.
 3. Features = robust deviations `(rolling_median − baseline_median) / (1.4826 × baseline_MAD)`
-   for each signal, plus `distance_to_herd_m` (distance from the herd's median position at that
-   tick, in metres).
+   for each signal (`dev_temp_c`, `dev_activity`, `dev_heart_rate`), plus `distance_to_herd_m`:
+   distance from the herd's median position, where the herd position at time t is the median of
+   every animal's latest position in the 15 minutes up to t.
 
-Missing signals are excluded; an animal with no baseline yet is not scored.
+A missing signal counts as normal for the model (deviation 0) and is stored as `null` in the
+score's features. An animal with no baseline for that block is not scored.
 
 ## 5. Score
 
@@ -147,11 +154,25 @@ Missing signals are excluded; an animal with no baseline yet is not scored.
 |---|---|---|
 | `score` | float | Higher = more anomalous. Isolation Forest: `−score_samples`. |
 | `threshold` | float | Stored with the model: quantile `AI_THRESHOLD_QUANTILE` (default 0.995) of training scores. |
-| `is_anomaly` | bool | `score >= threshold` |
+| `is_anomaly` | bool | `score >= threshold`, **or** a feature far outside its training range (below). |
+| `reasons` | list | Features outside their normal range, in words: `"temperature high"`, `"distance to herd high"`. A description, not a diagnosis. |
+| `features` | object | The four feature values (`null` = signal missing). |
 | `model_version` | string | e.g. `iforest-20261224T093000Z` |
 | `simulated` | bool | copied from the measurement |
 
-If no model is trained yet, measurements are stored without a score and no alert can be created.
+**Range check.** An Isolation Forest cannot score a value beyond the range seen in training
+higher than the training extremes, so one feature far away on its own (an animal 900 m from the
+herd with normal temperature) would be missed. The model therefore also stores each feature's
+normal range (training quantiles 0.1 %–99.9 %) and flags a reading whose feature lies beyond
+that range by more than 0.5 × the range width.
+
+Only measurements **newer than the training period** are scored. If no model is trained yet,
+measurements are stored without a score and no alert can be created.
+
+**Known limit (simulated data, 2026-12-24):** a 60 % drop of activity alone (simulator anomaly
+`inactivity`) is not flagged: its deviation (about −4.5) stays within the normal spread.
+Fever and isolation are flagged; a single spike is not. Detection rates and the false-alert
+rate on real animals are **to be measured**.
 
 ## 6. Alert rule
 
@@ -160,9 +181,13 @@ If no model is trained yet, measurements are stored without a score and no alert
   median + consecutive rule).
 - **At most one open alert per animal.** While an alert is open (`new` or `examining`), further
   anomalies update it (`last_anomaly_at`, `anomaly_count`); they do not create a new alert.
-- The notification (SMS) is sent **once**, when the alert is created.
+- The notification (SMS) is sent **once**, when the alert is created, and recorded in
+  `Notification` (unique per alert). If `ALERT_SMS_RECIPIENTS` is empty or sending fails, the
+  error is recorded and the alert stays on the dashboard.
 - Statuses: `new` → `examining` → `resolved` | `false_alarm`. Every change is recorded with user
-  and time. After closing, a new sequence of consecutive anomalies can create a new alert.
+  and time. After closing, a new sequence of consecutive anomalies (all later than the closed
+  alert's last anomaly) can create a new alert.
+- The alert keeps the union of its scores' `reasons`, shown on the dashboard.
 
 ### SMS text (max 160 characters)
 

@@ -8,14 +8,14 @@ calendar; phases below are ordered, not dated.
 
 ## Phase 1 — Local MVP (current)
 Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
-- [ ] `ai/`: features, Isolation Forest training and scoring; MindSpore autoencoder interface
-      (raises `NotImplementedError`).
-- [ ] `backend/`: apps herd, telemetry, scoring, alerts, dashboard, viewer3d; local backends for
-      IoTDA, ModelArts, SMN, OBS; Huawei backends raise `NotImplementedError`.
-      Done: herd, telemetry, alerts (status workflow), dashboard, viewer3d, IoTDA push.
-      To do: scoring, alert-creation rule + SMS, ModelArts/SMN/OBS interfaces.
-- [ ] `simulator/`: fictional herd, 14 days of history, continuous stream, anomaly trigger.
-- [ ] `firmware/`: PlatformIO skeleton for the T-Beam, one module per sensor, fake-data mode.
+- [x] `ai/`: features, Isolation Forest training and scoring; MindSpore autoencoder interface
+      (raises `NotImplementedError`). Known limit: inactivity alone is not flagged (`ai/README.md`).
+- [x] `backend/`: apps herd, telemetry, scoring, alerts, dashboard, viewer3d; local backends for
+      IoTDA, ModelArts (scoring), SMN (console SMS); Huawei scoring/SMS raise
+      `NotImplementedError`. Models are stored locally; OBS storage comes with Phase 3.
+- [x] `simulator/`: fictional herd, 14 days of history, continuous stream, anomaly trigger.
+- [x] `firmware/`: PlatformIO project for the T-Beam, one module per sensor, fake-data mode
+      (compiles; not yet run on a board).
 - [ ] `infra/`: docker-compose with MySQL 8.
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; credit to be filled).
 
@@ -26,6 +26,13 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
   in dashboard;
 - automated test: one isolated peak creates no alert;
 - automated test: the same message received twice is stored once.
+
+Status 2026-12-24: all met on simulated data. 77 tests pass (`backend/scoring/tests` holds
+the end-to-end, single-peak and duplicate tests). The scenario also ran live on a fresh local
+database: 14 days of history (40 340 measurements) → `train_model` → stream → fever on #0007 →
+one alert after 3 consecutive anomalies → one console SMS with tag and position. Two other
+animals had one isolated anomalous reading each and got no alert. Remaining in Phase 1:
+`infra/` (docker-compose with MySQL).
 
 ## Phase 2 — Hardware prototype
 - Assemble one collar on a T-Beam with candidate sensors (to be validated: DS18B20 or MLX90614

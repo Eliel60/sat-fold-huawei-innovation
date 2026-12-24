@@ -29,3 +29,4 @@ Thumbs.db
 # Downloaded structure files used to build 3D models
 assets/3d/tools/*.pdb
 .venv3d/
+db.sqlite3.bak

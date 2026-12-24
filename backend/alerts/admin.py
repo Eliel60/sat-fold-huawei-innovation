@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Alert, AlertEvent
+from .models import Alert, AlertEvent, Notification
 
 
 class AlertEventInline(admin.TabularInline):
@@ -10,8 +10,15 @@ class AlertEventInline(admin.TabularInline):
     can_delete = False
 
 
+class NotificationInline(admin.TabularInline):
+    model = Notification
+    extra = 0
+    readonly_fields = ("channel", "backend", "recipients", "text", "sent_at", "error")
+    can_delete = False
+
+
 @admin.register(Alert)
 class AlertAdmin(admin.ModelAdmin):
     list_display = ("id", "animal", "status", "opened_at", "anomaly_count", "simulated")
     list_filter = ("status", "simulated")
-    inlines = [AlertEventInline]
+    inlines = [AlertEventInline, NotificationInline]

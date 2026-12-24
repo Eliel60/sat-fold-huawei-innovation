@@ -1,5 +1,6 @@
 """Validation and storage of collar messages, shared by every ingestion path."""
-from dataclasses import dataclass
+import logging
+from dataclasses import dataclass, field
 
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
@@ -10,12 +11,14 @@ from .models import Measurement
 from .serializers import MeasurementMessageSerializer
 
 MAX_BATCH = 500
+logger = logging.getLogger("telemetry")
 
 
 @dataclass
 class IngestResult:
     stored: int = 0
     duplicates: int = 0
+    ids: list = field(default_factory=list, repr=False)  # new Measurement ids
 
     def as_dict(self):
         return {"stored": self.stored, "duplicates": self.duplicates}
@@ -39,8 +42,11 @@ def validate_messages(messages):
     return data, collars
 
 
-def store_messages(messages, source=Measurement.SOURCE_HTTP):
-    """Validate then store. A message whose message_id already exists is counted as duplicate."""
+def store_messages(messages, source=Measurement.SOURCE_HTTP, score=True):
+    """Validate then store. A message whose message_id already exists is counted as duplicate.
+
+    Then score the new measurements and apply the alert rule (if a model is trained). Scoring
+    runs after the commit: a scoring problem never loses a measurement."""
     data, collars = validate_messages(messages)
     result = IngestResult()
     with transaction.atomic():
@@ -48,7 +54,7 @@ def store_messages(messages, source=Measurement.SOURCE_HTTP):
             collar = collars[m["device_id"]]
             try:
                 with transaction.atomic():  # savepoint: a duplicate must not abort the batch
-                    Measurement.objects.create(
+                    created = Measurement.objects.create(
                         message_id=m["message_id"],
                         collar=collar,
                         animal_id=collar.animal_id,
@@ -63,8 +69,16 @@ def store_messages(messages, source=Measurement.SOURCE_HTTP):
                         source=source,
                     )
                 result.stored += 1
+                result.ids.append(created.pk)
             except IntegrityError:
                 if not Measurement.objects.filter(message_id=m["message_id"]).exists():
                     raise
                 result.duplicates += 1
+    if score and result.ids:
+        try:
+            from scoring.pipeline import score_measurements
+
+            score_measurements(result.ids)
+        except Exception:
+            logger.exception("scoring failed for %d new measurement(s); they are stored", len(result.ids))
     return result
