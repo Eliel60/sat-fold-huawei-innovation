@@ -5,6 +5,7 @@ import uuid
 from datetime import timedelta
 
 ANOMALY_TYPES = ("fever", "inactivity", "isolation", "spike")
+COLLAR_FAULTS = ("low-battery", "offline")  # collar problems, not animal anomalies
 RAMP_TICKS = 3
 METERS_PER_DEG_LAT = 111_320.0
 
@@ -82,6 +83,10 @@ class HerdGenerator:
                     dx += s["away"]
                 elif kind == "spike":
                     temp += 3.0  # one single abnormal reading
+                elif kind == "low-battery":
+                    s["battery"] = min(s["battery"], 12.0)
+                elif kind == "offline":
+                    continue  # the collar sends nothing
             else:
                 s["anomaly_ticks"] = 0
                 s["away"] = 0.0

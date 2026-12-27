@@ -1,0 +1,22 @@
+{# Open herd alert banner. Expects `herd_alert`. #}
+<section class="card herd-alert" role="alert" aria-labelledby="herd-alert-title">
+  <h2 id="herd-alert-title">Herd warning: {{ herd_alert.animal_count }} animals abnormal within {{ herd_alert.window_hours }} h
+    {% if herd_alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}</h2>
+  <p>Several animals changed from their normal at about the same time. With a contagious disease
+    such as foot-and-mouth disease this can mean spread: <strong>call your vet and limit animal
+    movements</strong> until they decide. This is a count of alerts, not a diagnosis.</p>
+  <p class="herd-animals">
+    {% for a in herd_alert.alerts.all %}
+      <a class="chip s-{{ a.status }}" href="{% url 'dashboard:alert' a.id %}">#{{ a.animal.tag }} {{ a.get_status_display|lower }}</a>
+    {% endfor %}
+  </p>
+  <p class="muted small-note">Opened {{ herd_alert.opened_at|date:"Y-m-d H:i" }} UTC ·
+    SMS {% if herd_alert.sms_sent_at %}sent{% elif herd_alert.sms_error %}not sent: {{ herd_alert.sms_error }}{% else %}pending{% endif %}</p>
+  {% if perms.alerts.close_herdalert %}
+    <form method="post" action="{% url 'dashboard:herd-alert-close' herd_alert.id %}" class="alert-actions">
+      {% csrf_token %}
+      <input name="note" maxlength="500" placeholder="Vet's note (optional)" aria-label="Note">
+      <button type="submit" class="status-btn">Close herd warning</button>
+    </form>
+  {% endif %}
+</section>

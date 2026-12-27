@@ -58,3 +58,18 @@ def make_message():
         return msg
 
     return _make
+
+
+@pytest.fixture
+def give_role(db):
+    """give_role(user, "vet"): put a user in a role group (accounts/roles.py)."""
+    from django.contrib.auth.models import Group
+
+    from accounts.roles import create_groups
+
+    def _give(user, role):
+        create_groups()
+        user.groups.add(Group.objects.get(name=role))
+        return type(user).objects.get(pk=user.pk)  # fresh object: no cached permissions
+
+    return _give

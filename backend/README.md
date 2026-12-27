@@ -34,6 +34,11 @@ backend/
 | `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/lab_confirmed), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |
 | `LabSample`, `LabFile` | lab follow-up: see DATA_CONTRACT §8 |
 | `AlertEvent` | `alert`, `from_status`, `to_status`, `user`, `at`, `note` |
+| `HerdAlert` | several animals abnormal within 24 h: DATA_CONTRACT §9 |
+| `Pasture`, `FenceBreach` | geofence (`geofence` app): DATA_CONTRACT §11 |
+
+Roles (farmer, vet, lab) are Django groups made by the `accounts` app after `migrate`:
+DATA_CONTRACT §12. Collar status is computed, not stored: §10.
 
 ## Flow of one message
 
@@ -46,6 +51,10 @@ backend/
 3. Alert rule (`alerts/rules.py`, DATA_CONTRACT §6): `ALERT_CONSECUTIVE` anomalies in a row →
    one `Alert` → after commit, one SMS through `NOTIFY_BACKEND` (console: printed in the server
    window as `[SMS -> +1...] [SIMULATED] Livestock alert: ...`), recorded in `Notification`.
+   Then the herd rule (`alerts/herd.py`): 3 animals with an alert within 24 h → one herd
+   warning and one SMS.
+4. Fence rule (`geofence/rules.py`): 2 readings in a row outside every pasture → one fence
+   alert and one SMS; closed automatically when back inside.
 
 Only measurements newer than the model's training period are scored, so history uploaded
 before (or after) training is stored without score.
@@ -63,6 +72,9 @@ python backend\manage.py migrate
 python backend\manage.py createsuperuser
 python backend\manage.py runserver
 python backend\manage.py train_model     # last 14 days; the running server picks it up
+python backend\manage.py assign_role demo vet     # roles: farmer | vet | lab
+python backend\manage.py create_demo_pasture      # 900 m square around the simulator farm
+python backend\manage.py export_labels --out labels.csv   # closed alerts = labels
 pytest backend
 ```
 

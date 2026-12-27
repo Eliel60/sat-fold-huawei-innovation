@@ -75,6 +75,7 @@
       {% endif %}
 
       <div class="sample-forms">
+        {% if perms.lab.record_lab_result %}
         <form method="post" action="{% url 'lab:sample-result' s.id %}" class="inline-form">
           {% csrf_token %}
           <label>Result
@@ -88,6 +89,8 @@
           <label class="grow">Lab comment <input name="note" maxlength="500" value="{{ s.result_note }}"></label>
           <button type="submit" class="primary">Save result</button>
         </form>
+        {% endif %}
+        {% if perms.lab.add_labfile %}
 
         <form method="post" action="{% url 'lab:files-upload' s.id %}" enctype="multipart/form-data" class="inline-form upload">
           {% csrf_token %}
@@ -99,12 +102,17 @@
         </form>
         <p class="muted small-note">JPEG, PNG, WebP or PDF, up to {{ max_mb }} MB each, 10 files at a time.
           Files are private: only logged-in users can open them.</p>
+        {% endif %}
+        {% if not perms.lab.record_lab_result and not perms.lab.add_labfile %}
+          <p class="muted small-note">Your role can view lab records but not change them.</p>
+        {% endif %}
       </div>
     </article>
   {% empty %}
     <p class="muted">No sample recorded yet.</p>
   {% endfor %}
 
+  {% if perms.lab.add_labsample %}
   <details class="new-sample"{% if not samples %} open{% endif %}>
     <summary>Record a sample sent to the lab</summary>
     <form method="post" action="{% url 'lab:sample-create' alert.id %}" class="sample-form">
@@ -115,6 +123,7 @@
       <button type="submit" class="primary">Record sample</button>
     </form>
   </details>
+  {% endif %}
 </section>
 
 <section class="card">

@@ -11,4 +11,11 @@ urlpatterns = [
     path("alerts/<int:alert_id>/status/", views.alert_status, name="alert-status"),
     path("api/dashboard/animals/", views.api_animals, name="api-animals"),
     path("api/dashboard/animals/<str:tag>/series/", views.api_series, name="api-series"),
+    path("herd-alerts/<int:herd_id>/close/", views.herd_alert_close, name="herd-alert-close"),
+    path("feedback/", views.feedback, name="feedback"),
+    path("outbreak/", views.outbreak, name="outbreak"),
+    path("api/dashboard/outbreak/", views.api_outbreak, name="api-outbreak"),
+    path("m/", views.mobile, name="mobile"),
+    path("manifest.webmanifest", views.manifest, name="manifest"),
+    path("sw.js", views.service_worker, name="service-worker"),
 ]

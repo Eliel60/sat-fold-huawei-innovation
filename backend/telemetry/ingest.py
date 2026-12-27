@@ -45,8 +45,9 @@ def validate_messages(messages):
 def store_messages(messages, source=Measurement.SOURCE_HTTP, score=True):
     """Validate then store. A message whose message_id already exists is counted as duplicate.
 
-    Then score the new measurements and apply the alert rule (if a model is trained). Scoring
-    runs after the commit: a scoring problem never loses a measurement."""
+    Then score the new measurements and apply the alert rule (if a model is trained), and check
+    the pastures (fence rule). Both run after the commit: a problem there never loses a
+    measurement."""
     data, collars = validate_messages(messages)
     result = IngestResult()
     with transaction.atomic():
@@ -81,4 +82,10 @@ def store_messages(messages, source=Measurement.SOURCE_HTTP, score=True):
             score_measurements(result.ids)
         except Exception:
             logger.exception("scoring failed for %d new measurement(s); they are stored", len(result.ids))
+        try:
+            from geofence.rules import check_measurements
+
+            check_measurements(result.ids)
+        except Exception:
+            logger.exception("fence check failed for %d new measurement(s); they are stored", len(result.ids))
     return result

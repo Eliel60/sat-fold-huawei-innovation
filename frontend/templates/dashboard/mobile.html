@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Livestock Monitor — phone{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="60">{% endblock %}
+{% block content %}
+<div class="mobile">
+  <p class="muted small-note">Updated {{ now|date:"H:i" }} UTC · refreshes every minute · <span id="net-state"></span></p>
+
+  {% if herd_alert %}{% include "dashboard/_herd_alert.html" %}{% endif %}
+
+  <section class="card">
+    <h1>To examine <span class="count">{{ open_alerts|length }}</span></h1>
+    {% for alert in open_alerts %}
+      <a class="m-row" href="{% url 'dashboard:alert' alert.id %}">
+        <span class="m-tag">#{{ alert.animal.tag }}</span>
+        <span class="m-main">{{ alert.animal.name }}
+          <span class="m-sub">{{ alert.reasons|join:", "|default:"anomaly" }} · since {{ alert.opened_at|date:"H:i" }}</span></span>
+        <span class="chip s-{{ alert.status }}">{{ alert.get_status_display }}</span>
+      </a>
+    {% empty %}<p class="muted">No animal to examine.</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Outside the pasture <span class="count">{{ breaches|length }}</span></h2>
+    {% for b in breaches %}
+      <a class="m-row" href="https://www.openstreetmap.org/?mlat={{ b.lat }}&amp;mlon={{ b.lon }}#map=17/{{ b.lat }}/{{ b.lon }}" rel="noopener" target="_blank">
+        <span class="m-tag">#{{ b.animal.tag }}</span>
+        <span class="m-main">{{ b.animal.name }}<span class="m-sub">{{ b.lat|floatformat:5 }}, {{ b.lon|floatformat:5 }} · open map</span></span>
+        <span class="chip s-fence">Outside</span>
+      </a>
+    {% empty %}<p class="muted">Every animal is inside.</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Collars to check <span class="count">{{ collar_issues|length }}</span></h2>
+    {% for a in collar_issues %}
+      <div class="m-row">
+        <span class="m-tag">#{{ a.tag }}</span>
+        <span class="m-main">{{ a.collar.device_id|default:"no collar" }}<span class="m-sub">last seen {{ a.last_ts|date:"Y-m-d H:i"|default:"never" }}</span></span>
+        <span>{% for p in a.collar_problems %}<span class="chip c-problem">{{ p }}</span>{% endfor %}</span>
+      </div>
+    {% empty %}<p class="muted">All collars report normally.</p>{% endfor %}
+  </section>
+
+  <p class="muted small-note">Install: in Chrome or Edge on the phone, menu → "Add to Home screen".
+    Without network, the last loaded page stays readable.</p>
+</div>
+{% endblock %}

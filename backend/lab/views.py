@@ -5,6 +5,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_POST
 
+from accounts.roles import ADD_FILE, ADD_SAMPLE, RECORD_RESULT
 from alerts.models import Alert
 
 from . import services
@@ -16,10 +17,17 @@ def _back(alert_id):
     return redirect("dashboard:alert", alert_id=alert_id)
 
 
+def _refused(request, alert_id, what):
+    messages.error(request, f"Your role does not allow you to {what}.")
+    return _back(alert_id)
+
+
 @login_required
 @require_POST
 def sample_create(request, alert_id):
     alert = get_object_or_404(Alert, pk=alert_id)
+    if not request.user.has_perm(ADD_SAMPLE):
+        return _refused(request, alert.pk, "record samples")
     form = SampleForm(request.POST)
     if form.is_valid():
         services.add_sample(alert, request.user, **form.cleaned_data)
@@ -34,6 +42,8 @@ def sample_create(request, alert_id):
 @require_POST
 def sample_result(request, sample_id):
     sample = get_object_or_404(LabSample, pk=sample_id)
+    if not request.user.has_perm(RECORD_RESULT):
+        return _refused(request, sample.alert_id, "enter lab results")
     form = ResultForm(request.POST)
     if form.is_valid():
         services.set_result(sample, request.user, form.cleaned_data["result"],
@@ -48,6 +58,8 @@ def sample_result(request, sample_id):
 @require_POST
 def files_upload(request, sample_id):
     sample = get_object_or_404(LabSample, pk=sample_id)
+    if not request.user.has_perm(ADD_FILE):
+        return _refused(request, sample.alert_id, "upload lab files")
     try:
         stored = services.add_files(sample, request.user, request.FILES.getlist("files"),
                                     request.POST.get("caption", ""))

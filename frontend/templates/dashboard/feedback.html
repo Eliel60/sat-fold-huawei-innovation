@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}AI feedback — Livestock Monitor{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>AI feedback: what the vets decided</h1>
+  <p class="muted">Every closed alert is a label: a false alarm, an animal the vet handled, or a
+    case confirmed by the lab. These numbers help a person judge the alert threshold. Nothing on
+    this page changes the model.</p>
+
+  <div class="stat-row">
+    <div class="stat"><span class="stat-v">{{ stats.total }}</span><span class="stat-l">alerts</span></div>
+    <div class="stat"><span class="stat-v">{{ stats.open }}</span><span class="stat-l">open</span></div>
+    <div class="stat"><span class="stat-v">{{ stats.false_alarm }}</span><span class="stat-l">false alarms</span></div>
+    <div class="stat"><span class="stat-v">{{ stats.resolved }}</span><span class="stat-l">handled by the vet</span></div>
+    <div class="stat"><span class="stat-v">{{ stats.lab_confirmed }}</span><span class="stat-l">confirmed by lab</span></div>
+  </div>
+
+  {% if stats.closed %}
+    <p>Share of closed alerts that were false alarms:
+      <strong>{% widthratio stats.false_alarm stats.closed 100 %} %</strong> ({{ stats.false_alarm }} of {{ stats.closed }}).</p>
+  {% endif %}
+  {% if not stats.enough_for_tuning %}
+    <p class="note-box">Only {{ stats.closed }} closed alert{{ stats.closed|pluralize }}: at least
+      {{ stats.min_for_tuning }} are needed before these proportions say anything reliable.
+      Keep closing alerts with the right outcome.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>By reason</h2>
+  {% if stats.reasons %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>What differed from normal</th><th>Closed alerts</th><th>False alarms</th><th>Confirmed by lab</th></tr></thead>
+    <tbody>
+      {% for r in stats.reasons %}
+        <tr><td>{{ r.reason }}</td><td>{{ r.closed }}</td>
+            <td>{{ r.false_alarm }} ({% widthratio r.false_alarm r.closed 100 %} %)</td><td>{{ r.lab_confirmed }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted small-note">An alert can have several reasons, so rows overlap.</p>
+  {% else %}<p class="muted">No closed alert yet.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Lab results</h2>
+  <ul class="plain-list inline">
+    {% for label, n in stats.lab_results.items %}<li><strong>{{ n }}</strong> {{ label|lower }}</li>{% endfor %}
+  </ul>
+  <p class="muted small-note">Export the labels for model work:
+    <code>python backend\manage.py export_labels --out labels.csv</code></p>
+</section>
+{% endblock %}

@@ -10,8 +10,8 @@ from telemetry.models import Measurement
 
 
 @pytest.fixture
-def vet(client, django_user_model):
-    user = django_user_model.objects.create_user("vet", password="pw-for-tests")
+def vet(client, django_user_model, give_role):
+    user = give_role(django_user_model.objects.create_user("vet", password="pw-for-tests"), "vet")
     client.force_login(user)
     return user
 

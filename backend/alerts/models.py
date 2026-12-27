@@ -47,6 +47,10 @@ class Alert(models.Model):
 
     class Meta:
         ordering = ["-opened_at"]
+        permissions = [
+            ("examine_alert", "Can start examining an alert"),
+            ("close_alert", "Can close an alert (resolved, false alarm, confirmed by lab)"),
+        ]
         constraints = [
             # At most one open alert per animal.
             models.UniqueConstraint(
@@ -71,10 +75,15 @@ class Alert(models.Model):
     def has_positive_lab_result(self):
         return self.lab_samples.filter(result="positive").exists()
 
-    def allowed_next(self):
+    def allowed_next(self, user=None):
+        """Next statuses (value, label); with `user`, only those this user may choose."""
         allowed = [(s, label) for s, label in self.STATUSES if s in self.TRANSITIONS[self.status]]
         if any(s == self.LAB_CONFIRMED for s, _ in allowed) and not self.has_positive_lab_result():
             allowed = [(s, label) for s, label in allowed if s != self.LAB_CONFIRMED]
+        if user is not None:
+            from accounts.roles import status_permission
+
+            allowed = [(s, label) for s, label in allowed if user.has_perm(status_permission(s))]
         return allowed
 
 
@@ -109,3 +118,41 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.channel} for alert #{self.alert_id}: {self.text}"
+
+
+class HerdAlert(models.Model):
+    """Several animals abnormal within a short time: a possible spread to check with the vet.
+
+    Opened by `alerts/herd.py` when HERD_ALERT_MIN_ANIMALS animals get an alert within
+    HERD_ALERT_WINDOW_HOURS. Not a diagnosis and not an outbreak declaration."""
+
+    OPEN, CLOSED = "open", "closed"
+    STATUSES = [(OPEN, "Open"), (CLOSED, "Closed")]
+
+    status = models.CharField(max_length=8, choices=STATUSES, default=OPEN)
+    opened_at = models.DateTimeField()
+    window_hours = models.PositiveIntegerField()
+    alerts = models.ManyToManyField(Alert, related_name="herd_alerts")
+    simulated = models.BooleanField()
+    sms_text = models.CharField(max_length=160, blank=True)
+    sms_sent_at = models.DateTimeField(null=True, blank=True)
+    sms_error = models.CharField(max_length=300, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                  on_delete=models.SET_NULL, related_name="+")
+    close_note = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-opened_at"]
+        permissions = [("close_herdalert", "Can close a herd alert")]
+        constraints = [
+            models.UniqueConstraint(fields=["status"], condition=Q(status="open"),
+                                    name="one_open_herd_alert")
+        ]
+
+    def __str__(self):
+        return f"Herd alert #{self.pk} ({self.status})"
+
+    @property
+    def animal_count(self):
+        return len({a.animal_id for a in self.alerts.all()})

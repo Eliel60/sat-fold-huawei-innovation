@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from ai import features as F
+from ai import evaluate as E
 from ai.autoencoder import AutoencoderModel
 from ai.iforest import IsolationForestModel
 from ai.registry import latest_version, load_latest, new_model, save_as_latest
@@ -30,10 +31,11 @@ def fresh_generator():
     return g, pd.DataFrame(history)
 
 
-@pytest.fixture(scope="module")
-def trained():
+@pytest.fixture(scope="module", params=[IsolationForestModel, AutoencoderModel],
+                ids=["iforest", "autoencoder"])
+def trained(request):
     _g, history = fresh_generator()
-    model = IsolationForestModel()
+    model = request.param()
     model.fit(history, threshold_quantile=0.995)
     return model, history
 
@@ -113,6 +115,12 @@ def test_isolation_far_from_herd_is_flagged(trained):
     assert "distance to herd high" in reasons[-1]
 
 
+def test_sustained_inactivity_is_flagged_with_reason(trained):
+    flags, reasons = run(trained[0], "inactivity", 10)
+    assert all(flags[-5:])
+    assert "activity low" in reasons[-1]
+
+
 def test_save_load_and_latest_pointer(trained, tmp_path):
     model, history = trained
     path = save_as_latest(model, tmp_path)
@@ -129,8 +137,32 @@ def test_not_enough_data_to_train():
         IsolationForestModel().fit(history.head(30))
 
 
-def test_autoencoder_is_an_interface_only():
-    with pytest.raises(NotImplementedError, match="Phase 5"):
-        AutoencoderModel().fit(pd.DataFrame(), 0.995)
+def test_unknown_model_name():
     with pytest.raises(ValueError, match="unknown AI_MODEL"):
         new_model("magic")
+
+
+def test_models_saved_before_the_inactivity_check_still_load(trained, tmp_path):
+    model, history = trained
+    save_as_latest(model, tmp_path)
+    meta_path = tmp_path / model.version / "meta.json"
+    import json
+    meta = json.loads(meta_path.read_text())
+    del meta["inactivity_margin"]
+    meta_path.write_text(json.dumps(meta))
+    assert load_latest(tmp_path).score(history.tail(30)).score.size > 0
+
+
+def test_evaluation_alert_rule_replay():
+    # 3 in a row -> alert; further anomalies within 6 h belong to the same alert
+    flags = [True, True, False, True, True, True, True] + [False] * 10 + [True] * 3
+    assert E._alerts(flags) == [5]
+    flags = [True] * 3 + [False] * (E.MERGE_GAP_TICKS + 2) + [True] * 3
+    assert E._alerts(flags) == [2, len(flags) - 1]
+
+
+def test_evaluation_schedule_one_illness_per_animal():
+    episodes = E._schedule(generate_herd(E.HERD_SIZE))
+    illness = [e for e in episodes if e.kind != "spike"]
+    assert len({e.tag for e in illness}) == len(illness) == 15
+    assert max(e.end for e in episodes) < E.TEST_DAYS * E.TICKS_PER_DAY

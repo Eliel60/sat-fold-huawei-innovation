@@ -96,6 +96,7 @@ def test_without_model_measurements_are_stored_but_not_scored(farm):
 
 
 def test_end_to_end_fever_creates_one_alert_and_one_sms(
+    give_role,
         model_ready, client, django_user_model, capsys, django_capture_on_commit_callbacks):
     farm = model_ready
     with django_capture_on_commit_callbacks(execute=True):
@@ -120,7 +121,7 @@ def test_end_to_end_fever_creates_one_alert_and_one_sms(
     assert f"{alert.lat:.5f},{alert.lon:.5f}" in out and "Not a diagnosis." in out
 
     # The vet sees it on the dashboard and changes its status.
-    vet = django_user_model.objects.create_user("vet", password="pw-for-tests")
+    vet = give_role(django_user_model.objects.create_user("vet", password="pw-for-tests"), "vet")
     client.force_login(vet)
     page = client.get("/").content.decode()
     assert "#0007" in page and "temperature high" in page

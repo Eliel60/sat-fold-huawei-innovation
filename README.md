@@ -89,7 +89,8 @@ Tests: `pytest`
 
 ## Performance
 
-No figure has been measured yet. Nothing in this repository should be read as a claim.
+No figure has been measured on real animals yet. Nothing in this repository should be read as
+a claim.
 
 | Metric | Value |
 |---|---|
@@ -98,6 +99,10 @@ No figure has been measured yet. Nothing in this repository should be read as a 
 | Collar battery life | to be measured |
 | GPS position error | to be measured |
 | Message loss rate | to be measured |
+
+On **simulated** illnesses from the project's own simulator, `python -m ai.evaluate` measures
+how the method behaves (detection, delay, false alerts): see [ai/README.md](ai/README.md#evaluation-on-simulated-illnesses).
+These numbers describe the simulator, not real cattle.
 
 ## Data and privacy
 

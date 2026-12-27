@@ -16,6 +16,7 @@
       '&copy; <a href="https://carto.com/attributions">CARTO</a>',
   }).addTo(map);
   map.setView([0, 0], 2);
+  const pastureLayer = L.layerGroup().addTo(map);
   const layer = L.layerGroup().addTo(map);
   let fitted = false;
 
@@ -32,24 +33,38 @@
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
       layer.clearLayers();
+      pastureLayer.clearLayers();
       const points = [];
+      const outside = new Set(data.fence_breaches || []);
+      for (const p of data.pastures || []) {
+        L.polygon(p.polygon, { color: "#3fb36f", weight: 1.5, dashArray: "6 4", fillOpacity: 0.06 })
+          .bindTooltip(esc(p.name)).addTo(pastureLayer);
+        p.polygon.forEach((c) => points.push(c));
+      }
       for (const a of data.animals) {
         const p = a.last;
         if (p.lat === null || p.lon === null) continue;
         points.push([p.lat, p.lon]);
         const url = el.dataset.animalUrl.replace("TAG", encodeURIComponent(a.tag));
+        const isOut = outside.has(a.tag);
+        const collar = (a.collar_problems || []).length > 0;
+        // Priority: health alert (red) > outside pasture (violet) > collar problem (gold) > normal.
+        const [ring, fill] = a.has_open_alert ? ["#ffb3ae", "#e5534b"]
+          : isOut ? ["#e2b8ff", "#c46bff"] : collar ? ["#ffe2a3", "#f0b84d"] : ["#a9e8c3", "#3fb36f"];
         L.circleMarker([p.lat, p.lon], {
-          radius: a.has_open_alert ? 10 : 7,
-          color: a.has_open_alert ? "#ffb3ae" : "#a9e8c3",
-          fillColor: a.has_open_alert ? "#e5534b" : "#3fb36f",
+          radius: a.has_open_alert || isOut ? 10 : 7,
+          color: ring,
+          fillColor: fill,
           fillOpacity: 0.85,
           weight: 2,
         })
-          .bindTooltip("#" + esc(a.tag), { permanent: a.has_open_alert, direction: "top" })
+          .bindTooltip("#" + esc(a.tag), { permanent: a.has_open_alert || isOut, direction: "top" })
           .bindPopup(
             `<strong><a href="${url}">#${esc(a.tag)} ${esc(a.name)}</a></strong>` +
               (a.simulated ? ' <span class="chip sim">SIMULATED</span>' : "") +
               (a.has_open_alert ? '<br><strong class="txt-alert">To examine</strong>' : "") +
+              (isOut ? "<br><strong>Outside the pasture</strong>" : "") +
+              (collar ? "<br>Collar: " + esc(a.collar_problems.join(", ")) : "") +
               `<br>Last seen: ${esc(p.ts ? p.ts.replace("T", " ").slice(0, 16) + " UTC" : "never")}` +
               `<br>Temp: ${fmt(p.temp_c, 1, " °C")} · Activity: ${fmt(p.activity, 3, " g")}` +
               `<br>Heart rate: ${fmt(p.heart_rate, 0, " bpm")} · Battery: ${fmt(p.battery_pct, 0, " %")}` +

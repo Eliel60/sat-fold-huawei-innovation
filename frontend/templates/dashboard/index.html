@@ -3,6 +3,8 @@
 {% block title %}Dashboard — Livestock Monitor{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
+{% if herd_alert %}{% include "dashboard/_herd_alert.html" %}{% endif %}
+
 <section class="card" aria-labelledby="examine-title">
   <h1 id="examine-title">Animals to examine <span class="count">{{ open_alerts|length }}</span></h1>
   {% if open_alerts %}
@@ -40,11 +42,44 @@
   {% endif %}
 </section>
 
+{% if breaches or collar_issues %}
+<div class="grid-2">
+  <section class="card" aria-labelledby="fence-title">
+    <h2 id="fence-title">Outside the pasture <span class="count">{{ breaches|length }}</span></h2>
+    {% if breaches %}
+      <ul class="plain-list">
+        {% for b in breaches %}
+          <li><a class="tag" href="{% url 'dashboard:animal' b.animal.tag %}">#{{ b.animal.tag }}</a> {{ b.animal.name }}
+            <span class="chip s-fence">Outside</span>{% if b.simulated %} <span class="chip sim">SIM</span>{% endif %}
+            <span class="muted">since {{ b.opened_at|date:"Y-m-d H:i" }} UTC · {{ b.lat|floatformat:5 }}, {{ b.lon|floatformat:5 }}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="muted small-note">Closes by itself when the collar is back inside.</p>
+    {% else %}<p class="muted">Every animal is inside a pasture.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="collar-title">
+    <h2 id="collar-title">Collars to check <span class="count">{{ collar_issues|length }}</span></h2>
+    {% if collar_issues %}
+      <ul class="plain-list">
+        {% for a in collar_issues %}
+          <li><a class="tag" href="{% url 'dashboard:animal' a.tag %}">#{{ a.tag }}</a> {{ a.collar.device_id|default:"" }}
+            {% for p in a.collar_problems %}<span class="chip c-problem">{{ p }}</span> {% endfor %}
+            <span class="muted">last seen {{ a.last_ts|date:"Y-m-d H:i"|default:"never" }}{% if a.last_battery_pct is not None %} · battery {{ a.last_battery_pct }} %{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="muted small-note">A silent collar is not an animal problem, but the animal is no longer watched.</p>
+    {% else %}<p class="muted">All collars report normally.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+
 <section class="card" aria-labelledby="map-title">
   <h2 id="map-title">Herd map</h2>
   <div id="map" class="map" data-api="{% url 'dashboard:api-animals' %}"
        data-animal-url="{% url 'dashboard:animal' 'TAG' %}" role="region" aria-label="Map of the herd"></div>
   <p class="legend"><span class="dot ok"></span> normal <span class="dot alert"></span> to examine
+    <span class="dot fence"></span> outside pasture <span class="dot collar"></span> collar to check
+    <span class="swatch pasture"></span> pasture
     <span class="muted" id="map-status"></span></p>
 </section>
 
@@ -68,7 +103,8 @@
           <td>{{ a.last_activity|floatformat:3|default:"—" }}</td>
           <td>{% if a.last_heart_rate %}{{ a.last_heart_rate }} bpm{% else %}—{% endif %}</td>
           <td>{% if a.last_battery_pct is not None %}{{ a.last_battery_pct }} %{% else %}—{% endif %}</td>
-          <td>{% if a.has_open_alert %}<span class="chip s-new">To examine</span>{% else %}<span class="chip ok">Normal</span>{% endif %}</td>
+          <td>{% if a.has_open_alert %}<span class="chip s-new">To examine</span>{% else %}<span class="chip ok">Normal</span>{% endif %}
+              {% for p in a.collar_problems %}<span class="chip c-problem">{{ p }}</span>{% endfor %}</td>
         </tr>
         {% endfor %}
       </tbody>

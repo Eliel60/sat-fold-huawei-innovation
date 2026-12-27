@@ -11,9 +11,8 @@ import logging
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.utils import timezone
-
 from services.notify import get_backend
+from services.notify.send import send_sms
 
 from .models import Alert, Notification
 
@@ -71,8 +70,18 @@ def apply_rule(score):
             return None  # another request opened the alert at the same moment
         logger.info("alert #%s opened for animal #%s (%d consecutive anomalies)",
                     alert.pk, alert.animal.tag, n)
-        transaction.on_commit(lambda: notify(alert.pk))
+        transaction.on_commit(lambda: _after_open(alert.pk))
         return alert
+
+
+def _after_open(alert_id):
+    notify(alert_id)
+    from .herd import check_herd
+
+    try:
+        check_herd(alert_id)
+    except Exception:
+        logger.exception("herd check failed for alert #%s", alert_id)
 
 
 def sms_text(alert):
@@ -91,22 +100,12 @@ def sms_text(alert):
 def notify(alert_id):
     """Send the alert SMS once. A second call for the same alert does nothing."""
     alert = Alert.objects.select_related("animal").get(pk=alert_id)
-    backend = get_backend()
-    recipients = list(settings.ALERT_SMS_RECIPIENTS)
     try:
-        note = Notification.objects.create(alert=alert, channel="sms", backend=backend.name,
-                                           recipients=recipients, text=sms_text(alert))
+        note = Notification.objects.create(alert=alert, channel="sms", backend=get_backend().name,
+                                           recipients=list(settings.ALERT_SMS_RECIPIENTS),
+                                           text=sms_text(alert))
     except IntegrityError:
         return None  # already sent
-    if not recipients:
-        note.error = "ALERT_SMS_RECIPIENTS is empty: no SMS sent"
-        logger.warning("alert #%s: %s", alert.pk, note.error)
-    else:
-        try:
-            backend.send_sms(recipients, note.text)
-            note.sent_at = timezone.now()
-        except Exception as exc:  # the alert stays visible on the dashboard even if SMS fails
-            note.error = f"{type(exc).__name__}: {exc}"[:300]
-            logger.error("alert #%s: SMS failed: %s", alert.pk, note.error)
+    note.sent_at, note.error = send_sms(note.text, f"alert #{alert.pk}")
     note.save(update_fields=["sent_at", "error"])
     return note

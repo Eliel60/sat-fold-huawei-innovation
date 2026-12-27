@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static assets %}
+{% block title %}Outbreak map — Livestock Monitor{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="alert-head">
+    <h1 class="inline-h">Outbreak map</h1>
+    <nav aria-label="Period">
+      {% for d in day_choices %}<a href="?days={{ d }}" class="range-btn{% if d == days %} active{% endif %}"{% if d == days %} aria-current="true"{% endif %}>{{ d }} days</a>{% endfor %}
+    </nav>
+  </div>
+  <p class="muted">Where alerts were raised over the last {{ days }} days and what came of them. For
+    vets and animal-health services to see clusters. A red point is a lab-confirmed case; every
+    other point is an alert only, not a disease.</p>
+  <div id="outbreak-map" class="map tall" data-api="{% url 'dashboard:api-outbreak' %}?days={{ days }}"
+       data-alert-url="{% url 'dashboard:alert' 0 %}" role="region" aria-label="Map of alerts"></div>
+  <p class="legend">
+    <span class="dot confirmed"></span> confirmed by lab
+    <span class="dot positive"></span> positive lab result
+    <span class="dot open"></span> open alert
+    <span class="dot resolved"></span> handled by vet
+    <span class="dot false"></span> false alarm
+    <span class="muted" id="outbreak-status"></span></p>
+</section>
+
+<section class="card">
+  <h2>Herd warnings ({{ days }} days)</h2>
+  {% if herd_alerts %}
+    <ul class="plain-list">
+      {% for h in herd_alerts %}
+        <li><strong>{{ h.opened_at|date:"Y-m-d H:i" }} UTC</strong> — {{ h.animal_count }} animals within {{ h.window_hours }} h
+          <span class="chip {% if h.status == 'open' %}s-new{% else %}ok{% endif %}">{{ h.get_status_display }}</span>
+          {% if h.simulated %}<span class="chip sim">SIM</span>{% endif %}
+          {% for a in h.alerts.all %}<a href="{% url 'dashboard:alert' a.id %}">#{{ a.animal.tag }}</a> {% endfor %}
+          {% if h.close_note %}<span class="muted">· “{{ h.close_note }}”</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}<p class="muted">No herd warning in this period.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% asset 'js/outbreak-map.js' %}"></script>
+{% endblock %}

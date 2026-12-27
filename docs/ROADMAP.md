@@ -8,8 +8,9 @@ calendar; phases below are ordered, not dated.
 
 ## Phase 1 — Local MVP (current)
 Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
-- [x] `ai/`: features, Isolation Forest training and scoring; MindSpore autoencoder interface
-      (raises `NotImplementedError`). Known limit: inactivity alone is not flagged (`ai/README.md`).
+- [x] `ai/`: features, Isolation Forest training and scoring, sustained-inactivity check,
+      autoencoder (scikit-learn), evaluation on simulated illnesses (`python -m ai.evaluate`,
+      results in `ai/README.md`).
 - [x] `backend/`: apps herd, telemetry, scoring, alerts, dashboard, viewer3d; local backends for
       IoTDA, ModelArts (scoring), SMN (console SMS); Huawei scoring/SMS raise
       `NotImplementedError`. Models are stored locally; OBS storage comes with Phase 3.
@@ -20,6 +21,11 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] Lab follow-up on each alert (added 2026-12-24): samples, results entered by the vet,
       private upload of lab images and PDF reports, "Confirmed by lab" only after a positive
       result. No automatic reading of lab images (no labelled data; see below).
+- [x] Herd warning (3 animals with an alert within 24 h), AI feedback page and label export
+      (added 2026-12-27).
+- [x] Field features (added 2026-12-27): collar status (offline, battery low), geofence with
+      fence alerts, roles (farmer, vet, lab), outbreak map, installable phone view (PWA,
+      offline reading of the last pages).
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; credit to be filled).
 
 **Done when:**
@@ -64,8 +70,10 @@ animals had one isolated anomalous reading each and got no alert. Remaining in P
   such model would assist the vet, not replace the lab.
 
 ## Phase 5 — MindSpore autoencoder
-- Implement `ai/autoencoder.py` with MindSpore, compare with Isolation Forest on pilot data
-  using the same metrics.
+- A scikit-learn autoencoder exists (`ai/autoencoder.py`, CPU) and is compared with the
+  Isolation Forest by `ai/evaluate.py` on simulated data. To do: a MindSpore version trained
+  on ModelArts (Ascend), compared on pilot data with the same metrics. MindSpore has no build
+  for this PC's Python 3.14 on Windows.
 
 ## Open questions
 - Connectivity on farms without Wi-Fi: LoRa gateway vs cellular (NB-IoT) — to decide in Phase 2.

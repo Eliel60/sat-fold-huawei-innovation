@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "scoring",
     "alerts",
     "lab",
+    "geofence",
+    "accounts",
     "dashboard",
     "viewer3d",
 ]
@@ -145,7 +147,7 @@ IOTDA_PUSH_MAX_SKEW_S = int(env("IOTDA_PUSH_MAX_SKEW_S", "300"))
 
 # AI and scoring (DATA_CONTRACT §4-§5)
 SCORING_BACKEND = env("SCORING_BACKEND", "local")  # local | huawei (ModelArts, Phase 3)
-AI_MODEL = env("AI_MODEL", "iforest")  # iforest | autoencoder (Phase 5)
+AI_MODEL = env("AI_MODEL", "iforest")  # iforest | autoencoder (scikit-learn MLP)
 AI_MODEL_DIR = REPO_ROOT / env("AI_MODEL_DIR", "models")  # relative to the repository root
 AI_THRESHOLD_QUANTILE = float(env("AI_THRESHOLD_QUANTILE", "0.995"))
 
@@ -153,6 +155,14 @@ AI_THRESHOLD_QUANTILE = float(env("AI_THRESHOLD_QUANTILE", "0.995"))
 NOTIFY_BACKEND = env("NOTIFY_BACKEND", "console")  # console | huawei (SMN, Phase 3)
 ALERT_CONSECUTIVE = int(env("ALERT_CONSECUTIVE", "3"))
 ALERT_SMS_RECIPIENTS = env_list("ALERT_SMS_RECIPIENTS", "")
+# Herd warning (DATA_CONTRACT §9): this many animals with an alert within this many hours.
+HERD_ALERT_MIN_ANIMALS = int(env("HERD_ALERT_MIN_ANIMALS", "3"))
+HERD_ALERT_WINDOW_HOURS = int(env("HERD_ALERT_WINDOW_HOURS", "24"))
+# Collar status (DATA_CONTRACT §10)
+COLLAR_OFFLINE_MINUTES = int(env("COLLAR_OFFLINE_MINUTES", "30"))
+COLLAR_BATTERY_LOW_PCT = int(env("COLLAR_BATTERY_LOW_PCT", "20"))
+# Geofence (DATA_CONTRACT §11): readings in a row outside every pasture before a fence alert.
+GEOFENCE_CONSECUTIVE = int(env("GEOFENCE_CONSECUTIVE", "2"))
 
 LOGGING = {
     "version": 1,

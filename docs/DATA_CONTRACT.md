@@ -271,3 +271,72 @@ When the vet suspects a disease, they record on the alert page (`/alerts/<id>/`)
 - The result is **entered by a person** from the lab's report. The system does not read or
   interpret lab images and makes no diagnosis. Notifiable diseases (such as foot-and-mouth
   disease) must be reported to the veterinary authorities by the vet, outside this system.
+
+## 9. Herd warning
+
+`alerts/herd.py`, after each new alert:
+
+- Counted: alerts opened within `HERD_ALERT_WINDOW_HOURS` (default 24) of the new one, except
+  those closed as false alarms; one per animal.
+- `HERD_ALERT_MIN_ANIMALS` (default 3) animals → one `HerdAlert` (`status` open/closed,
+  `opened_at`, `window_hours`, `alerts` M2M, `simulated`, `sms_text`, `sms_sent_at`,
+  `sms_error`, `closed_at`, `closed_by`, `close_note`). At most one open herd alert.
+- While it is open, new alerts join it (no new SMS). A user with the `close_herdalert`
+  permission (vet) closes it; after that a new herd warning can open.
+- SMS, once (max 160 characters):
+  `[SIMULATED] Herd warning: 3 animals abnormal within 24 h. Possible spread: call your vet, limit animal movements. Not a diagnosis.`
+- A count of alerts, **not a diagnosis and not an outbreak declaration**.
+
+## 10. Collar status
+
+Computed on each dashboard request from each animal's latest measurement (no stored record):
+
+| Problem | Condition |
+|---|---|
+| `no collar` | the animal has no collar |
+| `never sent data` | no measurement |
+| `offline` | last measurement older than `COLLAR_OFFLINE_MINUTES` (default 30) |
+| `battery low` | last `battery_pct` below `COLLAR_BATTERY_LOW_PCT` (default 20) |
+
+Shown on the dashboard, the phone view, the map (gold marker) and in
+`/api/dashboard/animals/` as `collar_problems` (list of these words). No SMS. The message
+format has no radio signal field, so "signal" means "the collar stopped sending".
+
+## 11. Geofence
+
+| Record | Fields |
+|---|---|
+| `Pasture` | `name`, `polygon` (JSON `[[lat, lon], ...]`, at least 3 corners), `active` |
+| `FenceBreach` | `animal`, `opened_at`, `last_outside_at`, `lat`, `lon`, `simulated`, `closed_at`, `sms_text`, `sms_sent_at`, `sms_error` |
+
+- Checked after each ingestion (`geofence/rules.py`), only when an active pasture exists.
+- `GEOFENCE_CONSECUTIVE` (default 2) readings in a row outside **every** active pasture → one
+  fence alert and one SMS: `[SIMULATED] Fence alert: animal #0015 (Fern) is outside the pasture at 45.99990,2.00658.`
+  One GPS jump outside is ignored. At most one open fence alert per animal.
+- The same number of readings in a row back inside closes it automatically.
+- Pastures are drawn in the admin, or `python backend\manage.py create_demo_pasture` makes a
+  900 m square around the simulator's farm.
+- About location only: separate from health alerts, no lab follow-up.
+
+## 12. Roles and feedback
+
+Roles are Django groups created after `migrate` (`backend/accounts/roles.py`). Every logged-in
+user can view every page; actions need a permission:
+
+| Action | Permission | farmer | vet | lab |
+|---|---|---|---|---|
+| alert → being examined | `alerts.examine_alert` | ✓ | ✓ | |
+| alert → resolved / false alarm / confirmed by lab | `alerts.close_alert` | | ✓ | |
+| close a herd warning | `alerts.close_herdalert` | | ✓ | |
+| record a lab sample | `lab.add_labsample` | | ✓ | |
+| upload lab files | `lab.add_labfile` | | ✓ | ✓ |
+| enter a lab result | `lab.record_lab_result` | | ✓ | ✓ |
+
+`python backend\manage.py assign_role <username> farmer|vet|lab [--remove]`. Superusers have
+every permission.
+
+Feedback (`/feedback/`, `dashboard/feedback.py`): closed alerts by outcome, per reason, and
+lab results; below 30 closed alerts the page says the proportions are not reliable yet. It
+changes nothing. `python backend\manage.py export_labels --out labels.csv` writes one row per
+closed alert: `alert_id, animal, opened_at, last_anomaly_at, outcome, score, reasons,
+lab_results, simulated`.

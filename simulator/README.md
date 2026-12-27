@@ -41,6 +41,8 @@ pytest simulator
 | `inactivity` | activity −60 % |
 | `isolation` | animal walks away from the herd (> 500 m) |
 | `spike` | one single abnormal temperature reading, then normal (used to test "no alert") |
+| `low-battery` | collar fault: battery reported at 12 % or less (dashboard "battery low") |
+| `offline` | collar fault: the collar sends nothing (dashboard "offline" after `COLLAR_OFFLINE_MINUTES`) |
 
 Same `--seed` → same herd and same history.
 

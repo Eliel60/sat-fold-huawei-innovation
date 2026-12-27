@@ -59,3 +59,11 @@ def test_isolation_moves_animal_away_from_herd():
     others = msgs[1:]
     centre = {"lat": sum(m["lat"] for m in others) / 4, "lon": sum(m["lon"] for m in others) / 4}
     assert distance_m(msgs[0], centre) > 500
+
+
+def test_collar_faults_low_battery_and_offline():
+    gen = make()
+    msgs = gen.tick(T0, {"0001": "low-battery", "0002": "offline"})
+    by_device = {m["device_id"]: m for m in msgs}
+    assert by_device["COL-0001"]["battery_pct"] <= 12
+    assert "COL-0002" not in by_device and len(msgs) == 4

@@ -43,6 +43,7 @@ class LabSample(models.Model):
 
     class Meta:
         ordering = ["taken_at", "id"]
+        permissions = [("record_lab_result", "Can record a lab result")]
 
     def __str__(self):
         return f"{self.get_test_display()} sample for alert #{self.alert_id} ({self.result})"

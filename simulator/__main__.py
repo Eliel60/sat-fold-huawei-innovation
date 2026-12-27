@@ -8,7 +8,7 @@ import requests
 
 from . import anomalies
 from .config import env
-from .generator import ANOMALY_TYPES, HerdGenerator
+from .generator import ANOMALY_TYPES, COLLAR_FAULTS, HerdGenerator
 from .herd import generate_herd, load_herd, save_herd
 from .iotda import IotdaConnectionError
 from .senders import HttpSender, IotdaSender
@@ -181,9 +181,9 @@ def build_parser():
     s = sub.add_parser("iotda-check", help="publish one message per IOTDA_DEVICES collar to IoTDA")
     s.set_defaults(func=cmd_iotda_check)
 
-    s = sub.add_parser("trigger", help="start an anomaly on one animal")
+    s = sub.add_parser("trigger", help="start an anomaly (or a collar fault) on one animal")
     s.add_argument("--animal", required=True, help="animal number, e.g. 7")
-    s.add_argument("--type", choices=ANOMALY_TYPES, default="fever")
+    s.add_argument("--type", choices=ANOMALY_TYPES + COLLAR_FAULTS, default="fever")
     s.set_defaults(func=cmd_trigger)
 
     s = sub.add_parser("clear", help="stop the anomaly on one animal")
