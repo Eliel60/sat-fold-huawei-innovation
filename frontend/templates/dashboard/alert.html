@@ -14,7 +14,7 @@
   <p class="muted">Since {{ alert.opened_at|timesince }} ({{ alert.opened_at|date:"d M H:i" }}).
     {% if alert.is_open %}{% if alert.status == "new" %}Nobody has checked her yet.{% else %}Someone is checking her.{% endif %}
     {% else %}This alert is closed.{% endif %}</p>
-  {% if alert.lat is not None %}
+  {% if alert.lat is not None and alert.lon is not None %}
     <p><a class="big-btn ghost" href="https://www.openstreetmap.org/?mlat={{ alert.lat }}&amp;mlon={{ alert.lon }}#map=17/{{ alert.lat }}/{{ alert.lon }}" target="_blank" rel="noopener">Show where she was</a></p>
   {% endif %}
   {% if alert.is_open %}
@@ -28,7 +28,7 @@
     <p class="alert-meta">Alert #{{ alert.id }} · first unusual reading {{ alert.opened_at|date:"Y-m-d H:i" }},
       last {{ alert.last_anomaly_at|date:"Y-m-d H:i" }} · {{ alert.anomaly_count }} unusual reading{{ alert.anomaly_count|pluralize }}
       {% if alert.score is not None %}· highest score {{ alert.score|floatformat:3 }}{% endif %}
-      {% if alert.lat is not None %}· position {{ alert.lat|floatformat:5 }}, {{ alert.lon|floatformat:5 }}{% endif %}</p>
+      {% if alert.lat is not None and alert.lon is not None %}· position {{ alert.lat|floatformat:5 }}, {{ alert.lon|floatformat:5 }}{% endif %}</p>
     {% if alert.reasons %}
       <ul class="reasons" aria-label="What differs from this animal's normal">
         {% for r in alert.reasons %}<li>{{ r }}</li>{% endfor %}

@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from services.iot import huawei, local
 
-from .auth import IngestTokenPermission
+from .auth import IngestTokenAuthentication, IngestTokenPermission
 from .ingest import store_messages
 from .models import Measurement
 
@@ -25,6 +25,7 @@ class TelemetryIngestView(APIView):
     Always available: also used to upload history in bulk when IOT_BACKEND=huawei.
     """
 
+    authentication_classes = [IngestTokenAuthentication]
     permission_classes = [IngestTokenPermission]
 
     def post(self, request):

@@ -4,6 +4,15 @@
   const el = document.getElementById("map");
   if (!el || !window.L) return;
   const statusEl = document.getElementById("map-status");
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name) => styles.getPropertyValue(name).trim();
+  const PALETTE = {
+    pasture: token("--map-pasture"),
+    alert: [token("--map-alert-ring"), token("--map-alert-fill")],
+    fence: [token("--map-fence-ring"), token("--map-fence-fill")],
+    collar: [token("--map-collar-ring"), token("--map-collar-fill")],
+    ok: [token("--map-ok-ring"), token("--map-ok-fill")],
+  };
   const map = L.map(el, { scrollWheelZoom: false });
   // CARTO basemap (OpenStreetMap data). The volunteer-run tile.openstreetmap.org
   // servers block apps that do not meet their tile usage policy.
@@ -31,13 +40,16 @@
     try {
       const resp = await fetch(el.dataset.api, { headers: { Accept: "application/json" } });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
+      if (resp.redirected || !(resp.headers.get("content-type") || "").includes("application/json")) {
+        throw new Error("session expired — please log in again");
+      }
       const data = await resp.json();
       layer.clearLayers();
       pastureLayer.clearLayers();
       const points = [];
       const outside = new Set(data.fence_breaches || []);
       for (const p of data.pastures || []) {
-        L.polygon(p.polygon, { color: "#3fb36f", weight: 1.5, dashArray: "6 4", fillOpacity: 0.06 })
+        L.polygon(p.polygon, { color: PALETTE.pasture, weight: 1.5, dashArray: "6 4", fillOpacity: 0.06 })
           .bindTooltip(esc(p.name)).addTo(pastureLayer);
         p.polygon.forEach((c) => points.push(c));
       }
@@ -48,9 +60,9 @@
         const url = el.dataset.animalUrl.replace("TAG", encodeURIComponent(a.tag));
         const isOut = outside.has(a.tag);
         const collar = (a.collar_problems || []).length > 0;
-        // Priority: health alert (red) > outside pasture (violet) > collar problem (gold) > normal.
-        const [ring, fill] = a.has_open_alert ? ["#ffb3ae", "#e5534b"]
-          : isOut ? ["#e2b8ff", "#c46bff"] : collar ? ["#ffe2a3", "#f0b84d"] : ["#a9e8c3", "#3fb36f"];
+        // Priority: health alert > outside pasture > collar problem > normal.
+        const [ring, fill] = a.has_open_alert ? PALETTE.alert
+          : isOut ? PALETTE.fence : collar ? PALETTE.collar : PALETTE.ok;
         L.circleMarker([p.lat, p.lon], {
           radius: a.has_open_alert || isOut ? 10 : 7,
           color: ring,
@@ -85,5 +97,6 @@
   }
 
   refresh();
-  setInterval(refresh, 30000);
+  setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 })();

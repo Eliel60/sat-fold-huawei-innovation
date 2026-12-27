@@ -152,27 +152,27 @@ score's features. An animal with no baseline for that block is not scored.
 
 | Field | Type | Notes |
 |---|---|---|
-| `score` | float | Higher = more anomalous. Isolation Forest: `−score_samples`. |
+| `score` | float | Higher = more anomalous. Isolation Forest: `−score_samples`; autoencoder: MSE on standardised features. |
 | `threshold` | float | Stored with the model: quantile `AI_THRESHOLD_QUANTILE` (default 0.995) of training scores. |
-| `is_anomaly` | bool | `score >= threshold`, **or** a feature far outside its training range (below). |
+| `is_anomaly` | bool | `score >= threshold`, **or** a feature far outside its training range, **or** sustained low activity (below). |
 | `reasons` | list | Features outside their normal range, in words: `"temperature high"`, `"distance to herd high"`. A description, not a diagnosis. |
 | `features` | object | The four feature values (`null` = signal missing). |
 | `model_version` | string | e.g. `iforest-20261224T093000Z` |
 | `simulated` | bool | copied from the measurement |
 
-**Range check.** An Isolation Forest cannot score a value beyond the range seen in training
+**Range and inactivity checks.** An Isolation Forest cannot score a value beyond the range seen in training
 higher than the training extremes, so one feature far away on its own (an animal 900 m from the
 herd with normal temperature) would be missed. The model therefore also stores each feature's
 normal range (training quantiles 0.1 %–99.9 %) and flags a reading whose feature lies beyond
-that range by more than 0.5 × the range width.
+that range by more than 0.5 × the range width. For sustained inactivity (activity dropping alone while other signals stay normal), `dev_activity` below its normal range by more than 0.1 × the range width (`inactivity_margin`) is also flagged directly. Missing signals and constant (zero-width) training features are ignored by these checks.
 
 Only measurements **newer than the training period** are scored. If no model is trained yet,
 measurements are stored without a score and no alert can be created.
 
-**Known limit (simulated data, 2026-12-24):** a 60 % drop of activity alone (simulator anomaly
-`inactivity`) is not flagged: its deviation (about −4.5) stays within the normal spread.
-Fever and isolation are flagged; a single spike is not. Detection rates and the false-alert
-rate on real animals are **to be measured**.
+On simulated illnesses (`python -m ai.evaluate`), fever, sustained inactivity and isolation are
+flagged while single spikes are ignored (see `ai/README.md`). Detection rates and the
+false-alert rate on real animals are **to be measured**.
+
 
 ## 6. Alert rule
 
@@ -184,7 +184,7 @@ rate on real animals are **to be measured**.
 - The notification (SMS) is sent **once**, when the alert is created, and recorded in
   `Notification` (unique per alert). If `ALERT_SMS_RECIPIENTS` is empty or sending fails, the
   error is recorded and the alert stays on the dashboard.
-- Statuses: `new` → `examining` → `resolved` | `false_alarm` | `lab_confirmed`. Every change is
+- Statuses: `new` → `examining` → `resolved` | `false_alarm` | `lab_confirmed` (`new` can also close directly as `resolved` or `false_alarm`). Every change is
   recorded with user and time. `lab_confirmed` ("Confirmed by lab") is accepted only when a
   positive lab result is recorded for the alert (§8): the lab decides, not the system. After closing, a new sequence of consecutive anomalies (all later than the closed
   alert's last anomaly) can create a new alert.

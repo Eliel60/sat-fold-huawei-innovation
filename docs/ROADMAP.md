@@ -17,7 +17,7 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] `simulator/`: fictional herd, 14 days of history, continuous stream, anomaly trigger.
 - [x] `firmware/`: PlatformIO project for the T-Beam, one module per sensor, fake-data mode
       (compiles; not yet run on a board).
-- [ ] `infra/`: docker-compose with MySQL 8.
+- [x] `infra/`: `docker-compose.yml` with MySQL 8 (written; untested until Docker is installed).
 - [x] Lab follow-up on each alert (added 2026-12-24): samples, results entered by the vet,
       private upload of lab images and PDF reports, "Confirmed by lab" only after a positive
       result. No automatic reading of lab images (no labelled data; see below).
@@ -46,14 +46,15 @@ animals had one isolated anomalous reading each and got no alert. Remaining in P
 ## Phase 2 — Hardware prototype
 - Assemble one collar on a T-Beam with candidate sensors (to be validated: DS18B20 or MLX90614
   for temperature, MPU6050 for activity, MAX30102 for heart rate — experimental on animals).
-- Send real measurements over Wi-Fi to the local backend.
+- Send real measurements over Wi-Fi (MQTTS via IoTDA, or local backend).
 - Measure: battery life, GPS error, sensor agreement with reference thermometer. All figures
   "to be measured" until done.
 
 ## Phase 3 — Huawei Cloud integration
 - IoTDA: device registration, MQTT from the collar, data forwarding to Django.
-  Done early (2026-12-24) for the simulator: MQTTS sending and HTTPS push reception, tested
-  locally; real IoTDA test pending (`infra/README.md`). Firmware MQTT still to do.
+  MQTTS sending and HTTPS push reception are implemented in both the simulator and the firmware
+  (`firmware/src/net/iotda_mqtt.cpp`); tested locally with the simulator, real IoTDA and
+  on-board hardware tests pending (`infra/README.md`, `firmware/README.md`).
 - ModelArts: deploy the scoring model as an online service.
 - SMN: real SMS to the farmer.
 - OBS: model artifacts and 3D assets.

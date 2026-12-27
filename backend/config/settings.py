@@ -93,7 +93,7 @@ if env("DB_ENGINE", "sqlite") == "mysql":
             "NAME": env("MYSQL_DATABASE", "livestock"),
             "USER": env("MYSQL_USER", "livestock"),
             "PASSWORD": env("MYSQL_PASSWORD", ""),
-            "OPTIONS": {"charset": "utf8mb4"},
+            "OPTIONS": {"charset": "utf8mb4", "isolation_level": "read committed"},
         }
     }
 else:
@@ -129,8 +129,14 @@ DATA_UPLOAD_MAX_NUMBER_FILES = 10
 ASSETS_3D_DIR = REPO_ROOT / "assets" / "3d"
 
 # Behind a TLS-terminating tunnel or proxy (needed for the IoTDA HTTPS push).
-if env_bool("DJANGO_BEHIND_TLS_PROXY", False):
+_behind_tls = env_bool("DJANGO_BEHIND_TLS_PROXY", False)
+if _behind_tls:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if _behind_tls or env_bool("DJANGO_SECURE_COOKIES", False):
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(env("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],

@@ -3,6 +3,7 @@ from django.db import IntegrityError
 from django.utils import timezone
 
 from alerts.models import Alert
+from alerts.rules import sms_text
 from alerts.services import TransitionError, change_status
 
 
@@ -42,3 +43,12 @@ def test_one_open_alert_per_animal(collar):
 def test_new_alert_allowed_after_closing(collar):
     make_alert(collar.animal, Alert.RESOLVED)
     assert make_alert(collar.animal).is_open
+
+
+@pytest.mark.django_db
+def test_sms_text_without_animal_name(collar):
+    collar.animal.name = ""
+    collar.animal.save(update_fields=["name"])
+    alert = make_alert(collar.animal)
+    text = sms_text(alert)
+    assert "()" not in text and "animal #0007 anomaly" in text

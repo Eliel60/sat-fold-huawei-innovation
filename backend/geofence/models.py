@@ -3,6 +3,8 @@
 A fence alert means "this animal's collar is outside every pasture". It is about where the
 animal is, not about its health.
 """
+import math
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
@@ -15,7 +17,8 @@ def validate_polygon(value):
         raise ValidationError("A pasture needs at least 3 points [[lat, lon], ...].")
     for p in value:
         if (not isinstance(p, (list, tuple)) or len(p) != 2
-                or not all(isinstance(v, (int, float)) for v in p)
+                or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+                           for v in p)
                 or not -90 <= p[0] <= 90 or not -180 <= p[1] <= 180):
             raise ValidationError(f"Invalid point {p!r}: expected [lat, lon] in degrees.")
 

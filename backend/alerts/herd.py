@@ -33,7 +33,7 @@ def check_herd(alert_id):
             return current
         window = timedelta(hours=settings.HERD_ALERT_WINDOW_HOURS)
         recent = list(Alert.objects.filter(opened_at__gt=alert.opened_at - window,
-                                           opened_at__lte=alert.opened_at + window)
+                                           opened_at__lte=alert.opened_at)
                       .exclude(status=Alert.FALSE_ALARM).order_by("opened_at"))
         animals = {a.animal_id for a in recent}
         if len(animals) < settings.HERD_ALERT_MIN_ANIMALS:

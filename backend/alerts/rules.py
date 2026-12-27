@@ -40,7 +40,7 @@ def apply_rule(score):
                 if m.lat is not None:
                     open_alert.lat, open_alert.lon = m.lat, m.lon
             open_alert.anomaly_count += 1
-            open_alert.score = max(open_alert.score or score.score, score.score)
+            open_alert.score = score.score if open_alert.score is None else max(open_alert.score, score.score)
             open_alert.reasons = _merge(open_alert.reasons, score.reasons)
             open_alert.save(update_fields=["last_anomaly_at", "lat", "lon", "anomaly_count",
                                            "score", "reasons"])
@@ -89,7 +89,8 @@ def sms_text(alert):
     prefix = "[SIMULATED] " if alert.simulated else ""
     where = f"{alert.lat:.5f},{alert.lon:.5f}" if alert.lat is not None else "unknown position"
     animal = alert.animal
-    text = (f"{prefix}Livestock alert: animal #{animal.tag} ({animal.name}) anomaly at {where}. "
+    who = f"#{animal.tag} ({animal.name})" if animal.name else f"#{animal.tag}"
+    text = (f"{prefix}Livestock alert: animal {who} anomaly at {where}. "
             "Please examine. Not a diagnosis.")
     if len(text) > SMS_MAX:  # long name: drop it, the tag identifies the animal
         text = (f"{prefix}Livestock alert: animal #{animal.tag} anomaly at {where}. "

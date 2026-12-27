@@ -86,9 +86,11 @@ class AnomalyModel(ABC):
         if feats.empty:
             s, far, reasons = np.array([]), np.array([], dtype=bool), []
         else:
-            X = F.model_input(feats)
+            raw = feats[list(F.FEATURES)].to_numpy(dtype=float)
+            missing = np.isnan(raw)
+            X = np.where(missing, 0.0, raw)
             s = raw_scores(X)
-            far, reasons = checks.outside_range(X, self.meta)
+            far, reasons = checks.outside_range(X, self.meta, missing=missing)
         return ScoreResult(
             index=feats.index, score=s, is_anomaly=(s >= self.threshold) | far,
             features=feats[list(F.FEATURES)], threshold=self.threshold,

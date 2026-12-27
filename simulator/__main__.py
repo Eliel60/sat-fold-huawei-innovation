@@ -54,7 +54,7 @@ def cmd_history(args):
         buffer.extend(messages)
         if len(buffer) >= 500:
             flush()
-        if i % 144 == 0:
+        if i % 144 == 0 and i // 144 < args.days:
             print(f"  day {i // 144 + 1}/{args.days} ...", flush=True)
     if buffer:
         flush()
@@ -64,22 +64,24 @@ def cmd_history(args):
 def cmd_stream(args):
     animals = load_herd()
     gen = HerdGenerator(animals, *_farm(), seed=_seed(args) + int(time.time()))
-    http = HttpSender()
     iotda = None
     if args.via == "iotda":
         iotda = IotdaSender()
         unknown = [n for n in iotda.node_ids if n not in {a["device_id"] for a in animals}]
         if unknown:
             raise SystemExit(f"IOTDA_DEVICES not in the herd: {', '.join(unknown)}")
-        print(f"Connecting to IoTDA {iotda.host}:{iotda.port} (MQTTS) ...")
-        try:
-            iotda.connect_all()
-        except IotdaConnectionError as exc:
-            raise SystemExit(f"ERROR: {exc}")
-        print(f"Collars {', '.join(iotda.node_ids)} go through IoTDA; the others go over local HTTP.")
-    print(f"[SIMULATED] streaming every {args.interval}s — Ctrl+C to stop")
+    needs_http = any(not (iotda and iotda.handles(a["device_id"])) for a in animals)
+    http = HttpSender() if needs_http else None
     pending = []
     try:
+        if iotda:
+            print(f"Connecting to IoTDA {iotda.host}:{iotda.port} (MQTTS) ...")
+            try:
+                iotda.connect_all()
+            except IotdaConnectionError as exc:
+                raise SystemExit(f"ERROR: {exc}")
+            print(f"Collars {', '.join(iotda.node_ids)} go through IoTDA; the others go over local HTTP.")
+        print(f"[SIMULATED] streaming every {args.interval}s — Ctrl+C to stop")
         n = 0
         while args.ticks is None or n < args.ticks:
             active = anomalies.load()
@@ -89,17 +91,21 @@ def cmd_stream(args):
                 anomalies.save({t: a for t, a in active.items() if t not in spikes})
             via_iotda = [m for m in messages if iotda and iotda.handles(m["device_id"])]
             via_http = [m for m in messages if m not in via_iotda]
+            stamp = datetime.now().strftime("%H:%M:%S")
+            flag = f" anomalies={sorted(active)}" if active else ""
+            iotda_sent = 0
             if via_iotda:
-                iotda.send(via_iotda)
+                try:
+                    iotda_sent = iotda.send(via_iotda)
+                except IotdaConnectionError as exc:
+                    print(f"{stamp} iotda publish failed ({exc}){flag}", flush=True)
             # If the backend is unreachable (restarting...), keep the messages and send them with
             # the next tick. Re-sending is safe: a message_id is stored once.
             pending = (pending + via_http)[-MAX_PENDING:]
-            stamp = datetime.now().strftime("%H:%M:%S")
-            flag = f" anomalies={sorted(active)}" if active else ""
             try:
-                result = http.send(pending) if pending else {"stored": 0, "duplicates": 0}
+                result = http.send(pending) if (http and pending) else {"stored": 0, "duplicates": 0}
                 pending = []
-                print(f"{stamp} http stored={result['stored']} iotda published={len(via_iotda)}{flag}", flush=True)
+                print(f"{stamp} http stored={result['stored']} iotda published={iotda_sent}{flag}", flush=True)
             except requests.RequestException as exc:
                 print(f"{stamp} backend unreachable ({type(exc).__name__}); {len(pending)} message(s) "
                       f"kept for the next tick{flag}", flush=True)
@@ -117,6 +123,9 @@ def cmd_iotda_check(args):
     """Connect the listed collars to IoTDA and publish one message each."""
     animals = {a["device_id"]: a for a in load_herd()}
     iotda = IotdaSender()
+    unknown = [n for n in iotda.node_ids if n not in animals]
+    if unknown:
+        raise SystemExit(f"IOTDA_DEVICES not in the herd: {', '.join(unknown)}")
     print(f"Connecting to IoTDA {iotda.host}:{iotda.port} (MQTTS, CA {iotda.ca_cert.name}) ...")
     try:
         iotda.connect_all()

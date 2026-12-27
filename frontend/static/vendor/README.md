@@ -15,5 +15,5 @@ npm pack leaflet@<v> chart.js@<v> @google/model-viewer@<v>
 ```
 then extract and copy the same files, and update this table.
 
-Map tiles come from OpenStreetMap (internet needed; © OpenStreetMap contributors). Without
-internet the map shows the animal markers on a blank background.
+Map tiles come from CARTO Dark Matter (OpenStreetMap data; © OpenStreetMap contributors, © CARTO;
+internet needed). Without internet the map shows the animal markers on a blank background.

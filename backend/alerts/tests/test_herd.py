@@ -68,3 +68,11 @@ def test_dashboard_shows_herd_warning(client, django_user_model, give_role):
     client.force_login(give_role(django_user_model.objects.create_user("v", password="x"), "vet"))
     page = client.get("/").content.decode()
     assert "3 cows are unwell at the same time" in page and "Close herd warning" in page
+
+
+@pytest.mark.django_db
+def test_herd_window_does_not_span_future_alerts():
+    alert_for("0001", hours_ago=40)
+    mid = alert_for("0002", hours_ago=20)
+    alert_for("0003", hours_ago=0)
+    assert check_herd(mid.pk) is None

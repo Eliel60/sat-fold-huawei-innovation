@@ -49,26 +49,27 @@ def check_measurements(measurement_ids):
             logger.info("fence alert #%s closed: animal #%s back inside", breach.pk, m.animal.tag)
             changed.append(breach)
         elif not breach and all(outside):
+            is_sim = any(r.simulated for r in recent)
             try:
                 with transaction.atomic():
                     breach = FenceBreach.objects.create(
                         animal=m.animal, opened_at=min(r.ts for r in recent), last_outside_at=m.ts,
-                        lat=m.lat, lon=m.lon, simulated=any(r.simulated for r in recent),
-                        sms_text=fence_sms_text(m.animal, m.lat, m.lon, m.simulated),
+                        lat=m.lat, lon=m.lon, simulated=is_sim,
+                        sms_text=fence_sms_text(m.animal, m.lat, m.lon, is_sim),
                     )
+                    transaction.on_commit(lambda pk=breach.pk: notify_breach(pk))
             except IntegrityError:
                 continue
             logger.info("fence alert #%s opened: animal #%s outside every pasture",
                         breach.pk, m.animal.tag)
-            transaction.on_commit(lambda pk=breach.pk: notify_breach(pk))
             changed.append(breach)
     return changed
 
 
 def fence_sms_text(animal, lat, lon, simulated):
     prefix = "[SIMULATED] " if simulated else ""
-    text = (f"{prefix}Fence alert: animal #{animal.tag} ({animal.name}) is outside the pasture "
-            f"at {lat:.5f},{lon:.5f}.")
+    who = f"#{animal.tag} ({animal.name})" if animal.name else f"#{animal.tag}"
+    text = f"{prefix}Fence alert: animal {who} is outside the pasture at {lat:.5f},{lon:.5f}."
     if len(text) > 160:
         text = f"{prefix}Fence alert: animal #{animal.tag} is outside the pasture at {lat:.5f},{lon:.5f}."
     return text[:160]

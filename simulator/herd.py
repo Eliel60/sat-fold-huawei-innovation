@@ -11,6 +11,8 @@ NAMES = [
 
 
 def generate_herd(size=20, seed=42):
+    if not 1 <= size <= 9999:
+        raise ValueError("herd size must be between 1 and 9999")
     rng = random.Random(seed)
     animals = []
     for i in range(1, size + 1):

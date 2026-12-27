@@ -54,6 +54,8 @@ class AutoencoderModel(AnomalyModel):
 
     def _raw(self, X: np.ndarray) -> np.ndarray:
         Z = self.scaler.transform(X)
+        if hasattr(self.scaler, "var_"):
+            Z = np.where(self.scaler.var_ == 0, 0.0, Z)
         return np.mean((self.net.predict(Z) - Z) ** 2, axis=1)
 
     def score(self, df: pd.DataFrame) -> ScoreResult:
@@ -62,11 +64,13 @@ class AutoencoderModel(AnomalyModel):
         return self.score_with(df, self._raw)
 
     def save(self, directory: Path) -> None:
+        if self.net is None or self.scaler is None:
+            raise RuntimeError("model is not trained")
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
         joblib.dump({"net": self.net, "scaler": self.scaler}, directory / "model.joblib")
-        (directory / "baselines.json").write_text(json.dumps(self.baselines, indent=1))
-        (directory / "meta.json").write_text(json.dumps(self.meta, indent=2))
+        (directory / "baselines.json").write_text(json.dumps(self.baselines, indent=1), encoding="utf-8")
+        (directory / "meta.json").write_text(json.dumps(self.meta, indent=2), encoding="utf-8")
 
     @classmethod
     def load(cls, directory: Path) -> "AutoencoderModel":
@@ -74,6 +78,6 @@ class AutoencoderModel(AnomalyModel):
         m = cls()
         parts = joblib.load(directory / "model.joblib")
         m.net, m.scaler = parts["net"], parts["scaler"]
-        m.baselines = json.loads((directory / "baselines.json").read_text())
-        m.meta = json.loads((directory / "meta.json").read_text())
+        m.baselines = json.loads((directory / "baselines.json").read_text(encoding="utf-8"))
+        m.meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
         return m

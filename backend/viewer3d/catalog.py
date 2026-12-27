@@ -8,6 +8,7 @@ from django.conf import settings
 from django.urls import reverse
 
 ID_RE = re.compile(r"^[a-z0-9-]+$")
+COLOR_RE = re.compile(r"^#[0-9a-fA-F]{3,8}$")
 EXTENSIONS = {
     "image": {".png", ".jpg", ".jpeg", ".webp", ".svg"},
     "model": {".glb"},
@@ -44,8 +45,11 @@ class Catalog:
 
     def get_file(self, name):
         """The catalog item that lists file `name` (its file or a variant), if it is on disk."""
+        path = resolve_inside(name)
+        if path is None or not path.is_file():
+            return None
         for item in self.items:
-            if name in item.files() and (assets_dir() / name).is_file():
+            if name in item.files():
                 return item
         return None
 
@@ -65,7 +69,17 @@ def file_url(name):
 def safe_relative(name):
     """True if `name` is a plain relative path inside the assets folder."""
     p = PurePosixPath(name)
-    return bool(name) and "\\" not in name and not p.is_absolute() and ".." not in p.parts
+    return (bool(name) and "\\" not in name and ":" not in name
+            and not p.is_absolute() and ".." not in p.parts)
+
+
+def resolve_inside(name):
+    """Resolved path under assets_dir(), or None if invalid or escaping via symlink."""
+    if not safe_relative(name):
+        return None
+    root = assets_dir().resolve()
+    target = (root / name).resolve()
+    return target if target.is_relative_to(root) else None
 
 
 def _vec3(value):
@@ -73,33 +87,66 @@ def _vec3(value):
             and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in value))
 
 
+def _safe_color(value):
+    s = str(value) if value is not None else ""
+    return s if COLOR_RE.match(s) else "#888888"
+
+
 def load_details(name, main_file):
     """Read and check a model's details file. Returns (details, error)."""
-    if not safe_relative(name) or PurePosixPath(name).suffix.lower() != ".json":
+    path = resolve_inside(name)
+    if path is None or PurePosixPath(name).suffix.lower() != ".json":
         return None, "details must be a .json path inside assets/3d/"
     try:
-        raw = json.loads((assets_dir() / name).read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None, f"details file {name} not found"
     except json.JSONDecodeError as exc:
         return None, f"{name} is not valid JSON (line {exc.lineno})"
-    facts = [[str(k), str(v)] for k, v in raw.get("facts", []) if isinstance(k, str)]
-    parts = [{"material": str(p["material"]), "label": str(p.get("label", p["material"])),
-              "color": str(p.get("color", "#888888")), "role": str(p.get("role", ""))}
-             for p in raw.get("parts", []) if isinstance(p, dict) and p.get("material")]
+    if not isinstance(raw, dict):
+        return None, f"{name} must be a JSON object"
+    raw_facts = raw.get("facts", [])
+    if not isinstance(raw_facts, list):
+        return None, f"{name}: facts must be a list"
+    facts = [
+        [str(pair[0]), str(pair[1])]
+        for pair in raw_facts
+        if isinstance(pair, (list, tuple)) and len(pair) == 2 and isinstance(pair[0], str)
+    ]
+    raw_parts = raw.get("parts", [])
+    if not isinstance(raw_parts, list):
+        return None, f"{name}: parts must be a list"
+    parts = [
+        {"material": str(p["material"]), "label": str(p.get("label", p["material"])),
+         "color": _safe_color(p.get("color", "#888888")), "role": str(p.get("role", ""))}
+        for p in raw_parts if isinstance(p, dict) and p.get("material")
+    ]
+    raw_variants = raw.get("variants")
+    if raw_variants is None:
+        raw_variants = []
+    if not isinstance(raw_variants, list):
+        return None, f"{name}: variants must be a list"
     variants = []
-    for v in raw.get("variants", []) or [{"id": "main", "label": "Model", "file": main_file}]:
+    for v in raw_variants or [{"id": "main", "label": "Model", "file": main_file}]:
+        if not isinstance(v, dict):
+            return None, f"{name}: each variant must be an object"
         f = str(v.get("file", ""))
-        if not safe_relative(f) or PurePosixPath(f).suffix.lower() != ".glb":
+        vpath = resolve_inside(f)
+        if vpath is None or PurePosixPath(f).suffix.lower() != ".glb":
             return None, f"variant file '{f}' must be a .glb inside assets/3d/"
-        spots = [{"id": str(h["id"]), "label": str(h["label"]), "text": str(h.get("text", "")),
-                  "position": " ".join(f"{x}m" for x in h["position"]),
-                  "normal": " ".join(f"{x}m" for x in h["normal"])}
-                 for h in v.get("hotspots", [])
-                 if ID_RE.match(str(h.get("id", ""))) and h.get("label")
-                 and _vec3(h.get("position")) and _vec3(h.get("normal"))]
+        raw_spots = v.get("hotspots", [])
+        if not isinstance(raw_spots, list):
+            raw_spots = []
+        spots = [
+            {"id": str(h["id"]), "label": str(h["label"]), "text": str(h.get("text", "")),
+             "position": " ".join(f"{x}m" for x in h["position"]),
+             "normal": " ".join(f"{x}m" for x in h["normal"])}
+            for h in raw_spots
+            if isinstance(h, dict) and ID_RE.match(str(h.get("id", ""))) and h.get("label")
+            and _vec3(h.get("position")) and _vec3(h.get("normal"))
+        ]
         variants.append({"id": str(v.get("id", f"v{len(variants)}")), "label": str(v.get("label", f)),
-                         "file": f, "url": file_url(f), "exists": (assets_dir() / f).is_file(),
+                         "file": f, "url": file_url(f), "exists": vpath.is_file(),
                          "hotspots": spots})
     return {"facts": facts, "parts": parts, "variants": variants}, None
 
@@ -135,7 +182,8 @@ def load_catalog():
         if kind not in EXTENSIONS:
             catalog.errors.append(f"{where} ({item_id}): type must be 'image' or 'model'")
             continue
-        if not safe_relative(name):
+        item_path = resolve_inside(name)
+        if item_path is None:
             catalog.errors.append(f"{where} ({item_id}): file must be a path inside assets/3d/")
             continue
         if PurePosixPath(name).suffix.lower() not in EXTENSIONS[kind]:
@@ -156,7 +204,7 @@ def load_catalog():
                 file=name,
                 description=str(entry.get("description", "")),
                 credit=str(entry.get("credit", "")),
-                exists=(assets_dir() / name).is_file(),
+                exists=item_path.is_file(),
                 details=details,
             )
         )

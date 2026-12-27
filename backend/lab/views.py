@@ -46,9 +46,12 @@ def sample_result(request, sample_id):
         return _refused(request, sample.alert_id, "enter lab results")
     form = ResultForm(request.POST)
     if form.is_valid():
-        services.set_result(sample, request.user, form.cleaned_data["result"],
-                            form.cleaned_data["result_at"], form.cleaned_data["note"])
-        messages.success(request, f"Lab result recorded: {sample.get_result_display()}.")
+        try:
+            services.set_result(sample, request.user, form.cleaned_data["result"],
+                                form.cleaned_data["result_at"], form.cleaned_data["note"])
+            messages.success(request, f"Lab result recorded: {sample.get_result_display()}.")
+        except ValidationError as exc:
+            messages.error(request, "Result not recorded: " + " ".join(exc.messages))
     else:
         messages.error(request, "Result not recorded: check the form.")
     return _back(sample.alert_id)
@@ -85,4 +88,5 @@ def file_view(request, file_id):
     response["Cache-Control"] = "private, max-age=600"
     if lab_file.kind == LabFile.IMAGE:  # PDFs need the browser's viewer, which a sandbox blocks
         response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+    # PDFs get no CSP: default-src 'none' (object-src) can stop the browser's PDF viewer.
     return response

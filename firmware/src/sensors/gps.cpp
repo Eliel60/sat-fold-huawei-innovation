@@ -21,7 +21,9 @@ TinyGPSPlus parser;
 }
 
 time_t gpsUtc() {
-  if (!parser.date.isValid() || !parser.time.isValid() || parser.date.year() < 2025) return 0;
+  if (!parser.date.isValid() || !parser.time.isValid() || parser.date.age() >= 2000 ||
+      parser.time.age() >= 2000 || parser.date.year() < 2025)
+    return 0;
   struct tm t = {};
   t.tm_year = parser.date.year() - 1900;
   t.tm_mon = parser.date.month() - 1;

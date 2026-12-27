@@ -69,9 +69,22 @@ def message_from_notification(notification):
         logger.warning("Ignoring IoTDA notification resource=%s event=%s", resource, event)
         return None
 
-    notify_data = notification.get("notify_data") or {}
-    header = notify_data.get("header") or {}
-    content = (notify_data.get("body") or {}).get("content")
+    notify_data = notification.get("notify_data")
+    if notify_data is None:
+        notify_data = {}
+    if not isinstance(notify_data, dict):
+        raise PushRejected("notify_data must be a JSON object.")
+    header = notify_data.get("header")
+    if header is None:
+        header = {}
+    if not isinstance(header, dict):
+        raise PushRejected("notify_data.header must be a JSON object.")
+    body = notify_data.get("body")
+    if body is None:
+        body = {}
+    if not isinstance(body, dict):
+        raise PushRejected("notify_data.body must be a JSON object.")
+    content = body.get("content")
     if isinstance(content, str):
         try:
             content = json.loads(content)

@@ -2,7 +2,7 @@
 import math
 import random
 import uuid
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 ANOMALY_TYPES = ("fever", "inactivity", "isolation", "spike")
 COLLAR_FAULTS = ("low-battery", "offline")  # collar problems, not animal anomalies
@@ -11,6 +11,8 @@ METERS_PER_DEG_LAT = 111_320.0
 
 
 def iso_z(dt):
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -28,6 +30,7 @@ class HerdGenerator:
                 "dy": self.rng.uniform(-80, 80),
                 "battery": self.rng.uniform(70, 100),
                 "anomaly_ticks": 0,
+                "last_kind": None,
             }
             for a in animals
         }
@@ -44,10 +47,10 @@ class HerdGenerator:
             s["dy"] = max(-150, min(150, s["dy"] + r.gauss(0, 6)))
 
     def _position(self, dx, dy):
-        lat = self.farm_lat + (self.herd_dy + dy) / METERS_PER_DEG_LAT
-        lon = self.farm_lon + (self.herd_dx + dx) / (
-            METERS_PER_DEG_LAT * math.cos(math.radians(self.farm_lat))
-        )
+        lat = max(-90.0, min(90.0, self.farm_lat + (self.herd_dy + dy) / METERS_PER_DEG_LAT))
+        cos_lat = max(math.cos(math.radians(self.farm_lat)), 1e-6)
+        lon = self.farm_lon + (self.herd_dx + dx) / (METERS_PER_DEG_LAT * cos_lat)
+        lon = ((lon + 180.0) % 360.0) - 180.0
         return round(lat, 6), round(lon, 6)
 
     def tick(self, ts, anomalies=None):
@@ -68,6 +71,12 @@ class HerdGenerator:
             dx, dy = s["dx"], s["dy"]
 
             kind = anomalies.get(a["tag"])
+            if kind != s["last_kind"]:
+                if s["last_kind"] == "low-battery" and "saved_battery" in s:
+                    s["battery"] = s.pop("saved_battery")
+                s["anomaly_ticks"] = 0
+                s["away"] = 0.0
+                s["last_kind"] = kind
             if kind:
                 s["anomaly_ticks"] += 1
                 k = min(1.0, s["anomaly_ticks"] / RAMP_TICKS)
@@ -84,12 +93,10 @@ class HerdGenerator:
                 elif kind == "spike":
                     temp += 3.0  # one single abnormal reading
                 elif kind == "low-battery":
+                    s.setdefault("saved_battery", s["battery"])
                     s["battery"] = min(s["battery"], 12.0)
                 elif kind == "offline":
                     continue  # the collar sends nothing
-            else:
-                s["anomaly_ticks"] = 0
-                s["away"] = 0.0
 
             s["battery"] = s["battery"] - 0.01 if s["battery"] > 5 else 100.0
             lat, lon = self._position(dx, dy)

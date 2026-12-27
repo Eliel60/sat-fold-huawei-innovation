@@ -1,3 +1,4 @@
+import math
 from datetime import timedelta
 
 from django.utils import timezone
@@ -33,6 +34,10 @@ class MeasurementMessageSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
+        for field in ("lat", "lon", "temp_c", "activity"):
+            val = attrs[field]
+            if val is not None and not math.isfinite(val):
+                raise serializers.ValidationError({field: "Must be a finite number."})
         if (attrs["lat"] is None) != (attrs["lon"] is None):
             raise serializers.ValidationError("lat and lon must both be set or both be null.")
         return attrs

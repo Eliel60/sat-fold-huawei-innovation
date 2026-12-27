@@ -20,6 +20,8 @@ class HttpSender:
 
     def _post(self, path, body):
         resp = self.session.post(self.api_url + path, json=body, timeout=30)
+        if resp.status_code >= 500:
+            raise requests.HTTPError(f"POST {path} -> {resp.status_code}: {resp.text[:500]}", response=resp)
         if resp.status_code >= 400:
             raise SystemExit(f"POST {path} -> {resp.status_code}: {resp.text[:500]}")
         return resp.json()

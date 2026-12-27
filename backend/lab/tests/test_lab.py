@@ -132,3 +132,23 @@ def test_invalid_sample_form_is_reported(client, vet, alert):
     resp = client.post(f"/alerts/{alert.id}/lab/samples/", {"test": "magic"}, follow=True)
     assert "Sample not recorded" in resp.content.decode()
     assert LabSample.objects.count() == 0
+
+
+def test_pdf_viewer_allowed_windows_filename_and_locked_lab_confirmed_result(client, vet, alert):
+    add_sample(client, alert)
+    sample = LabSample.objects.get()
+    client.post(f"/lab/samples/{sample.id}/files/", {
+        "files": [SimpleUploadedFile(r"C:\fakepath\report.pdf", PDF, "application/pdf")],
+    })
+    pdf = LabFile.objects.get()
+    assert pdf.original_name == "report.pdf"
+    r = client.get(f"/lab/files/{pdf.id}/")
+    assert "Content-Security-Policy" not in r  # a CSP can block the browser's PDF viewer
+    assert r["Content-Type"] == "application/pdf"
+
+    client.post(f"/lab/samples/{sample.id}/result/", {"result": "positive"})
+    client.post(f"/alerts/{alert.id}/status/", {"status": "lab_confirmed"})
+    resp = client.post(f"/lab/samples/{sample.id}/result/", {"result": "negative"}, follow=True)
+    assert "Cannot clear the only positive lab result" in resp.content.decode()
+    sample.refresh_from_db()
+    assert sample.result == "positive"

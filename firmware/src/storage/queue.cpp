@@ -24,9 +24,21 @@ bool dropBefore(size_t offset) {
   }
   in.seek(offset);
   uint8_t buf[256];
-  while (int n = in.read(buf, sizeof(buf))) out.write(buf, n);
+  bool ok = true;
+  int n;
+  while ((n = in.read(buf, sizeof(buf))) > 0) {
+    if (out.write(buf, (size_t)n) != (size_t)n) {
+      ok = false;
+      break;
+    }
+  }
+  if (n < 0) ok = false;
   in.close();
   out.close();
+  if (!ok) {
+    LittleFS.remove(TMP);
+    return false;
+  }
   LittleFS.remove(PATH);
   return LittleFS.rename(TMP, PATH);
 }
@@ -46,7 +58,15 @@ size_t lineBoundaryAfter(size_t skipBytes) {
 
 bool begin() {
   if (!LittleFS.begin(true)) return false;
-  if (LittleFS.exists(TMP)) LittleFS.remove(TMP);  // interrupted compaction: PATH is intact
+  if (LittleFS.exists(TMP)) {
+    if (!LittleFS.exists(PATH)) {
+      // Interrupted right after removing PATH: TMP holds the compacted queue.
+      if (!LittleFS.rename(TMP, PATH)) return false;
+    } else {
+      // Interrupted while writing TMP: PATH is still intact.
+      LittleFS.remove(TMP);
+    }
+  }
   return true;
 }
 
@@ -62,7 +82,8 @@ size_t count() {
   if (!f) return 0;
   size_t n = 0;
   uint8_t buf[256];
-  while (int r = f.read(buf, sizeof(buf)))
+  int r;
+  while ((r = f.read(buf, sizeof(buf))) > 0)
     for (int i = 0; i < r; i++) n += buf[i] == '\n';
   f.close();
   return n;

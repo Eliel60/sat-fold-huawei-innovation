@@ -42,17 +42,19 @@ class IsolationForestModel(AnomalyModel):
         return self.score_with(df, self._raw)
 
     def save(self, directory: Path) -> None:
+        if self.forest is None:
+            raise RuntimeError("model is not trained")
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
         joblib.dump(self.forest, directory / "model.joblib")
-        (directory / "baselines.json").write_text(json.dumps(self.baselines, indent=1))
-        (directory / "meta.json").write_text(json.dumps(self.meta, indent=2))
+        (directory / "baselines.json").write_text(json.dumps(self.baselines, indent=1), encoding="utf-8")
+        (directory / "meta.json").write_text(json.dumps(self.meta, indent=2), encoding="utf-8")
 
     @classmethod
     def load(cls, directory: Path) -> "IsolationForestModel":
         directory = Path(directory)
         m = cls()
         m.forest = joblib.load(directory / "model.joblib")
-        m.baselines = json.loads((directory / "baselines.json").read_text())
-        m.meta = json.loads((directory / "meta.json").read_text())
+        m.baselines = json.loads((directory / "baselines.json").read_text(encoding="utf-8"))
+        m.meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
         return m

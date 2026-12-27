@@ -7,19 +7,24 @@
   if (!mv || !stage) return;
 
   const DIM = [0.22, 0.24, 0.3, 1];   // other proteins when one is highlighted
-  const FULL = [1, 1, 1, 1];
+  const origColors = new WeakMap();
   const initialOrbit = mv.getAttribute("camera-orbit");
   const initialFov = mv.getAttribute("field-of-view");
   let highlighted = null;
-  let variant = (document.querySelector(".segmented [aria-checked='true']") || {}).dataset?.variant;
+  let variant = (document.querySelector(".segmented [aria-checked='true']") || {}).dataset?.variant
+    || mv.dataset.variant
+    || (mv.querySelector(".hotspot") || {}).dataset?.variant;
   let labelsOn = true;
 
   // --- Protein highlight -------------------------------------------------------------
   function applyHighlight() {
     if (!mv.model) return;
     for (const m of mv.model.materials) {
+      if (!origColors.has(m)) {
+        origColors.set(m, Array.from(m.pbrMetallicRoughness.baseColorFactor || [1, 1, 1, 1]));
+      }
       const on = !highlighted || m.name === highlighted;
-      m.pbrMetallicRoughness.setBaseColorFactor(on ? FULL : DIM);
+      m.pbrMetallicRoughness.setBaseColorFactor(on ? origColors.get(m) : DIM);
     }
     document.querySelectorAll(".legend-item").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.material === highlighted));
@@ -65,18 +70,37 @@
   });
 
   // --- Variants (full / cut-away) --------------------------------------------------
-  document.querySelectorAll(".segmented [role='radio']").forEach((b) => {
+  const radios = [...document.querySelectorAll(".segmented [role='radio']")];
+  function syncRadioTabindex() {
+    radios.forEach((x) => { x.tabIndex = x.getAttribute("aria-checked") === "true" ? 0 : -1; });
+  }
+  syncRadioTabindex();
+  radios.forEach((b) => {
     b.addEventListener("click", () => {
       if (b.disabled || b.dataset.variant === variant) return;
       variant = b.dataset.variant;
-      document.querySelectorAll(".segmented [role='radio']").forEach((x) => {
+      radios.forEach((x) => {
         x.setAttribute("aria-checked", String(x === b));
       });
+      syncRadioTabindex();
+      mv.querySelectorAll(".hotspot.open").forEach((o) => o.classList.remove("open"));
       mv.src = b.dataset.src;  // the camera stays where it is
       applyLabels();
+      requestAnimationFrame(flipLabels);
       const url = new URL(location.href);
       url.searchParams.set("view", variant);
       history.replaceState(null, "", url);
+    });
+    b.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+      const enabled = radios.filter((x) => !x.disabled);
+      const idx = enabled.indexOf(b);
+      if (idx < 0 || enabled.length < 2) return;
+      e.preventDefault();
+      const dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : -1;
+      const next = enabled[(idx + dir + enabled.length) % enabled.length];
+      next.focus();
+      next.click();
     });
   });
 
@@ -84,8 +108,9 @@
   const wanted = new URLSearchParams(location.search).get("view");
   const start = wanted && document.querySelector(`.segmented [data-variant="${CSS.escape(wanted)}"]`);
   if (start) start.click();
-  // /3d/?rotate=0 starts without auto-rotation (presentations, screenshots).
-  if (new URLSearchParams(location.search).get("rotate") === "0") {
+  // /3d/?rotate=0 or prefers-reduced-motion starts without auto-rotation.
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (new URLSearchParams(location.search).get("rotate") === "0" || reducedMotion) {
     mv.autoRotate = false;
     mv.removeAttribute("auto-rotate");
     setPressed("rotate", false);
@@ -117,7 +142,7 @@
       mv.toBlob({ idealAspect: false }).then((blob) => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `fmdv-capsid-${variant || "view"}.png`;
+        a.download = `${mv.dataset.modelId || "model"}-${variant || "view"}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       });
@@ -149,10 +174,14 @@
     if (loading) loading.classList.add("done");
     applyHighlight();
     applyLabels();
+    requestAnimationFrame(flipLabels);
     stage.classList.add("ready");
   });
   mv.addEventListener("error", () => {
-    if (loading) loading.querySelector(".mv-loading-text").textContent =
-      "The 3D model could not be loaded (WebGL needed).";
+    if (loading) {
+      loading.classList.remove("done");
+      loading.querySelector(".mv-loading-text").textContent =
+        "The 3D model could not be loaded (WebGL needed).";
+    }
   });
 })();

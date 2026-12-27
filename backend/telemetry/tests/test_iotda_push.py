@@ -121,3 +121,13 @@ def test_disabled_when_backend_is_local(settings, collar, make_message):
 def test_server_without_token_refuses(settings, collar, make_message):
     settings.IOTDA_PUSH_TOKEN = ""
     assert push(notification(make_message())).status_code == 503
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "bad_notify_data",
+    [["not-a-dict"], {"header": "not-a-dict", "body": {}}, {"header": {}, "body": 123}],
+)
+def test_malformed_notify_data_returns_400(collar, bad_notify_data):
+    body = {"resource": "device.message", "event": "report", "notify_data": bad_notify_data}
+    assert push(body).status_code == 400

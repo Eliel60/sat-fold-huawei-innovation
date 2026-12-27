@@ -9,11 +9,13 @@ Nothing here is run on its own; start the backend and open http://127.0.0.1:8000
 
 ## Design
 
-Dark theme taken from the FMDV illustration in `assets/3d/virus-illustration.jpg`: deep navy
-gradient with a faint molecular network (`static/img/network.svg`), translucent rounded panels,
-white bold headings, and the illustration's colours as accents: blue (activity, links), red
-(alerts, heart rate), green (normal), gold (temperature, SIMULATED), violet (alert markers on
-curves). Colours are CSS variables at the top of `static/css/app.css`.
+Calm dark field-instrument theme using a single semantic CSS design-token palette in `:root` at
+the top of `static/css/app.css` (zero hardcoded colours in CSS rules or JS; map and chart scripts
+read live CSS tokens via `getComputedStyle`). Deep neutral slate surfaces (`--surface-canvas`,
+`--surface-panel`, `--surface-raised`, `--surface-inset`) with crisp hairline borders and muted
+natural accents harmonised with the capsid proteins (steel blue for activity/links, terracotta
+crimson for alerts/heart rate, sage green for normal/pastures, warm ochre for
+temperature/SIMULATED, slate plum for fence/alert markers).
 
 ## Layout
 

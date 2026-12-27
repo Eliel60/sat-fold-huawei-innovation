@@ -45,10 +45,13 @@ Reading<int> read(unsigned long windowMs) {
   int beats = 0;
   while (millis() - start < windowMs) {
     uint32_t ir = sensor.getIR();
-    if (ir < CONTACT_IR) continue;
+    if (ir < CONTACT_IR) {
+      delay(20);
+      continue;
+    }
     if (checkForBeat(ir)) {
       unsigned long now = millis();
-      if (lastBeat) {
+      if (lastBeat && now > lastBeat) {
         float bpm = 60000.0f / (now - lastBeat);
         if (bpm >= 20 && bpm <= 250) {
           sum += bpm;

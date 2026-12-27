@@ -1,6 +1,6 @@
 // Livestock Monitor service worker.
 // - Pages: network first; if the network fails, the last copy of that page (offline reading).
-//   Only the phone view and alert pages are kept; caches are cleared on the login page.
+//   Only the home page, phone view and alert pages are kept; caches are cleared on the login page.
 // - Static files (CSS, JS, icons): cache first, refreshed in the background.
 // - API calls, POSTs, admin, lab files: never cached.
 const PAGES = "lm-pages-v1";
@@ -27,8 +27,12 @@ self.addEventListener("fetch", (event) => {
         const fresh = fetch(req).then((resp) => {
           if (resp.ok) cache.put(req, resp.clone());
           return resp;
-        }).catch(() => hit);
-        return hit || fresh;
+        }).catch(() => hit || new Response("Offline", { status: 503, statusText: "Offline" }));
+        if (hit) {
+          event.waitUntil(fresh);
+          return hit;
+        }
+        return fresh;
       })
     );
     return;
@@ -37,7 +41,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req).then((resp) => {
         // Keep only real pages (a redirect to the login page is not kept).
-        if (resp.ok && !resp.redirected) caches.open(PAGES).then((c) => c.put(req, resp.clone()));
+        if (resp.ok && !resp.redirected) {
+          const copy = resp.clone();
+          event.waitUntil(caches.open(PAGES).then((c) => c.put(req, copy)));
+        }
         return resp;
       }).catch(async () => (await caches.match(req)) ||
         new Response("<h1>Offline</h1><p>This page was not loaded before. Reconnect and try again.</p>",

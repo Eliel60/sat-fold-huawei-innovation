@@ -77,3 +77,21 @@ def test_demo_pasture_command():
     assert p.contains(46.0, 2.0) and not p.contains(46.006, 2.0)  # 667 m north: outside
     call_command("create_demo_pasture", "--lat", "46.0", "--lon", "2.0")
     assert Pasture.objects.count() == 1  # updated, not duplicated
+
+
+@pytest.mark.django_db
+def test_polygon_rejects_booleans_and_sms_uses_breach_simulated_and_blank_name(collar):
+    with pytest.raises(ValidationError):
+        validate_polygon([[True, 2.0], [46.0, 2.0], [46.01, 2.01]])
+    Pasture.objects.create(name="North", polygon=SQUARE)
+    collar.animal.name = ""
+    collar.animal.save(update_fields=["name"])
+    m1 = reading(collar, 0, OUTSIDE)
+    m2 = Measurement.objects.create(
+        message_id=uuid.uuid4(), collar=collar, animal=collar.animal, ts=T0 + timedelta(minutes=10),
+        lat=OUTSIDE[0], lon=OUTSIDE[1], temp_c=38.5, activity=0.1, heart_rate=60, battery_pct=80, simulated=False)
+    check_measurements([m1.pk, m2.pk])
+    breach = FenceBreach.objects.get()
+    assert breach.simulated is True
+    assert breach.sms_text.startswith("[SIMULATED] Fence alert: animal #0007 is outside")
+    assert "()" not in breach.sms_text

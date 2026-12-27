@@ -29,8 +29,9 @@ void setup() {
   Serial.printf("connected, rssi %d dBm\n", wifi_link::rssi());
   Serial.printf("ntp: %s\n", clock_utc::syncNtp(NTP_TIMEOUT_MS) ? "ok" : "FAILED");
 
+  time_t ts = clock_utc::valid() ? clock_utc::now() : CLOCK_VALID_AFTER;
   char hour[16];
-  clock_utc::formatIotdaHour(clock_utc::now(), hour, sizeof(hour));
+  clock_utc::formatIotdaHour(ts, hour, sizeof(hour));
   Serial.printf("host:      %s:%d\n", IOTDA_HOST, MQTT_PORT);
   Serial.printf("client id: %s\n", iotda::clientId(IOTDA_DEVICE_ID, hour).c_str());
   Serial.printf("username:  %s\n", IOTDA_DEVICE_ID);
@@ -45,7 +46,7 @@ void setup() {
   Serial.println("iotda: connected (TLS certificate verified)");
 
   Measurement m;
-  m.ts = clock_utc::now();
+  m.ts = ts;
   m.position = Reading<Position>::of(fake::position());
   m.tempC = Reading<float>::of(fake::temperature());
   m.activity = Reading<float>::of(fake::activity());

@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Livestock Monitor — phone{% endblock %}
-{% block head %}<meta http-equiv="refresh" content="60">{% endblock %}
 {% block content %}
-<div class="mobile">
+<div class="mobile" data-auto-refresh="60">
   {% include "dashboard/_welcome.html" %}
 
   <section class="card">

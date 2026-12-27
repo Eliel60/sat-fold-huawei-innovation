@@ -38,22 +38,27 @@ def check_meta() -> dict:
     return {"range_margin": RANGE_MARGIN, "inactivity_margin": INACTIVITY_MARGIN}
 
 
-def outside_range(X: np.ndarray, meta: dict) -> tuple[np.ndarray, list[list[str]]]:
+def outside_range(X: np.ndarray, meta: dict, missing: np.ndarray | None = None) -> tuple[np.ndarray, list[list[str]]]:
     """Per row: is a feature far outside its normal range (or activity well below it), and which
-    features are outside it, in words (e.g. "temperature high")."""
+    features are outside it, in words (e.g. "temperature high"). Missing signals and zero-width
+    training ranges are ignored."""
     ranges = meta["ranges"]
-    lo = np.array([ranges[f][0] for f in F.FEATURES])
-    hi = np.array([ranges[f][1] for f in F.FEATURES])
+    lo = np.array([ranges[f][0] for f in F.FEATURES], dtype=float)
+    hi = np.array([ranges[f][1] for f in F.FEATURES], dtype=float)
     width = hi - lo
+    has_spread = width > 0
     margin = meta.get("range_margin", RANGE_MARGIN) * width
-    far = ((X < lo - margin) | (X > hi + margin)).any(axis=1)
+    observed = np.ones_like(X, dtype=bool) if missing is None else ~np.asarray(missing, dtype=bool)
+    far = (observed & has_spread & ((X < lo - margin) | (X > hi + margin))).any(axis=1)
     inactivity = meta.get("inactivity_margin")  # absent in models trained before it existed
     if inactivity is not None:
         j = F.FEATURES.index("dev_activity")
-        far |= X[:, j] < lo[j] - inactivity * width[j]
+        if has_spread[j]:
+            far |= observed[:, j] & (X[:, j] < lo[j] - inactivity * width[j])
     reasons = [
         [f"{REASON_TEXT[f]} {'high' if v > h else 'low'}"
-         for f, v, l, h in zip(F.FEATURES, row, lo, hi) if v > h or v < l]
-        for row in X
+         for f, v, l, h, obs, sp in zip(F.FEATURES, row, lo, hi, obs_row, has_spread)
+         if obs and sp and (v > h or v < l)]
+        for row, obs_row in zip(X, observed)
     ]
     return far, reasons

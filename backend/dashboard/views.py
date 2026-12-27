@@ -210,7 +210,10 @@ def herd_alert_close(request, herd_id):
     else:
         close_herd_alert(herd.pk, request.user, request.POST.get("note", ""))
         messages.success(request, "Herd warning closed.")
-    return redirect("dashboard:index")
+    back = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(back, {request.get_host()}, request.is_secure()):
+        back = "dashboard:index"
+    return redirect(back)
 
 
 @login_required
@@ -287,7 +290,7 @@ def manifest(request):
         "name": "Livestock Monitor", "short_name": "Livestock",
         "description": "Herd alerts from collar measurements. Anomaly detection, not diagnosis.",
         "start_url": "/m/", "scope": "/", "display": "standalone",
-        "background_color": "#0b1220", "theme_color": "#0b1220",
+        "background_color": "#0f1419", "theme_color": "#0f1419",
         "icons": [
             {"src": static("pwa/icon-192.png"), "sizes": "192x192", "type": "image/png"},
             {"src": static("pwa/icon-512.png"), "sizes": "512x512", "type": "image/png"},

@@ -67,3 +67,19 @@ def test_collar_faults_low_battery_and_offline():
     by_device = {m["device_id"]: m for m in msgs}
     assert by_device["COL-0001"]["battery_pct"] <= 12
     assert "COL-0002" not in by_device and len(msgs) == 4
+    cleared = gen.tick(T0 + timedelta(minutes=10), {})
+    by_device_after = {m["device_id"]: m for m in cleared}
+    assert by_device_after["COL-0001"]["battery_pct"] > 50
+
+
+def test_switching_anomaly_resets_isolation_and_iso_z_normalizes_timezone():
+    gen = make()
+    for i in range(10):
+        gen.tick(T0 + timedelta(minutes=10 * i), {"0001": "isolation"})
+    msgs = gen.tick(T0 + timedelta(minutes=100), {"0001": "fever"})
+    others = msgs[1:]
+    centre = {"lat": sum(m["lat"] for m in others) / 4, "lon": sum(m["lon"] for m in others) / 4}
+    assert distance_m(msgs[0], centre) < 300
+    tz_plus2 = timezone(timedelta(hours=2))
+    msg = gen.tick(datetime(2026, 12, 24, 14, 0, tzinfo=tz_plus2))[0]
+    assert msg["ts"] == "2026-12-24T12:00:00Z"

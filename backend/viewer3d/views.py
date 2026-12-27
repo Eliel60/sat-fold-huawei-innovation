@@ -4,7 +4,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from .catalog import assets_dir, featured_and_others, load_catalog
+from .catalog import featured_and_others, load_catalog, resolve_inside
 
 CONTENT_TYPES = {".glb": "model/gltf-binary", ".svg": "image/svg+xml", ".webp": "image/webp"}
 
@@ -23,10 +23,16 @@ def asset(request, name):
     item = load_catalog().get_file(name)
     if item is None:
         raise Http404("Not in the catalog.")
-    path = assets_dir() / name
+    path = resolve_inside(name)
+    if path is None:
+        raise Http404("Not in the catalog.")
     suffix = path.suffix.lower()
     content_type = CONTENT_TYPES.get(suffix) or mimetypes.guess_type(path.name)[0]
-    response = FileResponse(path.open("rb"), content_type=content_type or "application/octet-stream")
+    try:
+        handle = path.open("rb")
+    except FileNotFoundError:
+        raise Http404("File missing.")
+    response = FileResponse(handle, content_type=content_type or "application/octet-stream")
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "public, max-age=3600"
     if suffix == ".svg":

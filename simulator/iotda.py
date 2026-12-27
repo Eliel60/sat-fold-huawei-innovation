@@ -27,7 +27,10 @@ KEEPALIVE_S = 120  # documented range 30-1200 s, 120 recommended
 
 
 def utc_timestamp(now=None):
-    return (now or datetime.now(timezone.utc)).strftime("%Y%m%d%H")
+    dt = now or datetime.now(timezone.utc)
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime("%Y%m%d%H")
 
 
 def client_id(device_id, timestamp):
@@ -66,8 +69,7 @@ class IotdaDevice:
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         self._reason = reason_code
-        if not reason_code.is_failure:
-            self._connected.set()
+        self._connected.set()
 
     def connect(self, timeout=15):
         try:
@@ -80,7 +82,8 @@ class IotdaDevice:
         except OSError as exc:
             raise IotdaConnectionError(f"Cannot reach {self.host}:{self.port}: {exc}") from exc
         self.client.loop_start()
-        if not self._connected.wait(timeout):
+        if not self._connected.wait(timeout) or self._reason is None or self._reason.is_failure:
+            self.client.disconnect()
             self.client.loop_stop()
             reason = self._reason or "no CONNACK (timeout)"
             raise IotdaConnectionError(
@@ -90,7 +93,12 @@ class IotdaDevice:
 
     def publish(self, message, timeout=10):
         info = self.client.publish(messages_up_topic(self.device_id), json.dumps(message), qos=1)
-        info.wait_for_publish(timeout)
+        if info.rc != mqtt.MQTT_ERR_SUCCESS:
+            raise IotdaConnectionError(f"Publish failed for {self.device_id} (rc={info.rc})")
+        try:
+            info.wait_for_publish(timeout)
+        except (ValueError, RuntimeError) as exc:
+            raise IotdaConnectionError(f"Publish failed for {self.device_id}: {exc}") from exc
         if not info.is_published():
             raise IotdaConnectionError(f"Publish not acknowledged for {self.device_id}")
 

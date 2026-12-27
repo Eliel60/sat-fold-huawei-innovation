@@ -14,6 +14,7 @@
 <section class="structure" aria-labelledby="structure-title">
   <div class="structure-stage" id="stage">
     <model-viewer id="mv" src="{{ d.variants.0.url }}" alt="{{ featured.title }}"
+                  data-model-id="{{ featured.id }}" data-variant="{{ d.variants.0.id }}"
                   camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500"
                   rotation-per-second="10deg" environment-image="{% static 'img/studio-env.hdr' %}" exposure="1.2"
                   tone-mapping="neutral" shadow-intensity="0" interaction-prompt="none"

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Livestock Monitor{% endblock %}</title>
-  <meta name="theme-color" content="#0b1220">
+  <meta name="theme-color" content="#0f1419">
   <link rel="manifest" href="{% url 'dashboard:manifest' %}">
   <link rel="icon" href="{% static 'pwa/icon-192.png' %}">
   <link rel="apple-touch-icon" href="{% static 'pwa/icon-192.png' %}">
@@ -12,26 +12,29 @@
   {% block head %}{% endblock %}
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <a class="brand" href="{% url 'dashboard:index' %}">Livestock Monitor</a>
-    <nav>
+    {% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
+    <nav aria-label="Main">
       {% if user.is_authenticated %}
-        <a href="{% url 'dashboard:index' %}">Home</a>
-        <a href="{% url 'dashboard:mobile' %}">Phone</a>
+        <a href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' %} aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'dashboard:mobile' %}"{% if app_name == 'dashboard' and url_name == 'mobile' %} aria-current="page"{% endif %}>Phone</a>
         {% if user|can_see_analysis %}
-          <a href="{% url 'dashboard:outbreak' %}">Outbreak map</a>
-          <a href="{% url 'dashboard:feedback' %}">AI feedback</a>
-          <a href="{% url 'viewer3d:index' %}">3D</a>
+          <a href="{% url 'dashboard:outbreak' %}"{% if app_name == 'dashboard' and url_name == 'outbreak' %} aria-current="page"{% endif %}>Outbreak map</a>
+          <a href="{% url 'dashboard:feedback' %}"{% if app_name == 'dashboard' and url_name == 'feedback' %} aria-current="page"{% endif %}>AI feedback</a>
+          <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' %} aria-current="page"{% endif %}>3D</a>
         {% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        <a href="{% url 'dashboard:help' %}">Help</a>
+        <a href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %}>Help</a>
         <form method="post" action="{% url 'logout' %}" class="inline">
           {% csrf_token %}<button type="submit" class="link" title="Signed in as {{ user.get_username }} ({{ user|roles }})">Log out {{ user.get_username }}</button>
         </form>
       {% else %}
-        <a href="{% url 'viewer3d:index' %}">3D</a>
+        <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' %} aria-current="page"{% endif %}>3D</a>
       {% endif %}
     </nav>
+    {% endwith %}
   </header>
 
   {% if simulated_data %}
@@ -42,12 +45,12 @@
   {% endif %}
 
   {% if messages %}
-    <ul class="messages">
+    <ul class="messages" role="status" aria-live="polite">
       {% for m in messages %}<li class="msg-{{ m.tags }}">{{ m }}</li>{% endfor %}
     </ul>
   {% endif %}
 
-  <main>{% block content %}{% endblock %}</main>
+  <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
 
   <footer>
     This system detects anomalies in measurements. It does not make a diagnosis:

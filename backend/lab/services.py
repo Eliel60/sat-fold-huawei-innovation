@@ -1,9 +1,11 @@
 """Lab follow-up actions. Every action records who did it and when."""
-from pathlib import PurePosixPath
+from pathlib import PurePosixPath, PureWindowsPath
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+
+from alerts.models import Alert
 
 from .files import inspect
 from .models import LabFile, LabSample
@@ -18,6 +20,12 @@ def add_sample(alert, user, **fields):
 def set_result(sample, user, result, result_at=None, note=""):
     if result not in dict(LabSample.RESULTS):
         raise ValidationError("Unknown result.")
+    if (sample.alert.status == Alert.LAB_CONFIRMED
+            and sample.result == LabSample.POSITIVE
+            and result != LabSample.POSITIVE
+            and not sample.alert.lab_samples.exclude(pk=sample.pk)
+            .filter(result=LabSample.POSITIVE).exists()):
+        raise ValidationError("Cannot clear the only positive lab result of a lab-confirmed alert.")
     sample.result = result
     sample.result_at = None if result == LabSample.PENDING else (result_at or timezone.now())
     sample.result_by = None if result == LabSample.PENDING else user
@@ -37,7 +45,7 @@ def add_files(sample, user, uploads, caption=""):
     stored = []
     with transaction.atomic():
         for upload, content_type, kind, ext in checked:
-            name = PurePosixPath(upload.name).name[:200]
+            name = PurePosixPath(PureWindowsPath(upload.name).name).name[:200]
             upload.name = f"upload{ext}"  # extension from the content, not from the user
             stored.append(LabFile.objects.create(
                 sample=sample, file=upload, kind=kind, content_type=content_type,

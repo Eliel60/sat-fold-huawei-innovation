@@ -1,6 +1,7 @@
 #include "app/message.h"
 
 #include <ArduinoJson.h>
+#include <cmath>
 
 #include "net/clock.h"
 
@@ -8,7 +9,8 @@ namespace message {
 namespace {
 template <typename T>
 void put(JsonDocument &doc, const char *key, const Reading<T> &r, double lo, double hi) {
-  if (r.ok && r.value >= lo && r.value <= hi)
+  double v = static_cast<double>(r.value);
+  if (r.ok && std::isfinite(v) && v >= lo && v <= hi)
     doc[key] = r.value;
   else
     doc[key] = nullptr;
@@ -37,7 +39,11 @@ String toJson(const Measurement &m, const char *deviceId, const String &messageI
   doc["message_id"] = messageId;
   doc["device_id"] = deviceId;
   doc["ts"] = ts;
-  if (m.position.ok) {
+  bool posValid = m.position.ok && std::isfinite(m.position.value.lat) &&
+                  std::isfinite(m.position.value.lon) && m.position.value.lat >= -90.0 &&
+                  m.position.value.lat <= 90.0 && m.position.value.lon >= -180.0 &&
+                  m.position.value.lon <= 180.0;
+  if (posValid) {
     doc["lat"] = serialized(String(m.position.value.lat, 6));
     doc["lon"] = serialized(String(m.position.value.lon, 6));
   } else {

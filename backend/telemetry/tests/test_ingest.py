@@ -1,7 +1,10 @@
+import json
+
 import pytest
 from rest_framework.test import APIClient
 
 from telemetry.models import Measurement
+from telemetry.serializers import MeasurementMessageSerializer
 
 URL = "/api/telemetry/"
 
@@ -57,8 +60,18 @@ def test_unknown_device_rejected(api, collar, make_message):
 @pytest.mark.django_db
 def test_wrong_token_rejected(collar, make_message):
     client = APIClient()
+    assert client.post(URL, make_message(), format="json").status_code == 401
     client.credentials(HTTP_AUTHORIZATION="Token wrong")
-    assert client.post(URL, make_message(), format="json").status_code in (401, 403)
+    assert client.post(URL, make_message(), format="json").status_code == 401
+    assert Measurement.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_non_finite_float_rejected(api, collar, make_message):
+    raw = json.dumps(make_message(temp_c=float("nan")), allow_nan=True)
+    resp = api.post(URL, data=raw, content_type="application/json")
+    assert resp.status_code == 400
+    assert not MeasurementMessageSerializer(data=make_message(temp_c=float("nan"))).is_valid()
     assert Measurement.objects.count() == 0
 
 

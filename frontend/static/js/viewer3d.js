@@ -57,9 +57,22 @@
   document.addEventListener("keydown", (e) => {
     if (box.hidden) return;
     if (e.key === "Escape") close();
+    else if (e.key === "Tab") {
+      const focusables = [...box.querySelectorAll("button:not([disabled])")];
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    }
     else if (e.key === "+" || e.key === "=") zoomAt(1.5);
     else if (e.key === "-") zoomAt(1 / 1.5);
     else if (e.key === "0") reset();
+  });
+  stage.addEventListener("click", (e) => {
+    if (e.target === stage && scale === 1) close();
   });
   stage.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -75,8 +88,13 @@
       pinchStart = { d: Math.hypot(a.x - b.x, a.y - b.y), scale };
     } else if (e.pointerType === "touch") {
       const now = Date.now();
-      if (now - lastTap < 300) (scale > 1 ? reset() : zoomAt(2.5, e.clientX, e.clientY));
-      lastTap = now;
+      if (now - lastTap < 300) {
+        e.preventDefault();
+        if (scale > 1) reset(); else zoomAt(2.5, e.clientX, e.clientY);
+        lastTap = 0;
+      } else {
+        lastTap = now;
+      }
     }
   });
   stage.addEventListener("pointermove", (e) => {
@@ -86,6 +104,10 @@
     if (pointers.size === 2 && pinchStart) {
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchStart.d <= 0) {
+        pinchStart.d = d;
+        return;
+      }
       zoomAt((pinchStart.scale * d) / pinchStart.d / scale, (a.x + b.x) / 2, (a.y + b.y) / 2);
     } else if (pointers.size === 1 && scale > 1) {
       tx += e.clientX - prev.x;

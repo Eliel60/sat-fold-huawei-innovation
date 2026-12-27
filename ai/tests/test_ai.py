@@ -166,3 +166,43 @@ def test_evaluation_schedule_one_illness_per_animal():
     illness = [e for e in episodes if e.kind != "spike"]
     assert len({e.tag for e in illness}) == len(illness) == 15
     assert max(e.end for e in episodes) < E.TEST_DAYS * E.TICKS_PER_DAY
+
+
+def test_missing_gps_does_not_emit_distance_low_reason(trained):
+    model, history = trained
+    sample = history.tail(40).copy()
+    last_idx = sample[sample["animal"] == "0007"].index[-1]
+    sample.loc[last_idx, ["lat", "lon"]] = [np.nan, np.nan]
+    res = model.score(sample)
+    pos = list(res.index).index(last_idx)
+    assert "distance to herd low" not in res.reasons[pos]
+
+
+def test_missing_sensor_reading_stays_nan_not_carried_forward():
+    ts = pd.date_range(END, periods=4, freq="10min")
+    df = pd.DataFrame({"animal": "0007", "ts": ts, "lat": 46.0, "lon": 2.0,
+                       "temp_c": [38.5, 38.5, np.nan, 38.5],
+                       "activity": 0.15, "heart_rate": 60})
+    med = F.rolling_medians(df)["med_temp_c"]
+    assert pd.isna(med.iloc[2]) and med.iloc[3] == 38.5
+
+
+def test_distance_to_herd_handles_duplicate_index():
+    ts = pd.Timestamp(END)
+    df = pd.DataFrame({"animal": ["a", "b"], "ts": [ts, ts],
+                       "lat": [46.0, 46.009], "lon": [2.0, 2.0],
+                       "temp_c": 38.5, "activity": 0.15, "heart_rate": 60}, index=[0, 0])
+    d = F.distance_to_herd(df)
+    assert len(d) == 2 and d.notna().all()
+
+
+def test_constant_training_feature_does_not_cause_false_anomalies():
+    _g, history = fresh_generator()
+    history = history.assign(heart_rate=np.nan)
+    for cls in (IsolationForestModel, AutoencoderModel):
+        model = cls()
+        model.fit(history, threshold_quantile=0.995)
+        test_df = history.tail(40).copy()
+        test_df["heart_rate"] = 65.0
+        res = model.score(test_df)
+        assert not all(res.is_anomaly)

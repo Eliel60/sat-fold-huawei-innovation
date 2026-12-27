@@ -154,3 +154,26 @@ def test_real_capsid_details(client):
     for label in ("5-fold axis", "3-fold axis", "2-fold axis", "VP1 G-H loop", "VP4"):
         assert label in html
     assert client.get("/3d/files/fmdv-capsid-cutaway.glb")["Content-Type"] == "model/gltf-binary"
+
+
+def test_malformed_details_structure_and_single_variant_model(client, assets):
+    assets(
+        [{"id": "bad", "title": "Bad", "type": "model", "file": "a.glb", "details": "bad.json"}],
+        [("a.glb", b"glTF-a"), ("bad.json", b'["not-an-object"]')],
+    )
+    resp = client.get("/3d/")
+    assert resp.status_code == 200
+    assert "must be a JSON object" in resp.content.decode()
+
+    single = {
+        "parts": [{"material": "VP1", "color": "red; background:url(x)"}],
+        "variants": [{"id": "main", "label": "Main", "file": "a.glb",
+                      "hotspots": [{"id": "pt", "label": "Point", "position": [0, 0, 1], "normal": [0, 0, 1]}]}],
+    }
+    assets(
+        [{"id": "solo", "title": "Solo", "type": "model", "file": "a.glb", "details": "solo.json"}],
+        [("a.glb", b"glTF-a"), ("solo.json", json.dumps(single).encode())],
+    )
+    html = client.get("/3d/").content.decode()
+    assert 'data-model-id="solo"' in html and 'data-variant="main"' in html
+    assert "--c: #888888" in html and "url(x)" not in html

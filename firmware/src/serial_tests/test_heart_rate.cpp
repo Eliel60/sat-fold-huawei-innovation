@@ -17,8 +17,8 @@ void setup() {
 }
 
 void loop() {
-  Serial.printf("IR = %u (%s)\n", heart_rate::rawInfrared(),
-                heart_rate::rawInfrared() > 50000 ? "contact" : "no contact");
+  uint32_t ir = heart_rate::rawInfrared();
+  Serial.printf("IR = %u (%s)\n", ir, ir > 50000 ? "contact" : "no contact");
   Serial.println("measuring for 15 s ...");
   auto bpm = heart_rate::read(HEART_RATE_WINDOW_MS);
   if (bpm.ok)

@@ -1,6 +1,6 @@
 # infra/ — local infrastructure
 
-> Status: planned (Phase 1). Not yet implemented.
+> Status: `docker-compose.yml` written (Phase 1); untested until Docker is installed.
 > Docker is **not installed** on the development PC as of 2026-12-24; the default development
 > database is therefore SQLite and the MySQL setup is untested.
 

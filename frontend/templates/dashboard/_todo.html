@@ -27,6 +27,7 @@
         {% if perms.alerts.close_herdalert %}
           <form method="post" action="{% url 'dashboard:herd-alert-close' item.herd.id %}" class="alert-actions">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
             <input name="note" maxlength="500" placeholder="Vet's note (optional)" aria-label="Vet's note">
             <button type="submit" class="big-btn" data-confirm="Close the herd warning? Do it only when the vet has decided.">Close herd warning</button>
           </form>

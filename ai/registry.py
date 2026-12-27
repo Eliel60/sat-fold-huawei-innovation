@@ -4,6 +4,8 @@ Local folder in Phase 1; OBS (Huawei object storage) in Phase 3 behind the same 
 """
 from __future__ import annotations
 
+import json
+import uuid
 from pathlib import Path
 
 from .autoencoder import AutoencoderModel
@@ -26,17 +28,29 @@ def new_model(name: str) -> AnomalyModel:
 
 def save_as_latest(model: AnomalyModel, model_dir: Path) -> Path:
     model_dir = Path(model_dir)
-    target = model_dir / model.meta["model_version"]
+    model_dir.mkdir(parents=True, exist_ok=True)
+    base_version = model.meta["model_version"]
+    version = base_version
+    suffix = 1
+    while (model_dir / version).exists():
+        version = f"{base_version}-{suffix}"
+        suffix += 1
+    model.meta["model_version"] = version
+    target = model_dir / version
     model.save(target)
-    tmp = model_dir / (LATEST + ".tmp")
-    tmp.write_text(model.meta["model_version"])
-    tmp.replace(model_dir / LATEST)  # atomic: a running server never reads a half-written name
+    tmp = model_dir / f"{LATEST}.{uuid.uuid4().hex}.tmp"
+    try:
+        tmp.write_text(version, encoding="utf-8")
+        tmp.replace(model_dir / LATEST)  # atomic: a running server never reads a half-written name
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
     return target
 
 
 def latest_version(model_dir: Path) -> str | None:
     p = Path(model_dir) / LATEST
-    return p.read_text().strip() if p.exists() else None
+    return p.read_text(encoding="utf-8").strip() if p.exists() else None
 
 
 def load_latest(model_dir: Path) -> AnomalyModel | None:
@@ -44,5 +58,12 @@ def load_latest(model_dir: Path) -> AnomalyModel | None:
     if not version:
         return None
     directory = Path(model_dir) / version
-    meta_name = version.split("-", 1)[0]
+    meta_path = directory / "meta.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta_name = str(meta.get("model") or version.split("-", 1)[0])
+    else:
+        meta_name = version.split("-", 1)[0]
+    if meta_name not in MODELS:
+        raise ValueError(f"unknown model '{meta_name}' in {directory}")
     return MODELS[meta_name].load(directory)

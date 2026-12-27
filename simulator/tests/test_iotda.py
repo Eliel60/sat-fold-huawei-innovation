@@ -1,7 +1,7 @@
 import hashlib
 import hmac
 import ssl
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from simulator.config import DEFAULT_CA_CERT, secret_var_name
 from simulator.iotda import client_id, messages_up_topic, password, utc_timestamp
@@ -9,6 +9,8 @@ from simulator.iotda import client_id, messages_up_topic, password, utc_timestam
 
 def test_timestamp_is_utc_yyyymmddhh():
     assert utc_timestamp(datetime(2018, 7, 24, 17, 56, tzinfo=timezone.utc)) == "2018072417"
+    tz_plus2 = timezone(timedelta(hours=2))
+    assert utc_timestamp(datetime(2018, 7, 24, 19, 56, tzinfo=tz_plus2)) == "2018072417"
 
 
 def test_client_id_format():

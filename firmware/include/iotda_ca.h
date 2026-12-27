@@ -1,4 +1,4 @@
-// Root CA used by the device to verify the IoTDA MQTTS server (GlobalSign Root CA - R3).
+// Root CAs used by the device to verify the IoTDA MQTTS server (GlobalSign Root CA - R3, R6, R46).
 // Public certificate, not a secret. Same file as simulator/certs/GlobalSign-Root-R3.pem.
 // Source: https://support.huaweicloud.com/intl/en-us/devg-iothub/iot_02_1004.html
 // Valid for CN-Hong Kong, AP-Singapore, AP-Bangkok, AP-Jakarta, AF-Johannesburg, LA-Santiago,

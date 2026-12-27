@@ -18,7 +18,7 @@ FEATURES = ("dev_temp_c", "dev_activity", "dev_heart_rate", "distance_to_herd_m"
 ROLLING_WINDOW = 3          # rolling median of the last 3 measurements (ignores one isolated peak)
 MAD_TO_SIGMA = 1.4826       # makes the MAD comparable to a standard deviation
 # Smallest MAD used, so an animal with an unusually flat history does not get huge deviations.
-# Chosen from sensor resolution, not tuned: 0.05 degC, 0.01 g, 1 bpm.
+# Chosen from sensor resolution, not tuned: 0.05 degC, 0.03 log-units, 1 bpm.
 MAD_FLOOR = {"temp_c": 0.05, "activity": 0.03, "heart_rate": 1.0}  # activity: log units
 # Activity varies multiplicatively (twice as active, not +0.1 g): deviations are computed on
 # log(activity + ACTIVITY_LOG_OFFSET). The offset keeps a lying-still animal (0 g) finite.
@@ -51,7 +51,8 @@ def rolling_medians(df: pd.DataFrame) -> pd.DataFrame:
     g = df.groupby("animal", sort=False)
     for s in SIGNALS:
         col = "_activity_log" if s == "activity" else s
-        df[f"med_{s}"] = g[col].transform(lambda x: x.rolling(ROLLING_WINDOW, min_periods=1).median())
+        med = g[col].transform(lambda x: x.rolling(ROLLING_WINDOW, min_periods=1).median())
+        df[f"med_{s}"] = med.where(df[col].notna())
     return df.drop(columns="_activity_log")
 
 
@@ -83,24 +84,20 @@ def _haversine_m(lat1, lon1, lat2, lon2):
     p1, p2 = np.radians(lat1), np.radians(lat2)
     dp, dl = p2 - p1, np.radians(lon2 - lon1)
     a = np.sin(dp / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dl / 2) ** 2
-    return 2 * EARTH_RADIUS_M * np.arcsin(np.sqrt(a))
+    return 2 * EARTH_RADIUS_M * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
 
 
-def distance_to_herd(df: pd.DataFrame) -> pd.Series:
-    """Distance (m) from each row's position to the herd's median position at that time.
-
-    The herd position at time t = median of every animal's latest position in (t - HERD_WINDOW, t].
-    """
-    df = _prepare(df)
-    pos = df.dropna(subset=["lat", "lon"])
-    result = pd.Series(np.nan, index=df.index)
+def _distance_to_herd_prepared(df: pd.DataFrame) -> pd.Series:
+    orig_index = df.index
+    work = df.reset_index(drop=True)
+    pos = work.dropna(subset=["lat", "lon"])
     if pos.empty:
-        return result
-    times = df[["ts"]].sort_values("ts")
+        return pd.Series(np.nan, index=orig_index)
+    times = work[["ts"]].sort_values("ts", kind="stable")
     lat_cols, lon_cols = [], []
-    for i, (_animal, rows) in enumerate(pos.groupby("animal")):
+    for _animal, rows in pos.groupby("animal"):
         m = pd.merge_asof(
-            times, rows[["ts", "lat", "lon"]].sort_values("ts"), on="ts",
+            times, rows[["ts", "lat", "lon"]].sort_values("ts", kind="stable"), on="ts",
             direction="backward", tolerance=HERD_WINDOW,
         )
         lat_cols.append(m["lat"].to_numpy())
@@ -108,9 +105,17 @@ def distance_to_herd(df: pd.DataFrame) -> pd.Series:
     herd_lat = np.nanmedian(np.vstack(lat_cols), axis=0) if lat_cols else np.nan
     herd_lon = np.nanmedian(np.vstack(lon_cols), axis=0) if lon_cols else np.nan
     herd = pd.DataFrame({"herd_lat": herd_lat, "herd_lon": herd_lon}, index=times.index)
-    joined = df.join(herd)
+    joined = work.join(herd)
     d = _haversine_m(joined["lat"], joined["lon"], joined["herd_lat"], joined["herd_lon"])
-    return pd.Series(d, index=df.index)
+    return pd.Series(d.to_numpy(), index=orig_index)
+
+
+def distance_to_herd(df: pd.DataFrame) -> pd.Series:
+    """Distance (m) from each row's position to the herd's median position at that time.
+
+    The herd position at time t = median of every animal's latest position in (t - HERD_WINDOW, t].
+    """
+    return _distance_to_herd_prepared(_prepare(df))
 
 
 def build_features(df: pd.DataFrame, baselines: dict) -> pd.DataFrame:
@@ -121,7 +126,7 @@ def build_features(df: pd.DataFrame, baselines: dict) -> pd.DataFrame:
     df = rolling_medians(df)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN herd slices -> NaN, expected
-        df["distance_to_herd_m"] = distance_to_herd(df)
+        df["distance_to_herd_m"] = _distance_to_herd_prepared(df)
     keys = list(zip(df["animal"], day_block(df["ts"])))
     df["has_baseline"] = [bool(baselines.get(a, {}).get(b)) for a, b in keys]
     for s in SIGNALS:

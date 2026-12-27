@@ -1,9 +1,10 @@
 # backend/ — Django + Django REST Framework
 
-> Status (2026-12-24): **implemented** — apps `herd`, `telemetry` (local ingestion, IoTDA push),
-> `scoring` (Score, live scoring, `train_model`), `alerts` (consecutive-anomaly rule, console SMS,
-> status changes; one open alert per animal), `dashboard`, `viewer3d`, admin.
-> Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
+> Status (2026-12-27): **implemented** — apps `herd`, `telemetry` (local ingestion, IoTDA push),
+> `scoring` (Score, live scoring, `train_model`), `alerts` (consecutive-anomaly rule, herd
+> warnings, console SMS, status changes; one open alert per animal), `lab`, `geofence`,
+> `accounts` (roles), `dashboard` (incl. phone/PWA, outbreak map, AI feedback), `viewer3d`,
+> admin. Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
 
 ## Layout
 
@@ -28,7 +29,7 @@ backend/
 | Model | Key fields |
 |---|---|
 | `Animal` | `tag` (unique, shown as #0007), `name`, `species`, `simulated` |
-| `Collar` | `device_id` (unique), `animal` (FK, nullable) |
+| `Collar` | `device_id` (unique), `animal` (OneToOne, nullable) |
 | `Measurement` | `message_id` (**unique**), `collar`, `animal`, `ts`, `lat`, `lon`, `temp_c`, `activity`, `heart_rate`, `battery_pct`, `simulated`, `received_at` |
 | `Score` | `measurement` (1-1), `score`, `threshold`, `is_anomaly`, `model_version`, `features` (JSON), `simulated` |
 | `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/lab_confirmed), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |

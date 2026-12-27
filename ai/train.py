@@ -30,7 +30,7 @@ def main() -> None:
     ap.add_argument("--model", default="iforest")
     ap.add_argument("--quantile", type=float, default=0.995)
     args = ap.parse_args()
-    df = pd.read_csv(args.csv)
+    df = pd.read_csv(args.csv, dtype={"animal": str})
     model, path = train(df, args.out, args.model, args.quantile)
     print(json.dumps(model.meta, indent=2))
     print(f"saved to {path}")

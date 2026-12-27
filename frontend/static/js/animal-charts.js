@@ -5,14 +5,18 @@
   const statusEl = document.getElementById("chart-status");
   if (!root || !window.Chart) return;
 
-  // Dark theme: light text, faint grid.
-  Chart.defaults.color = "#a7b6cb";
-  Chart.defaults.borderColor = "rgba(143, 180, 230, 0.15)";
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name) => styles.getPropertyValue(name).trim();
+
+  // Read chart colours from CSS tokens (single source of truth in app.css).
+  Chart.defaults.color = token("--viz-text");
+  Chart.defaults.borderColor = token("--viz-grid");
+  const ALERT_LINE_COLOR = token("--viz-alert-line");
 
   const SERIES = [
-    { key: "temp_c", color: "#f0b84d", digits: 1 },
-    { key: "activity", color: "#4a8fe0", digits: 3 },
-    { key: "heart_rate", color: "#e5534b", digits: 0 },
+    { key: "temp_c", color: token("--viz-temp"), digits: 1 },
+    { key: "activity", color: token("--viz-activity"), digits: 3 },
+    { key: "heart_rate", color: token("--viz-hr"), digits: 0 },
   ];
 
   function timeLabel(ms, withDate) {
@@ -27,7 +31,7 @@
     afterDatasetsDraw(chart, _args, opts) {
       const { ctx, chartArea, scales } = chart;
       ctx.save();
-      ctx.strokeStyle = "#c46bff";
+      ctx.strokeStyle = ALERT_LINE_COLOR;
       ctx.setLineDash([6, 4]);
       ctx.lineWidth = 1.5;
       for (const t of opts.times || []) {
@@ -45,13 +49,16 @@
   fetch(root.dataset.api, { headers: { Accept: "application/json" } })
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
+      if (r.redirected || !(r.headers.get("content-type") || "").includes("application/json")) {
+        throw new Error("session expired — please log in again");
+      }
       return r.json();
     })
     .then((data) => {
       const pts = data.points;
       const multiDay = data.days > 1;
       for (const s of SERIES) {
-        const values = pts.filter((p) => p[s.key] !== null).map((p) => ({ x: p.t, y: p[s.key] }));
+        const values = pts.map((p) => ({ x: p.t, y: p[s.key] }));
         new Chart(document.getElementById("chart-" + s.key), {
           type: "line",
           data: {
@@ -75,7 +82,7 @@
               tooltip: {
                 callbacks: {
                   title: (items) => timeLabel(items[0].parsed.x, true) + " UTC",
-                  label: (item) => item.parsed.y.toFixed(s.digits),
+                  label: (item) => (item.parsed.y == null ? "—" : item.parsed.y.toFixed(s.digits)),
                 },
               },
             },

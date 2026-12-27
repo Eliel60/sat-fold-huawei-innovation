@@ -3,13 +3,13 @@ from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from telemetry.auth import IngestTokenPermission
+from telemetry.auth import IngestTokenAuthentication, IngestTokenPermission
 
 from .models import DEVICE_ID_VALIDATOR, Animal, Collar
 
 
 class AnimalRegisterSerializer(serializers.Serializer):
-    tag = serializers.RegexField(r"^\d{4}$")
+    tag = serializers.RegexField(r"^[0-9]{4}$")
     name = serializers.CharField(max_length=64, allow_blank=True, required=False, default="")
     species = serializers.CharField(max_length=32, required=False, default="cattle")
     device_id = serializers.CharField(max_length=16, validators=[DEVICE_ID_VALIDATOR])
@@ -19,6 +19,7 @@ class AnimalRegisterSerializer(serializers.Serializer):
 class AnimalRegisterView(APIView):
     """POST /api/herd/animals/ — idempotent registration (DATA_CONTRACT §3)."""
 
+    authentication_classes = [IngestTokenAuthentication]
     permission_classes = [IngestTokenPermission]
 
     def post(self, request):
