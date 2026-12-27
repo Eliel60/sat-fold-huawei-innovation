@@ -1,15 +1,21 @@
-{# Status change form for one open alert. Expects `alert` and `next_url`. Shows only the actions the user's role allows. #}
-{% load roles %}
-{% allowed_actions alert user as actions %}
+{# Buttons for one open alert, in plain words. Expects `alert` and `next_url`. Shows only what the user's role allows. #}
+{% load plain roles %}
+{% plain_actions alert user as actions %}
 {% if actions %}
 <form method="post" action="{% url 'dashboard:alert-status' alert.id %}" class="alert-actions">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next_url }}">
-  <label class="sr-only" for="note-{{ alert.id }}">Note</label>
-  <input id="note-{{ alert.id }}" name="note" maxlength="500" placeholder="Note (optional)">
-  {% for value, label in actions %}
-    <button type="submit" name="status" value="{{ value }}" class="status-btn s-{{ value }}">{{ label }}</button>
-  {% endfor %}
+  <div class="action-buttons">
+    {% for a in actions %}
+      <button type="submit" name="status" value="{{ a.value }}" class="big-btn s-{{ a.value }}"
+              title="{{ a.hint }}"{% if a.confirm %} data-confirm="{{ a.label }}? {{ a.hint }}"{% endif %}>{{ a.label }}</button>
+    {% endfor %}
+  </div>
+  <details class="add-note">
+    <summary>Add a note</summary>
+    <label class="sr-only" for="note-{{ alert.id }}">Note</label>
+    <input id="note-{{ alert.id }}" name="note" maxlength="500" placeholder="What you saw or did (optional)">
+  </details>
 </form>
 {% else %}
 <p class="muted small-note">Your role ({{ user|roles }}) can view this alert but not change it.</p>

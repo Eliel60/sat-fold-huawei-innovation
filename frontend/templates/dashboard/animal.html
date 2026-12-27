@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load static assets %}
+{% load static assets plain %}
 {% block title %}#{{ animal.tag }} {{ animal.name }} — Livestock Monitor{% endblock %}
 {% block content %}
-<p><a href="{% url 'dashboard:index' %}">← Dashboard</a></p>
+<p><a href="{% url 'dashboard:index' %}">← Home</a></p>
 <section class="card">
-  <h1>#{{ animal.tag }} {{ animal.name }}
+  <h1>Cow #{{ animal.tag }} {{ animal.name }}
     {% if animal.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}</h1>
   <p class="muted">{{ animal.species|capfirst }} · collar {{ animal.collar.device_id|default:"none" }}</p>
 
@@ -17,7 +17,7 @@
 
   <div id="charts" data-api="{% url 'dashboard:api-series' animal.tag %}?days={{ days }}">
     <figure><figcaption>Body temperature (°C)</figcaption><div class="chart"><canvas id="chart-temp_c"></canvas></div></figure>
-    <figure><figcaption>Activity (g, mean dynamic acceleration)</figcaption><div class="chart"><canvas id="chart-activity"></canvas></div></figure>
+    <figure><figcaption>Movement (g, how much the collar moves)</figcaption><div class="chart"><canvas id="chart-activity"></canvas></div></figure>
     <figure><figcaption>Heart rate (bpm, experimental sensor)</figcaption><div class="chart"><canvas id="chart-heart_rate"></canvas></div></figure>
   </div>
   <p class="muted" id="chart-status">Loading…</p>
@@ -29,17 +29,17 @@
   {% for alert in alerts %}
     <div class="alert-item">
       <div class="alert-head">
-        <span class="chip s-{{ alert.status }}">{{ alert.get_status_display }}</span>
+        <span class="chip s-{{ alert.status }}">{{ alert.status|plain_status }}</span>
         {% if alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
-        opened {{ alert.opened_at|date:"Y-m-d H:i" }} UTC
-        {% if alert.closed_at %}· closed {{ alert.closed_at|date:"Y-m-d H:i" }} UTC{% endif %}
-        <a class="open-link" href="{% url 'dashboard:alert' alert.id %}">Open · lab follow-up →</a>
+        opened {{ alert.opened_at|date:"Y-m-d H:i T" }}
+        {% if alert.closed_at %}· closed {{ alert.closed_at|date:"Y-m-d H:i T" }}{% endif %}
+        <a class="open-link" href="{% url 'dashboard:alert' alert.id %}">Open →</a>
       </div>
       {% if alert.events.all %}
         <ul class="events">
           {% for e in alert.events.all %}
             <li>{{ e.at|date:"Y-m-d H:i" }} — {{ e.user.get_username|default:"?" }}:
-              {{ e.get_from_status_display }} → {{ e.get_to_status_display }}{% if e.note %} — “{{ e.note }}”{% endif %}</li>
+              {{ e.from_status|plain_status }} → {{ e.to_status|plain_status }}{% if e.note %} — “{{ e.note }}”{% endif %}</li>
           {% endfor %}
         </ul>
       {% endif %}
@@ -48,7 +48,7 @@
       {% endif %}
     </div>
   {% empty %}
-    <p class="muted">No alert for this animal.</p>
+    <p class="muted">No alert for this cow.</p>
   {% endfor %}
 </section>
 {% endblock %}

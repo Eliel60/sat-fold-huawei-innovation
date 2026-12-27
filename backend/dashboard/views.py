@@ -20,6 +20,7 @@ from lab.forms import ResultForm, SampleForm
 from telemetry.models import Measurement
 
 from .feedback import alert_feedback
+from .plain import STATUS_PLAIN, todo_items, vet_phone
 from .queries import animals_with_latest, any_simulated_data, with_collar_status
 
 SERIES_DAYS = (1, 3, 14)
@@ -37,29 +38,42 @@ def _iso(dt):
     return dt.isoformat().replace("+00:00", "Z") if dt else None
 
 
-@login_required
-@require_GET
-def index(request):
-    open_alerts = (
+def _todo_context():
+    """What the home page and the phone page share: the to-do list and its sources."""
+    open_alerts = list(
         Alert.objects.filter(status__in=Alert.OPEN_STATUSES)
         .select_related("animal")
         .prefetch_related("lab_samples")
         .order_by("status", "opened_at")
     )
     animals = with_collar_status(list(animals_with_latest()))
-    return render(
-        request,
-        "dashboard/index.html",
-        {
-            "open_alerts": open_alerts,
-            "herd_alert": _open_herd_alert(),
-            "breaches": FenceBreach.objects.filter(closed_at__isnull=True).select_related("animal"),
-            "animals": animals,
-            "collar_issues": [a for a in animals if a.collar_problems],
-            "simulated_data": any_simulated_data(),
-            "now": timezone.now(),
-        },
-    )
+    herd_alert = _open_herd_alert()
+    breaches = list(FenceBreach.objects.filter(closed_at__isnull=True).select_related("animal"))
+    collar_issues = [a for a in animals if a.collar_problems]
+    now = timezone.now()
+    return {
+        "todo": todo_items(open_alerts, herd_alert, breaches, collar_issues, now),
+        "open_alerts": open_alerts,
+        "herd_alert": herd_alert,
+        "breaches": breaches,
+        "animals": animals,
+        "collar_issues": collar_issues,
+        "vet_phone": vet_phone(),
+        "simulated_data": any_simulated_data(),
+        "now": now,
+    }
+
+
+@login_required
+@require_GET
+def index(request):
+    return render(request, "dashboard/index.html", _todo_context())
+
+
+@login_required
+@require_GET
+def help_page(request):
+    return render(request, "dashboard/help.html", {"vet_phone": vet_phone()})
 
 
 def _open_herd_alert():
@@ -112,14 +126,14 @@ def alert_status(request, alert_id):
     get_object_or_404(Alert, pk=alert_id)
     to_status = request.POST.get("status", "")
     if not request.user.has_perm(status_permission(to_status)):
-        messages.error(request, "Your role does not allow this status change.")
+        messages.error(request, "Your role cannot do this. Ask the vet.")
         return redirect("dashboard:alert", alert_id=alert_id)
     try:
         alert = change_status(
             alert_id, to_status, request.user, request.POST.get("note", "")
         )
         messages.success(
-            request, f"Alert for animal #{alert.animal.tag}: {alert.get_status_display()}."
+            request, f"Cow #{alert.animal.tag}: {STATUS_PLAIN.get(alert.status, alert.status).lower()}."
         )
     except TransitionError as exc:
         messages.error(request, str(exc))
@@ -192,10 +206,10 @@ def api_series(request, tag):
 def herd_alert_close(request, herd_id):
     herd = get_object_or_404(HerdAlert, pk=herd_id)
     if not request.user.has_perm(CLOSE_HERD):
-        messages.error(request, "Your role does not allow you to close a herd alert.")
+        messages.error(request, "Only the vet can close the herd warning.")
     else:
         close_herd_alert(herd.pk, request.user, request.POST.get("note", ""))
-        messages.success(request, f"Herd alert #{herd.pk} closed.")
+        messages.success(request, "Herd warning closed.")
     return redirect("dashboard:index")
 
 
@@ -264,16 +278,7 @@ def api_outbreak(request):
 @require_GET
 def mobile(request):
     """Phone view: only what needs action, large and quick to load. Installable (PWA)."""
-    animals = with_collar_status(list(animals_with_latest()))
-    return render(request, "dashboard/mobile.html", {
-        "open_alerts": Alert.objects.filter(status__in=Alert.OPEN_STATUSES)
-        .select_related("animal").order_by("status", "opened_at"),
-        "herd_alert": _open_herd_alert(),
-        "breaches": FenceBreach.objects.filter(closed_at__isnull=True).select_related("animal"),
-        "collar_issues": [a for a in animals if a.collar_problems],
-        "simulated_data": any_simulated_data(),
-        "now": timezone.now(),
-    })
+    return render(request, "dashboard/mobile.html", _todo_context())
 
 
 @require_GET

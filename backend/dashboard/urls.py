@@ -16,6 +16,7 @@ urlpatterns = [
     path("outbreak/", views.outbreak, name="outbreak"),
     path("api/dashboard/outbreak/", views.api_outbreak, name="api-outbreak"),
     path("m/", views.mobile, name="mobile"),
+    path("help/", views.help_page, name="help"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
     path("sw.js", views.service_worker, name="service-worker"),
 ]

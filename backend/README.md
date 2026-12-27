@@ -19,7 +19,7 @@ backend/
   scoring/           Score, scoring of each new measurement, `train_model` command
   alerts/            Alert, AlertEvent, Notification, consecutive-anomaly rule (rules.py)
   lab/               LabSample, LabFile: lab follow-up of an alert, private file uploads
-  dashboard/         map, curves, list of animals to examine, status changes
+  dashboard/         "What to do now" list and plain words (plain.py), map, curves, help, status changes
   viewer3d/          /3d/ page reading assets/3d/catalog.json
 ```
 

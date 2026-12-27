@@ -106,7 +106,8 @@ else:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+# Times shown on pages; stored times stay UTC. e.g. Africa/Lubumbashi
+TIME_ZONE = env("TIME_ZONE") or "UTC"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
@@ -163,6 +164,8 @@ COLLAR_OFFLINE_MINUTES = int(env("COLLAR_OFFLINE_MINUTES", "30"))
 COLLAR_BATTERY_LOW_PCT = int(env("COLLAR_BATTERY_LOW_PCT", "20"))
 # Geofence (DATA_CONTRACT §11): readings in a row outside every pasture before a fence alert.
 GEOFENCE_CONSECUTIVE = int(env("GEOFENCE_CONSECUTIVE", "2"))
+# Optional: shows a "Call the vet" button on the farmer pages. Empty = no button.
+VET_PHONE = env("VET_PHONE", "")
 
 LOGGING = {
     "version": 1,

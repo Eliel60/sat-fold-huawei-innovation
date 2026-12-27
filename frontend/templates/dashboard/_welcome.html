@@ -1,0 +1,12 @@
+{# One-time welcome box. Hidden until js/ui.js shows it; "Got it" hides it for good on this device. #}
+<section class="card welcome" id="welcome" hidden aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Welcome to Livestock Monitor</h2>
+  <ol class="welcome-steps">
+    <li><strong>Each cow wears a collar.</strong> It measures her temperature, how much she moves and where she is.</li>
+    <li><strong>The system learns what is normal for each cow</strong> and tells you when she changes.</li>
+    <li><strong>"What to do now" is your list.</strong> Red first, then orange, then grey. Press the button that matches what you did.</li>
+    <li><strong>An alert is not a diagnosis.</strong> It means "go and look at her". The vet decides what it is.</li>
+  </ol>
+  <p class="welcome-end"><button type="button" class="big-btn" data-welcome-close>Got it</button>
+    <a href="{% url 'dashboard:help' %}">Read the full help</a></p>
+</section>

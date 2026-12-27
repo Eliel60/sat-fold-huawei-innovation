@@ -29,7 +29,7 @@
   {% if herd_alerts %}
     <ul class="plain-list">
       {% for h in herd_alerts %}
-        <li><strong>{{ h.opened_at|date:"Y-m-d H:i" }} UTC</strong> — {{ h.animal_count }} animals within {{ h.window_hours }} h
+        <li><strong>{{ h.opened_at|date:"Y-m-d H:i T" }}</strong> — {{ h.animal_count }} animals within {{ h.window_hours }} h
           <span class="chip {% if h.status == 'open' %}s-new{% else %}ok{% endif %}">{{ h.get_status_display }}</span>
           {% if h.simulated %}<span class="chip sim">SIM</span>{% endif %}
           {% for a in h.alerts.all %}<a href="{% url 'dashboard:alert' a.id %}">#{{ a.animal.tag }}</a> {% endfor %}

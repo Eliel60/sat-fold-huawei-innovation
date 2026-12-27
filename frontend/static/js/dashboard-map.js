@@ -1,4 +1,4 @@
-// Herd map: latest position of each animal, red = to examine. Refreshes every 30 s.
+// Herd map: latest position of each animal, red = needs a check. Refreshes every 30 s.
 (function () {
   "use strict";
   const el = document.getElementById("map");
@@ -62,7 +62,7 @@
           .bindPopup(
             `<strong><a href="${url}">#${esc(a.tag)} ${esc(a.name)}</a></strong>` +
               (a.simulated ? ' <span class="chip sim">SIMULATED</span>' : "") +
-              (a.has_open_alert ? '<br><strong class="txt-alert">To examine</strong>' : "") +
+              (a.has_open_alert ? '<br><strong class="txt-alert">Needs a check</strong>' : "") +
               (isOut ? "<br><strong>Outside the pasture</strong>" : "") +
               (collar ? "<br>Collar: " + esc(a.collar_problems.join(", ")) : "") +
               `<br>Last seen: ${esc(p.ts ? p.ts.replace("T", " ").slice(0, 16) + " UTC" : "never")}` +

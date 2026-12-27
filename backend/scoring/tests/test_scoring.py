@@ -124,7 +124,7 @@ def test_end_to_end_fever_creates_one_alert_and_one_sms(
     vet = give_role(django_user_model.objects.create_user("vet", password="pw-for-tests"), "vet")
     client.force_login(vet)
     page = client.get("/").content.decode()
-    assert "#0007" in page and "temperature high" in page
+    assert "#0007" in page and "temperature is higher than her normal" in page
     client.post(f"/alerts/{alert.id}/status/", {"status": "examining", "note": "on my way"})
     alert.refresh_from_db()
     assert alert.status == Alert.EXAMINING

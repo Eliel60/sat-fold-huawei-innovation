@@ -44,10 +44,10 @@ def test_dashboard_lists_animal_to_examine_with_simulated_marker(client, vet, co
     measure(collar, 10)
     open_alert(collar.animal)
     html = client.get("/").content.decode()
-    assert "Animals to examine" in html
+    assert "What to do now" in html and "go and check her" in html
     assert "#0007" in html and "Daisy" in html
     assert "SIMULATED" in html
-    assert "Being examined" in html  # allowed next status button
+    assert "I&#x27;m checking her" in html  # allowed next status button, plain words
     assert "diagnosis" in html  # disclaimer
 
 
@@ -90,7 +90,8 @@ def test_vet_changes_status_from_dashboard(client, vet, collar):
     client.post(f"/alerts/{alert.id}/status/", {"status": "false_alarm"})
     alert.refresh_from_db()
     assert alert.status == "false_alarm"
-    assert "No animal to examine" in client.get("/").content.decode()
+    page = client.get("/").content.decode()
+    assert f"/alerts/{alert.id}/status/" not in page  # closed: no longer in "What to do now"
 
 
 @pytest.mark.django_db

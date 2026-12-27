@@ -336,3 +336,66 @@ footer { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 2rem; color: var(
   .grid-2 { grid-template-columns: 1fr; }
   .map.tall { height: 420px; }
 }
+
+/* --- Plain "What to do now" list, big buttons, help (farmer-friendly) --- */
+.help-line { margin: -0.4rem 0 1rem; }
+.todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.todo { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem 1.25rem; align-items: center;
+  padding: 0.95rem 1.1rem; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel-2); }
+.todo-urgent { border-color: rgba(229, 83, 75, 0.75); background: rgba(229, 83, 75, 0.12); }
+.todo-check { border-color: rgba(240, 184, 77, 0.65); background: rgba(240, 184, 77, 0.08); }
+.todo-title { margin: 0; font-size: 1.12rem; font-weight: 700; color: #fff; }
+.todo-why { margin: 0.25rem 0 0; font-size: 1rem; }
+.big-why { font-size: 1.12rem; margin: 0.6rem 0 0.3rem; }
+.todo-flag { display: inline-block; margin-right: 0.45rem; padding: 0.08rem 0.55rem; border-radius: 6px;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 0.12em;
+  background: rgba(143, 180, 230, 0.18); color: #c4d4ea; }
+.todo-urgent .todo-flag, .todo-flag.lvl-urgent { background: var(--red); color: #fff; }
+.todo-check .todo-flag, .todo-flag.lvl-check { background: var(--gold); color: #1d1405; }
+.todo-flag.lvl-info { background: rgba(143, 180, 230, 0.18); color: #c4d4ea; }
+.todo-actions { display: flex; flex-direction: column; gap: 0.5rem; align-items: stretch; min-width: 13rem; }
+.todo-actions .alert-actions { flex-direction: column; align-items: stretch; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.action-buttons .big-btn { flex: 1 1 auto; }
+.big-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.55rem 1.1rem;
+  border-radius: 10px; border: 1px solid var(--line-strong); background: var(--blue); color: #fff; font-weight: 700;
+  font-size: 1rem; text-decoration: none; text-align: center; }
+.big-btn:hover { filter: brightness(1.12); color: #fff; }
+.big-btn.ghost { background: transparent; color: var(--blue-soft); }
+.big-btn.wide { width: 100%; }
+.big-btn.s-examining { background: var(--gold); color: #1d1405; border-color: var(--gold); }
+.big-btn.s-resolved { background: var(--green); color: #04170c; border-color: var(--green); }
+.big-btn.s-false_alarm { background: #5d6f88; color: #fff; border-color: #5d6f88; }
+.big-btn.s-lab_confirmed { background: var(--violet); color: #1a0526; border-color: var(--violet); }
+.big-btn.s-urgent { background: var(--red); border-color: var(--red); }
+.add-note summary, .tech-details summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.add-note input { margin-top: 0.4rem; }
+.tech-details { margin-top: 0.9rem; }
+.all-well { padding: 1.4rem 1.2rem; border-radius: 12px; text-align: center;
+  background: rgba(63, 179, 111, 0.12); border: 1px solid rgba(63, 179, 111, 0.55); }
+.all-well-title { margin: 0; font-size: 1.4rem; font-weight: 700; color: #8fe0b1; }
+.all-well p { margin: 0.3rem 0 0; }
+.herd-details summary { cursor: pointer; list-style: none; }
+.herd-details summary::-webkit-details-marker { display: none; }
+.herd-details summary::before { content: "▸ "; color: var(--muted); }
+.herd-details[open] summary::before { content: "▾ "; }
+.herd-details[open] summary { margin-bottom: 0.8rem; }
+.welcome { border-color: rgba(74, 143, 224, 0.7); }
+.welcome-steps { margin: 0 0 0.8rem; padding-left: 1.3rem; display: grid; gap: 0.4rem; }
+.welcome-end { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0; }
+.help h2 { margin-top: 1.4rem; }
+.help-key { padding: 0.7rem 0.9rem; border-radius: 8px; background: var(--sim-bg); color: var(--sim-ink); }
+.help-levels { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.help-buttons { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1rem; align-items: center; }
+.help-buttons dt, .help-buttons dd { margin: 0; }
+.help-buttons .big-btn { min-height: 40px; cursor: default; }
+.help-words dt { font-weight: 700; margin-top: 0.5rem; }
+.help-words dd { margin: 0 0 0 0; color: var(--muted); }
+.help-roles { max-width: 640px; }
+@media (max-width: 760px) {
+  .todo { grid-template-columns: 1fr; }
+  .todo-actions { min-width: 0; }
+  .help-buttons { grid-template-columns: 1fr; }
+}
+.todo-actions .alert-actions input { flex: none; }
+.help button.link { color: var(--blue-soft); text-decoration: underline; }

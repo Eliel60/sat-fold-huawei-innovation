@@ -1,6 +1,7 @@
 # frontend/ — templates, CSS, JavaScript
 
-> Status (2026-12-24): **implemented** — dashboard, animal page, login, `/3d/` viewer.
+> Status (2026-12-27): **implemented** — home page with "What to do now", phone view, help, animal
+> and alert pages, login, `/3d/` viewer. Farmer pages use plain words (see below).
 
 Server-rendered by Django: the views are in [../backend/](../backend/README.md) (apps `dashboard`
 and `viewer3d`), which loads this folder through `FRONTEND_DIR` in `backend/config/settings.py`.
@@ -20,10 +21,10 @@ curves). Colours are CSS variables at the top of `static/css/app.css`.
 |---|---|
 | `templates/base.html` | page frame: SIMULATED banner, nav, disclaimer footer |
 | `templates/registration/login.html` | login |
-| `templates/dashboard/` | dashboard (`index.html`, `_alert_actions.html`, `_herd_alert.html`), animal page (`animal.html`), alert page (`alert.html`), `feedback.html`, `outbreak.html`, phone view `mobile.html` |
+| `templates/dashboard/` | home (`index.html`), shared parts `_todo.html` ("What to do now" list), `_alert_actions.html` (plain buttons), `_welcome.html` (one-time welcome box), phone view `mobile.html`, `help.html`, animal page (`animal.html`), alert page (`alert.html`), `feedback.html`, `outbreak.html` |
 | `templates/viewer3d/index.html` | illustrations and 3D models |
 | `static/css/app.css` | all styles |
-| `static/js/` | `dashboard-map.js` (Leaflet map with pastures), `outbreak-map.js`, `animal-charts.js` (Chart.js curves), `viewer3d.js` (image zoom), `structure-viewer.js` (main 3D viewer), `pwa.js` (service worker registration) |
+| `static/js/` | `dashboard-map.js` (Leaflet map with pastures), `outbreak-map.js`, `animal-charts.js` (Chart.js curves), `viewer3d.js` (image zoom), `structure-viewer.js` (main 3D viewer), `ui.js` (welcome box, "are you sure?" on closing buttons), `pwa.js` (service worker registration) |
 | `static/pwa/` | `sw.js` (service worker, served at `/sw.js`), app icons |
 | `static/vendor/` | Leaflet, Chart.js, model-viewer (see [static/vendor/README.md](static/vendor/README.md)) |
 
@@ -39,14 +40,15 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 
 | URL | Page | Login |
 |---|---|---|
-| `/` | **Dashboard**: herd warning banner, animals to examine (open alerts, status buttons allowed by the user's role, note), animals outside the pasture, collars to check, herd map (pastures dashed; red = to examine, violet = outside, gold = collar problem), herd table with latest values | yes |
-| `/m/` | **Phone view**: herd warning, animals to examine, outside the pasture, collars to check; large rows, refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
+| `/` | **Home**: one-time welcome box; **What to do now**: one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) and, folded, the table of all cows | yes |
+| `/m/` | **Phone view**: the same "What to do now" list with large buttons, a "Call the vet" button when `VET_PHONE` is set; refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
+| `/help/` | **Help**: what the system does, the list levels, each button, who does what, words you may see | yes |
 | `/outbreak/?days=7\|30\|90` | **Outbreak map**: alerts of the period by outcome (confirmed by lab, positive result, open, handled, false alarm) and the herd warnings | yes |
 | `/feedback/` | **AI feedback**: closed alerts by outcome and by reason, lab results; says when there are too few to judge | yes |
 | `/herd-alerts/<id>/close/` | POST only: close a herd warning (vet) | yes |
 | `/manifest.webmanifest`, `/sw.js` | PWA manifest and service worker | no |
 | `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
-| `/alerts/<id>/` | **Alert page**: reasons, status buttons, history (opening, SMS, status changes) and **lab follow-up**: record a sample, enter the lab result, upload lab images / PDF reports (images open in the zoom viewer) | yes |
+| `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", plain buttons, technical details folded (score, raw reasons), history (opening, SMS, status changes) and **lab follow-up**: record a sample, enter the lab result, upload lab images / PDF reports (images open in the zoom viewer) | yes |
 | `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / confirmed by lab — the last one only after a positive lab result), recorded in `AlertEvent` | yes |
 | `/lab/files/<id>/` | a lab file, for logged-in users only (`?download=1` to download) | yes |
 | `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
@@ -54,6 +56,13 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | `/3d/files/<file>` | serves only files listed in the catalog (SVG with a sandbox policy) | no |
 | `/accounts/login/` | login (accounts created by an admin) | — |
 
+- Plain words for farmers (`backend/dashboard/plain.py`): reasons become a sentence ("Her
+  temperature is higher than her normal."), one reason per measurement, at most 3, "staying close
+  to the others" left out unless it is the only one; statuses read "Not checked yet", "Being
+  checked", "Done: she is fine", "False alarm", "Confirmed by lab"; buttons read "I'm checking her",
+  "She is fine now", "False alarm", "Lab confirmed it". Buttons that close an alert ask to confirm.
+- The menu shows Home, Phone and Help to everyone; Outbreak map, AI feedback and 3D only to vet,
+  lab and staff (the pages stay reachable by URL for any logged-in user).
 - Every logged-in user sees every page; buttons and forms appear only for the user's role
   (farmer: start examining; vet: everything; lab: results and files). The server checks the
   permission again on each POST. Every change records user, time and note.
@@ -68,5 +77,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   JavaScript syntax checked with Node. `/3d/` rendered in headless Chrome (software WebGL):
   both views, labels and the side panel display correctly. 2026-12-27: new pages checked live
   over HTTP as the `demo` vet (herd warning, fence alert, battery low, outbreak data, manifest,
-  service worker). **Not checked yet**: the dashboard and new pages in a browser, clicks on the
-  3D toolbar and legend, PWA install and offline mode on a phone.
+  service worker). Later that day: home, phone (412 px wide), help and alert pages rendered in
+  headless Edge as a farmer and as the vet. **Not checked yet**: real clicks in a browser (the
+  welcome box and "are you sure?" prompts are only covered by reading the code), clicks on the 3D
+  toolbar and legend, PWA install and offline mode on a phone.

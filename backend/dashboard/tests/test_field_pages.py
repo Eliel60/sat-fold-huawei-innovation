@@ -42,7 +42,7 @@ def test_collar_status_offline_and_battery_low(client, user, collar):
     measure(collar, 5, battery=12)      # online, battery low
     measure(other, 90)                  # offline (> 30 min)
     page = client.get("/").content.decode()
-    assert "Collars to check" in page and "battery low" in page and "offline" in page
+    assert "check the collar" in page and "battery is low" in page and "stopped sending" in page
     data = client.get("/api/dashboard/animals/").json()
     problems = {a["tag"]: a["collar_problems"] for a in data["animals"]}
     assert problems == {"0007": ["battery low"], "0008": ["offline"]}
@@ -95,7 +95,7 @@ def test_outbreak_api_outcomes(client, user, collar):
 def test_mobile_page_and_pwa_files(client, user, collar):
     measure(collar, 5)
     page = client.get("/m/").content.decode()
-    assert "To examine" in page and "Collars to check" in page
+    assert "What to do now" in page and "All is well" in page  # collar reporting, nothing to do
     manifest = client.get("/manifest.webmanifest")
     assert manifest["Content-Type"] == "application/manifest+json"
     assert manifest.json()["start_url"] == "/m/"
