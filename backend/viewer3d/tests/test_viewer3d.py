@@ -89,13 +89,12 @@ def test_broken_catalog_json(client, settings, tmp_path):
     assert resp.status_code == 200 and "not valid JSON" in resp.content.decode()
 
 
-def test_real_repository_catalog_lists_virus_illustration(client):
+def test_real_repository_catalog_shows_only_the_capsid(client):
     html = client.get("/3d/").content.decode()
     assert "Foot-and-mouth disease virus" in html
-    assert "/3d/files/virus-illustration.jpg" in html  # file present, not "file missing"
-    response = client.get("/3d/files/virus-illustration.jpg")
-    assert response.status_code == 200
-    assert response["Content-Type"] == "image/jpeg"
+    assert "Illustrations and other models" not in html  # no gallery below the viewer
+    assert "virus-illustration.jpg" not in html
+    assert client.get("/3d/files/virus-illustration.jpg").status_code == 404  # not listed
 
 
 def test_real_repository_catalog_serves_fmdv_capsid_model(client):

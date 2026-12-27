@@ -8,14 +8,6 @@
       "description": "Real 3D structure of the virus shell, rebuilt from the measured atom positions of PDB 1BBT. Molecular surface coloured by protein. Switch to the cut-away to see the shell thickness and the inside. Educational, not related to any animal's condition.",
       "credit": "Structure: PDB 1BBT, Acharya, Fry, Logan, Stuart (Acta Cryst. A 1993), RCSB PDB, CC0. Model built with assets/3d/tools/build_fmdv_capsid.py",
       "details": "fmdv-capsid.details.json"
-    },
-    {
-      "id": "virus-illustration",
-      "title": "Foot-and-mouth disease virus (FMDV): capsid, VP1 protein, mutation",
-      "type": "image",
-      "file": "virus-illustration.jpg",
-      "description": "Educational illustration (labels in French): capsid structure, VP1 surface protein, and how a mutation of the surface loop can escape antibodies. Not related to any animal's condition.",
-      "credit": "Supplied by the project team; author and licence to be filled"
     }
   ]
 }

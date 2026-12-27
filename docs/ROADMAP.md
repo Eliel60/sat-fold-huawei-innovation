@@ -26,7 +26,7 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] Field features (added 2026-12-27): collar status (offline, battery low), geofence with
       fence alerts, roles (farmer, vet, lab), outbreak map, installable phone view (PWA,
       offline reading of the last pages).
-- [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; credit to be filled).
+- [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**
 - backend, simulator and AI tests pass;

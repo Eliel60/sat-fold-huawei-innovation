@@ -43,7 +43,8 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
   used by the viewer instead of model-viewer's flat "neutral" lighting.
 
 - `virus-illustration.jpg` — foot-and-mouth disease virus (FMDV) infographic supplied by the
-  project team (2026-12-24). Its `credit` field (author / licence) is still to be filled.
-  The site's dark design follows this illustration (see `frontend/README.md`).
+  project team (2026-12-24). Kept only as the design reference for the site's dark theme (see
+  `frontend/README.md`); it is no longer listed in `catalog.json`, so `/3d/` does not show it.
+  Author and licence are still unknown: do not publish it without them.
 
 Illustrations are educational. They must not be presented as a diagnosis of any animal.
