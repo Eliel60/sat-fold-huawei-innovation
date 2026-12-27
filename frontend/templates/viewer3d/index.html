@@ -15,9 +15,9 @@
   <div class="structure-stage" id="stage">
     <model-viewer id="mv" src="{{ d.variants.0.url }}" alt="{{ featured.title }}"
                   camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500"
-                  rotation-per-second="10deg" environment-image="neutral" exposure="1.15"
+                  rotation-per-second="10deg" environment-image="{% static 'img/studio-env.hdr' %}" exposure="1.2"
                   tone-mapping="neutral" shadow-intensity="0" interaction-prompt="none"
-                  camera-orbit="0deg 75deg 105%" min-camera-orbit="auto auto 35%"
+                  camera-orbit="0deg 75deg 122%" min-camera-orbit="auto auto 35%"
                   max-camera-orbit="auto auto 250%" field-of-view="30deg">
       {% for v in d.variants %}{% for h in v.hotspots %}
         <button type="button" class="hotspot" slot="hotspot-{{ v.id }}-{{ h.id }}" data-variant="{{ v.id }}"

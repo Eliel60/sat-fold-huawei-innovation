@@ -15,8 +15,12 @@ Steps
 2. Spread each atom as a Gaussian on a 3D grid and take an iso-surface (marching cubes): a smooth
    molecular surface in the style of scientific illustrations. For the cut-away, the density of
    the front half (z > 0) is removed first, so the surface closes on the cut plane.
-3. Colour each vertex by the protein of the nearest atom (VP1 blue, VP2 green, VP3 red, VP4 gold)
-   and darken it by ambient occlusion (number of atoms around the point), which gives depth.
+   The surface is smoothed (Taubin, keeps the volume) before and after decimation, which removes
+   the thin slivers decimation leaves on the outline.
+3. Colour each face by the protein of most of its vertices (VP1 blue, VP2 green, VP3 red, VP4
+   gold, in soft illustration tones) and shade it twice: ambient occlusion (number of atoms
+   around the point) darkens grooves, and radial depth cueing (distance from the centre, as in
+   VIPERdb-style virus images) makes peaks lighter and valleys darker, so the relief reads.
 4. One mesh and one named material per protein, so the page can highlight a protein.
 5. Labels: the 5-, 3- and 2-fold symmetry axes found in the BIOMT rotations, and the VP1 G-H
    loop (residues 135-156, not resolved in 1BBT) located between its resolved ends 134 and 157.
@@ -48,16 +52,20 @@ PDB_URL = f"https://files.rcsb.org/download/{PDB_ID}.pdb"
 SCALE = 0.01  # glTF units per angstrom (the capsid is about 3 units wide)
 
 PARTS = {  # chain -> (name, sRGB colour, role shown on the page)
-    "1": ("VP1", (74, 143, 224), "Outer surface protein. Carries the G-H loop, the main antibody "
+    "1": ("VP1", (112, 160, 216), "Outer surface protein. Carries the G-H loop, the main antibody "
                                  "site, with the RGD motif used to attach to host cells."),
-    "2": ("VP2", (63, 179, 111), "Outer surface protein, between VP1 and VP3."),
-    "3": ("VP3", (229, 83, 75), "Outer surface protein, grouped around the 3-fold axes."),
-    "4": ("VP4", (240, 184, 77), "Small protein on the inner face of the shell; hidden in the "
+    "2": ("VP2", (132, 190, 140), "Outer surface protein, between VP1 and VP3."),
+    "3": ("VP3", (222, 132, 116), "Outer surface protein, grouped around the 3-fold axes."),
+    "4": ("VP4", (236, 196, 112), "Small protein on the inner face of the shell; hidden in the "
                                  "full view, visible in the cut-away."),
 }
 AO_OFFSET = 3.0   # A: AO probe point = vertex + normal x offset
 AO_RADIUS = 8.0   # A: atoms counted around the probe point
-AO_STRENGTH = 0.42
+AO_STRENGTH = 0.34
+SECTION = ("Section", (226, 219, 204))  # flat cut face of the cut-away: one plain colour
+SECTION_Z = 1.0  # A: faces this close to the cut plane z = 0 and facing it are the cut face
+DEPTH_LOW, DEPTH_HIGH = 0.62, 1.10  # radial depth cue: brightness at the inner / outer radius
+SMOOTH_BEFORE, SMOOTH_AFTER = 12, 6  # Taubin iterations before and after decimation
 
 
 def load_pdb(path: Path):
@@ -120,6 +128,19 @@ def surface(atoms, spacing, sigma, level, cut_front):
         grid[:, :, z > 0] = 0.0
     verts, faces, _n, _v = marching_cubes(grid, level=level * peak)
     mesh = trimesh.Trimesh(verts * spacing + lo, faces, process=True)
+    mesh = max(mesh.split(only_watertight=False), key=lambda m: m.area)
+    trimesh.smoothing.filter_taubin(mesh, iterations=SMOOTH_BEFORE)
+    return mesh
+
+
+def tidy(mesh, faces):
+    """Decimate to `faces` triangles, then smooth again and drop broken faces (slivers)."""
+    if len(mesh.faces) > faces:
+        mesh = mesh.simplify_quadric_decimation(face_count=faces)
+    trimesh.smoothing.filter_taubin(mesh, iterations=SMOOTH_AFTER)
+    mesh.update_faces(mesh.nondegenerate_faces(height=1e-6))
+    mesh.remove_unreferenced_vertices()
+    mesh.fix_normals()
     return max(mesh.split(only_watertight=False), key=lambda m: m.area)
 
 
@@ -136,20 +157,44 @@ def srgb_to_linear(c):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def parts_scene(mesh, atoms, atom_chain, tree):
-    """Split the surface into one mesh per protein, coloured and shaded."""
+def depth_cue(mesh, r_inner, r_outer):
+    """Brightness from the distance to the centre: valleys darker, peaks lighter."""
+    t = (np.linalg.norm(mesh.vertices, axis=1) - r_inner) / max(r_outer - r_inner, 1e-9)
+    return DEPTH_LOW + (DEPTH_HIGH - DEPTH_LOW) * np.clip(t, 0, 1) ** 1.3
+
+
+def face_chains(mesh, vchain):
+    """Protein of each face: the one most of its 3 vertices belong to (smoother borders)."""
+    fv = vchain[mesh.faces]
+    pick = fv[:, 0].copy()
+    agree = fv[:, 1] == fv[:, 2]
+    pick[agree] = fv[agree, 1]
+    return pick
+
+
+def parts_scene(mesh, atoms, atom_chain, tree, r_inner, r_outer, section=False):
+    """Split the surface into one mesh per protein, coloured and shaded. With `section`, the flat
+    cut face becomes its own plain-coloured part, so the shell thickness reads clearly."""
     _, nearest = tree.query(mesh.vertices)
     vchain = atom_chain[nearest]
     ao = ambient_occlusion(mesh, tree)
+    shade = ao * depth_cue(mesh, r_inner, r_outer)
     normals = mesh.vertex_normals
-    fchain = vchain[mesh.faces[:, 0]]
+    fchain = face_chains(mesh, vchain).astype("<U1")
+    groups = {c: (n, rgb) for c, (n, rgb, _role) in PARTS.items()}
+    if section:
+        on_plane = np.all(np.abs(mesh.vertices[mesh.faces][:, :, 2]) < SECTION_Z, axis=1)
+        fchain[on_plane & (mesh.face_normals[:, 2] > 0.8)] = "S"
+        groups["S"] = SECTION
+        # constant: occlusion would count the removed front-half atoms and darken the cut face
+        shade = np.where(np.abs(mesh.vertices[:, 2]) < SECTION_Z, 0.9, shade)
     scene = trimesh.Scene()
-    for chain, (name, rgb, _role) in PARTS.items():
+    for chain, (name, rgb) in groups.items():
         sel = mesh.faces[fchain == chain]
         if not len(sel):
             continue
         used, inverse = np.unique(sel, return_inverse=True)
-        linear = srgb_to_linear(rgb)[None, :] * ao[used, None]  # occlusion darkens linear light
+        linear = srgb_to_linear(rgb)[None, :] * shade[used, None]  # shading acts on linear light
         colours = np.c_[np.round(linear.clip(0, 1) * 255), np.full(len(used), 255)]
         part = trimesh.Trimesh(mesh.vertices[used] * SCALE, inverse.reshape(-1, 3),
                                vertex_normals=normals[used], process=False)
@@ -225,10 +270,12 @@ def build(args):
     cut = surface(atoms, args.spacing, args.sigma, args.level, cut_front=True)
     for name, mesh in (("full", full), ("cut-away", cut)):
         print(f"{name}: {len(mesh.faces)} faces")
-    full = full.simplify_quadric_decimation(face_count=args.faces) if len(full.faces) > args.faces else full
-    cut = cut.simplify_quadric_decimation(face_count=args.faces) if len(cut.faces) > args.faces else cut
-    write_glb(parts_scene(full, atoms, atom_chain, tree), OUT_DIR / "fmdv-capsid.glb")
-    write_glb(parts_scene(cut, atoms, atom_chain, tree), OUT_DIR / "fmdv-capsid-cutaway.glb")
+    full, cut = tidy(full, args.faces), tidy(cut, args.faces)
+    # depth cue range: from the inner face of the shell to the highest peaks
+    r_in, r_out = np.quantile(r_atoms, 0.02), np.quantile(r_atoms, 0.998)
+    write_glb(parts_scene(full, atoms, atom_chain, tree, r_in, r_out), OUT_DIR / "fmdv-capsid.glb")
+    write_glb(parts_scene(cut, atoms, atom_chain, tree, r_in, r_out, section=True),
+              OUT_DIR / "fmdv-capsid-cutaway.glb")
 
     # --- Labels (positions from the structure) -------------------------------------------
     axes = symmetry_axes(mats)
@@ -278,7 +325,7 @@ def build(args):
                 cut.vertices[vi], inward),
         hotspot("genome", "Genome cavity",
                 "Holds the single-stranded RNA genome (about 8 400 nucleotides). The RNA is not "
-                "ordered in this crystal structure and is not shown.", (0, 0, -inner * 0.35),
+                "ordered in this crystal structure and is not shown.", (0, -inner * 0.35, -inner * 0.35),
                 (0, 0, 1)),
     ]
 
@@ -310,9 +357,10 @@ def build(args):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pdb", type=Path, help="local copy of 1BBT.pdb (downloaded if absent)")
-    ap.add_argument("--spacing", type=float, default=1.5, help="grid step in angstrom")
-    ap.add_argument("--sigma", type=float, default=2.0, help="atom Gaussian width in angstrom")
-    ap.add_argument("--level", type=float, default=0.12, help="iso-level, fraction of max density")
+    ap.add_argument("--spacing", type=float, default=1.2, help="grid step in angstrom")
+    ap.add_argument("--sigma", type=float, default=2.8,
+                    help="atom Gaussian width in angstrom (larger = smoother, protein shapes rather than atoms)")
+    ap.add_argument("--level", type=float, default=0.10, help="iso-level, fraction of max density")
     ap.add_argument("--faces", type=int, default=220_000, help="target triangles per model")
     args = ap.parse_args()
     if args.pdb is None:

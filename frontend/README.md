@@ -52,7 +52,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / confirmed by lab — the last one only after a positive lab result), recorded in `AlertEvent` | yes |
 | `/lab/files/<id>/` | a lab file, for logged-in users only (`?download=1` to download) | yes |
 | `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
-| `/3d/` | **3D structure viewer** for the first catalog model with details (FMDV capsid): full / cut-away views, protein highlight, labels on symmetry axes and the VP1 G-H loop, auto-rotate, reset, image download, full screen; `?view=cutaway` and `?rotate=0` in the URL. Below: **illustrations and other models** (images zoom with wheel, pinch, double-tap, + / −, drag) | no |
+| `/3d/` | **3D structure viewer** for the first catalog model with details (FMDV capsid), lit by a studio light (`static/img/studio-env.hdr`, see [assets/3d/README.md](../assets/3d/README.md)): full / cut-away views, protein highlight, labels on symmetry axes and the VP1 G-H loop, auto-rotate, reset, image download, full screen; `?view=cutaway` and `?rotate=0` in the URL. Below: **illustrations and other models** (images zoom with wheel, pinch, double-tap, + / −, drag) | no |
 | `/3d/files/<file>` | serves only files listed in the catalog (SVG with a sandbox policy) | no |
 | `/accounts/login/` | login (accounts created by an admin) | — |
 

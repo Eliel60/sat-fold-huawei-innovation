@@ -38,25 +38,25 @@
     {
       "material": "VP1",
       "label": "VP1",
-      "color": "#4a8fe0",
+      "color": "#70a0d8",
       "role": "Outer surface protein. Carries the G-H loop, the main antibody site, with the RGD motif used to attach to host cells."
     },
     {
       "material": "VP2",
       "label": "VP2",
-      "color": "#3fb36f",
+      "color": "#84be8c",
       "role": "Outer surface protein, between VP1 and VP3."
     },
     {
       "material": "VP3",
       "label": "VP3",
-      "color": "#e5534b",
+      "color": "#de8474",
       "role": "Outer surface protein, grouped around the 3-fold axes."
     },
     {
       "material": "VP4",
       "label": "VP4",
-      "color": "#f0b84d",
+      "color": "#ecc470",
       "role": "Small protein on the inner face of the shell; hidden in the full view, visible in the cut-away."
     }
   ],
@@ -71,9 +71,9 @@
           "label": "5-fold axis",
           "text": "Five VP1 proteins meet here (12 such points).",
           "position": [
-            0.7302,
-            -0.0948,
-            1.2252
+            0.7122,
+            0.0828,
+            1.248
           ],
           "normal": [
             0.5257,
@@ -86,9 +86,9 @@
           "label": "3-fold axis",
           "text": "VP2 and VP3 alternate around this point (20 such points).",
           "position": [
-            -0.8277,
-            0.9124,
-            0.8789
+            -0.8927,
+            0.8294,
+            0.9158
           ],
           "normal": [
             -0.5774,
@@ -101,9 +101,9 @@
           "label": "2-fold axis",
           "text": "Two protomers meet across this point (30 such points).",
           "position": [
-            0.3552,
-            -0.7391,
-            1.2079
+            0.5412,
+            -0.7387,
+            1.149
           ],
           "normal": [
             0.309,
@@ -116,9 +116,9 @@
           "label": "VP1 G-H loop",
           "text": "Main antibody site; contains the RGD motif (VP1 145-147). Too flexible to be located in this crystal, so it is absent from the surface.",
           "position": [
-            -0.6368,
-            -0.5154,
-            1.23
+            -0.8122,
+            -0.5503,
+            1.1142
           ],
           "normal": [
             -0.4665,
@@ -138,9 +138,9 @@
           "label": "Protein shell",
           "text": "About 4 nm thick, made of 60 copies of VP1-VP4.",
           "position": [
-            -1.324,
-            -0.0056,
-            0.0004
+            1.3469,
+            0.0032,
+            0.0079
           ],
           "normal": [
             0.0,
@@ -153,9 +153,9 @@
           "label": "VP4",
           "text": "Lines the inside of the shell, next to the RNA genome.",
           "position": [
-            -0.0047,
-            0.1596,
-            -1.1251
+            -0.0007,
+            0.1501,
+            -1.1178
           ],
           "normal": [
             0.0012,
@@ -169,7 +169,7 @@
           "text": "Holds the single-stranded RNA genome (about 8 400 nucleotides). The RNA is not ordered in this crystal structure and is not shown.",
           "position": [
             0.0,
-            0.0,
+            -0.397,
             -0.397
           ],
           "normal": [

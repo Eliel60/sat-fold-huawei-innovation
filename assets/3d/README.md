@@ -17,10 +17,14 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
   foot-and-mouth disease virus capsid (about 30 nm), built from the measured atom positions of
   PDB entry [1BBT](https://www.rcsb.org/structure/1BBT) (strain BFS 1860, X-ray, 2.6 Å;
   Acharya, Fry, Logan, Stuart; public domain, CC0). The 60 BIOMT symmetry operations rebuild
-  the icosahedral shell (308 520 atoms). Gaussian molecular surface, one mesh and one material
-  per protein (VP1 blue, VP2 green, VP3 red, VP4 gold), shaded by ambient occlusion (atoms
-  around each point). The cut-away removes the front half to show the shell and VP4 inside.
-  About 220 000 triangles and 6 MB each.
+  the icosahedral shell (308 520 atoms). Gaussian molecular surface (2.8 Å atom width on a
+  1.2 Å grid, so protein shapes show rather than single atoms), smoothed (Taubin) before and
+  after decimation. One mesh and one material per protein, in soft illustration tones (VP1 blue,
+  VP2 green, VP3 red, VP4 gold), shaded by ambient occlusion (atoms around each point) and by
+  radial depth cueing (distance from the centre: valleys darker, peaks lighter). The cut-away
+  removes the front half; its flat cut face is a separate "Section" part in one plain colour, so
+  the shell thickness reads clearly, with VP4 visible inside. About 220 000 triangles and 6 MB each.
+  Updated 2026-12-27 (softer colours, smoother surface, depth cue, plain cut face).
 - `fmdv-capsid.details.json` — written by the same script: facts, protein parts, both views and
   their labels. Label positions come from the structure: the 5-, 3- and 2-fold axes from the
   BIOMT rotations; the VP1 G-H loop between its resolved ends (residues 134 and 157; residues
@@ -31,7 +35,12 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
   python -m venv .venv3d
   .venv3d\Scripts\pip install -r assets\3d\tools\requirements.txt
   .venv3d\Scripts\python assets\3d\tools\build_fmdv_capsid.py   # downloads 1BBT.pdb
+  python assets\3d\tools\make_studio_env.py                      # lighting, numpy only
   ```
+
+- Lighting: `frontend/static/img/studio-env.hdr`, written by `tools/make_studio_env.py`. A dark
+  studio with a soft key light (upper left, front), a dim fill (right) and a rim light (behind),
+  used by the viewer instead of model-viewer's flat "neutral" lighting.
 
 - `virus-illustration.jpg` — foot-and-mouth disease virus (FMDV) infographic supplied by the
   project team (2026-12-24). Its `credit` field (author / licence) is still to be filled.
