@@ -17,6 +17,13 @@
   {% if alert.lat is not None and alert.lon is not None %}
     <p><a class="big-btn ghost" href="https://www.openstreetmap.org/?mlat={{ alert.lat }}&amp;mlon={{ alert.lon }}#map=17/{{ alert.lat }}/{{ alert.lon }}" target="_blank" rel="noopener">Show where she was</a></p>
   {% endif %}
+  {% if fmd_positive %}
+    <div class="virus-link">
+      <p><strong>The lab found foot-and-mouth disease.</strong> See how this virus is built, where
+        antibodies attach, and why a vaccine must match the virus type.</p>
+      <a class="big-btn ghost" href="{% url 'viewer3d:index' %}?alert={{ alert.id }}">See the virus in 3D</a>
+    </div>
+  {% endif %}
   {% if alert.is_open %}
     {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
     {% if alert.status == "examining" and not alert.has_positive_lab_result and perms.alerts.close_alert %}

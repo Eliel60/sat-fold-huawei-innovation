@@ -152,3 +152,39 @@ def test_pdf_viewer_allowed_windows_filename_and_locked_lab_confirmed_result(cli
     assert "Cannot clear the only positive lab result" in resp.content.decode()
     sample.refresh_from_db()
     assert sample.result == "positive"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("foot-and-mouth disease", True), ("Foot and mouth", True), ("FMD serotype O", True),
+    ("FMDV", True), ("fièvre aphteuse", True), ("brucellosis", False), ("", False),
+    ("fmdx", False),
+])
+def test_mentions_fmd(text, expected):
+    from lab.models import mentions_fmd
+    assert mentions_fmd(text) is expected
+
+
+def test_3d_link_only_after_positive_fmd_result(client, vet, alert):
+    link = f'href="/3d/?alert={alert.id}"'
+    add_sample(client, alert)                                     # tested for foot-and-mouth disease
+    sample = LabSample.objects.get()
+    assert link not in client.get(f"/alerts/{alert.id}/").content.decode()   # still pending
+    client.post(f"/lab/samples/{sample.id}/result/", {"result": "negative"})
+    assert link not in client.get(f"/alerts/{alert.id}/").content.decode()
+    client.post(f"/lab/samples/{sample.id}/result/", {"result": "positive"})
+    page = client.get(f"/alerts/{alert.id}/").content.decode()
+    assert link in page and "The lab found foot-and-mouth disease" in page
+    back = client.get(f"/3d/?alert={alert.id}").content.decode()
+    assert f'href="/alerts/{alert.id}/"' in back and "Back to cow #0007" in back
+
+
+def test_no_3d_link_for_another_disease(client, vet, alert):
+    add_sample(client, alert, tested_for="brucellosis")
+    sample = LabSample.objects.get()
+    client.post(f"/lab/samples/{sample.id}/result/", {"result": "positive"})
+    assert "/3d/?alert=" not in client.get(f"/alerts/{alert.id}/").content.decode()
+
+
+def test_3d_back_link_needs_login_and_a_real_alert(client, alert):
+    assert "Back to cow" not in client.get(f"/3d/?alert={alert.id}").content.decode()  # anonymous
+    assert client.get("/3d/?alert=abc").status_code == 200

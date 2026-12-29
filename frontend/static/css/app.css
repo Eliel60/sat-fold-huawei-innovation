@@ -471,3 +471,9 @@ footer { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 2rem; color: var(
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Alert page: link to the 3D virus after a positive foot-and-mouth lab result */
+.virus-link { margin: 0.9rem 0; padding: 0.9rem 1rem; border-radius: 10px;
+  background: var(--tint-primary); border: 1px solid var(--border-default); }
+.virus-link p { margin: 0 0 0.6rem; }
+.from-alert { margin: 0 0 0.8rem; }

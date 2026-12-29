@@ -3,6 +3,7 @@
 The system only records what the vet and the lab report. It never interprets an image and
 never makes a diagnosis: a result is entered by a person.
 """
+import re
 import uuid
 from pathlib import PurePosixPath
 
@@ -10,6 +11,14 @@ from django.conf import settings
 from django.db import models
 
 from alerts.models import Alert
+
+# "Tested for" text that names foot-and-mouth disease (English or French, or the usual
+# abbreviations). Used only to offer the 3D view of that virus, never to decide anything.
+FMD_RE = re.compile(r"foot[\s-]*(and|&)?[\s-]*mouth|\bfmdv?\b|aphteuse", re.IGNORECASE)
+
+
+def mentions_fmd(text):
+    return bool(FMD_RE.search(text or ""))
 
 
 class LabSample(models.Model):

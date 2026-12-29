@@ -17,6 +17,7 @@ from alerts.services import TransitionError, change_status
 from geofence.models import FenceBreach, Pasture
 from herd.models import Animal
 from lab.forms import ResultForm, SampleForm
+from lab.models import LabSample, mentions_fmd
 from telemetry.models import Measurement
 
 from .feedback import alert_feedback
@@ -110,9 +111,13 @@ def alert_detail(request, alert_id):
             "lab_samples__taken_by", "lab_samples__result_by"),
         pk=alert_id,
     )
+    samples = alert.lab_samples.all()
     return render(request, "dashboard/alert.html", {
         "alert": alert,
-        "samples": alert.lab_samples.all(),
+        "samples": samples,
+        # a positive lab result for foot-and-mouth disease -> offer the 3D view of that virus
+        "fmd_positive": any(s.result == LabSample.POSITIVE and mentions_fmd(s.tested_for)
+                            for s in samples),
         "sample_form": SampleForm(initial={"taken_at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")}),
         "result_form": ResultForm,
         "simulated_data": alert.simulated,

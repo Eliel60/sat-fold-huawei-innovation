@@ -14,7 +14,18 @@ def index(request):
     catalog = load_catalog()
     featured, others = featured_and_others(catalog)
     return render(request, "viewer3d/index.html",
-                  {"catalog": catalog, "featured": featured, "others": others})
+                  {"catalog": catalog, "featured": featured, "others": others,
+                   "from_alert": _from_alert(request)})
+
+
+def _from_alert(request):
+    """The alert the user came from (?alert=<id>, logged-in users only), for a link back."""
+    raw = request.GET.get("alert", "")
+    if not raw.isdigit() or not request.user.is_authenticated:
+        return None
+    from alerts.models import Alert
+
+    return Alert.objects.select_related("animal").filter(pk=int(raw)).first()
 
 
 @require_GET

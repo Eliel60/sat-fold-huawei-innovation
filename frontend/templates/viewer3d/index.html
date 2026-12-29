@@ -2,6 +2,10 @@
 {% load static assets %}
 {% block title %}3D structures and illustrations — Livestock Monitor{% endblock %}
 {% block content %}
+{% if from_alert %}
+  <p class="from-alert"><a href="{% url 'dashboard:alert' from_alert.id %}">← Back to cow #{{ from_alert.animal.tag }}</a>
+    <span class="muted">· educational view of the virus the lab reported; it shows the virus, not her condition.</span></p>
+{% endif %}
 {% if catalog.errors %}
   <div class="error" role="alert">
     <strong>catalog.json problems</strong> (entries skipped):
