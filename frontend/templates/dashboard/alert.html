@@ -31,6 +31,10 @@
       {% if last_check.result.seen %}<p class="muted">Saw: {{ last_check.result.seen|join:" · " }}{% if last_check.result.unsure_labels %}. Not sure: {{ last_check.result.unsure_labels|join:" · " }}{% endif %}</p>{% endif %}
       {% if last_check.notes %}<p class="muted">"{{ last_check.notes }}"</p>{% endif %}
     {% endif %}
+    {% for n in vet_notices %}
+      <p class="small-note">{% if n.sent_at %}✓ Vet told by {{ n.get_channel_display }} {{ n.sent_at|date:"d M H:i" }}{% if n.backend == "console" %} <span class="muted">(console: printed, not really sent)</span>{% endif %}
+        {% else %}<span class="txt-alert">Vet NOT told by {{ n.get_channel_display }}</span>{% if request.user|can_see_analysis %} — {{ n.error }}{% else %}: call the vet{% endif %}{% endif %}</p>
+    {% endfor %}
     {% if request.user|can_see_analysis %}
       {% if last_exam %}
         <p><strong>Vet examination {{ last_exam.examined_at|date:"d M H:i" }}</strong>{% if last_exam.examined_by %} by {{ last_exam.examined_by.get_username }}{% endif %}{% if last_exam.result.vesicular %} · <span class="txt-alert">blisters seen</span>{% endif %}.

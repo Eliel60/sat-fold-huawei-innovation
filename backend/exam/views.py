@@ -22,6 +22,7 @@ from dashboard.templatetags.plain import can_see_analysis
 
 from . import knowledge as K
 from .models import ClinicalExam
+from .notify import notify_vet
 
 RECORD = "exam.add_clinicalexam"
 FARMER_RECORD = "exam.record_farmer_check"
@@ -107,7 +108,10 @@ def _vet_message(alert, t):
 
 
 def _triage_context(alert, t):
-    return {"t": t, "alert": alert, "vet_phone": vet_phone(), "message": _vet_message(alert, t)}
+    return {"t": t, "alert": alert, "vet_phone": vet_phone(), "message": _vet_message(alert, t),
+            "auto_notify": t["level"] in settings.VET_NOTIFY_LEVELS,
+            "channels": [c for c, on in (("SMS", settings.VET_SMS_RECIPIENTS),
+                                         ("e-mail", settings.VET_EMAIL_RECIPIENTS)) if on]}
 
 
 @login_required
@@ -159,7 +163,7 @@ def _farmer_page(request, alert, measured):
             return redirect("exam:page", alert_id=alert.id)
         yes, unsure = _answers(request.POST)
         t = K.triage(yes, unsure)
-        ClinicalExam.objects.create(
+        check = ClinicalExam.objects.create(
             alert=alert, kind=ClinicalExam.FARMER, examined_by=request.user, signs=yes,
             unsure=unsure, measured=measured, notes=request.POST.get("notes", "")[:1000],
             result=t, simulated=alert.simulated)
@@ -169,9 +173,17 @@ def _farmer_page(request, alert, measured):
                               note=f"Farmer check: {t['title'] or 'nothing seen'}")
             except TransitionError:
                 pass
+        notices = notify_vet(check)
         messages.success(request, f"Your check of cow #{alert.animal.tag} is saved. "
                          + (f"{t['title']}." if t["level"] else "")
                          + " The vet will see it on this page.")
+        told = [n.get_channel_display() for n in notices if n.sent_at]
+        failed = [n for n in notices if not n.sent_at]
+        if told:
+            messages.success(request, "The vet has been told automatically by " + " and ".join(told) + ".")
+        if failed:
+            messages.error(request, "Could not tell the vet by " + " and ".join(n.get_channel_display() for n in failed)
+                           + ": call the vet yourself." + (f" ({failed[0].error})" if request.user.is_staff else ""))
         return redirect("dashboard:alert", alert_id=alert.id)
     t = K.triage(yes, unsure)
     return render(request, "exam/farmer.html", {

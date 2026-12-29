@@ -185,3 +185,94 @@ def test_cow_model_is_served_to_logged_in_users(client, as_role, settings, tmp_p
 def test_rear_signs_point_to_ibr_or_bvd():
     assert ids(K.assess(["vulva_lesions", "fever"]))[0] == "ibr"
     assert ids(K.assess(["tail_soiling", "diarrhoea"]))[0] == "bvd"
+
+
+# --- the vet told automatically after a farmer check (SMS + e-mail) ---
+
+@pytest.fixture
+def vet_contacts(settings):
+    settings.VET_SMS_RECIPIENTS = ["+10000000002"]
+    settings.VET_EMAIL_RECIPIENTS = ["vet@example.org"]
+    settings.VET_NOTIFY_LEVELS = ["now", "today"]
+    settings.SITE_URL = "https://farm.example.org"
+    settings.EMAIL_MODE = "console"
+
+
+def farmer_check(client, alert, **answers):
+    return client.post(f"/alerts/{alert.id}/exam/", {"mode": "farmer", **{f"q_{k}": v for k, v in answers.items()}},
+                       follow=True)
+
+
+def test_urgent_check_tells_the_vet_by_sms_and_email(client, alert, as_role, vet_contacts, capsys, mailoutbox):
+    from exam.models import VetNotification
+    alert.lat, alert.lon = 46.01, 2.0
+    alert.save()
+    as_role("farmer")
+    page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
+    assert "the vet is told automatically by SMS and e-mail" in page
+    resp = farmer_check(client, alert, mouth_vesicles="yes", notes="")
+    assert "The vet has been told automatically by SMS and E-mail." in resp.content.decode()
+    sms = VetNotification.objects.get(channel="sms")
+    assert sms.level == "now" and sms.sent_at and len(sms.text) <= 160
+    assert "[SIMULATED] Farmer check, cow #0007 (Daisy): CALL THE VET NOW." in sms.text
+    assert sms.text.endswith("At 46.01000,2.00000. Not a diagnosis.") and "Seen: Vesicles" in sms.text
+    assert "[SMS -> +10000000002]" in capsys.readouterr().out
+    assert len(mailoutbox) == 1
+    mail = mailoutbox[0]
+    assert mail.to == ["vet@example.org"] and "Cow #0007 (Daisy): farmer check — Call the vet now" in mail.subject
+    assert "Vesicles (blisters)" in mail.body and "https://farm.example.org/alerts/" in mail.body
+    assert "not a diagnosis" in mail.body and "temperature" in mail.body
+    assert "Vet told by SMS" in client.get(f"/alerts/{alert.id}/").content.decode()
+
+
+def test_vet_told_once_per_level_and_again_when_more_urgent(client, alert, as_role, vet_contacts, mailoutbox):
+    from exam.models import VetNotification
+    as_role("farmer")
+    farmer_check(client, alert, fever="yes", anorexia="yes")             # today
+    farmer_check(client, alert, fever="yes", anorexia="yes")             # today again: nothing new
+    assert VetNotification.objects.filter(level="today").count() == 2    # one SMS, one e-mail
+    farmer_check(client, alert, foot_vesicles="yes")                     # now: told again
+    assert VetNotification.objects.filter(level="now").count() == 2
+    farmer_check(client, alert, fever="yes", anorexia="yes")             # back to today: not again
+    assert VetNotification.objects.count() == 4 and len(mailoutbox) == 2
+
+
+def test_watch_level_and_no_answer_do_not_notify(client, alert, as_role, vet_contacts, mailoutbox):
+    from exam.models import VetNotification
+    as_role("farmer")
+    farmer_check(client, alert, fever="no", eye_discharge="yes")         # watch
+    assert VetNotification.objects.count() == 0 and mailoutbox == []
+
+
+def test_no_vet_contact_is_reported_not_hidden(client, alert, as_role, settings, mailoutbox):
+    from exam.models import VetNotification
+    settings.VET_SMS_RECIPIENTS, settings.VET_EMAIL_RECIPIENTS = [], []
+    as_role("farmer")
+    # fever measured by the collar -> "today": the page says nobody will be told
+    assert "No vet phone or e-mail is set up" in client.get(f"/alerts/{alert.id}/exam/").content.decode()
+    resp = farmer_check(client, alert, mouth_vesicles="yes")
+    assert "Could not tell the vet by SMS and E-mail: call the vet yourself." in resp.content.decode()
+    assert all(n.sent_at is None and "nothing sent" in n.error for n in VetNotification.objects.all())
+    assert mailoutbox == []
+
+
+def test_failed_email_is_stored_and_the_farmer_warned(client, alert, as_role, vet_contacts, monkeypatch):
+    from exam import notify
+    from exam.models import VetNotification
+
+    def broken(*a, **k):
+        raise OSError("SMTP down")
+    monkeypatch.setattr(notify, "send_mail", broken)
+    as_role("farmer")
+    resp = farmer_check(client, alert, mouth_vesicles="yes")
+    body = resp.content.decode()
+    assert "told automatically by SMS." in body and "Could not tell the vet by E-mail" in body
+    assert VetNotification.objects.get(channel="email").error == "OSError: SMTP down"
+
+
+def test_long_sms_is_cut_to_160(alert):
+    from exam.notify import sms_text
+    alert.animal.name = "A very long name for a cow " * 3
+    t = K.triage(["mouth_vesicles", "foot_vesicles", "teat_vesicles", "drooling"])
+    text = sms_text(alert, t)
+    assert len(text) <= 160 and "CALL THE VET NOW" in text and text.endswith("Not a diagnosis.")

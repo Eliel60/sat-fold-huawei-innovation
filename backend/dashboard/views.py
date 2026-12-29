@@ -121,6 +121,7 @@ def alert_detail(request, alert_id):
         # the vet's last clinical examination and the farmer's last check (exam app)
         "last_exam": alert.exams.filter(kind="vet").select_related("examined_by").first(),
         "last_check": alert.exams.filter(kind="farmer").select_related("examined_by").first(),
+        "vet_notices": alert.vet_notifications.all(),
         "sample_form": SampleForm(initial={"taken_at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")}),
         "result_form": ResultForm,
         "simulated_data": alert.simulated,

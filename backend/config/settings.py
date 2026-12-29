@@ -174,6 +174,25 @@ GEOFENCE_CONSECUTIVE = int(env("GEOFENCE_CONSECUTIVE", "2"))
 # Optional: shows a "Call the vet" button on the farmer pages. Empty = no button.
 VET_PHONE = env("VET_PHONE", "")
 
+# Vet notified automatically after a farmer check (DATA_CONTRACT §13): by SMS and by e-mail.
+# SMS go through NOTIFY_BACKEND (console | huawei SMN); e-mails through EMAIL_MODE.
+VET_SMS_RECIPIENTS = env_list("VET_SMS_RECIPIENTS", VET_PHONE)
+VET_EMAIL_RECIPIENTS = env_list("VET_EMAIL_RECIPIENTS", "")
+VET_NOTIFY_LEVELS = env_list("VET_NOTIFY_LEVELS", "now,today")   # farmer-check levels that notify
+# Address of this site in e-mails (link to the alert), e.g. https://farm.example.org; empty = no link
+SITE_URL = env("SITE_URL", "").rstrip("/")
+# console: e-mails printed in the server window (nothing sent) | smtp: sent by an SMTP server
+EMAIL_MODE = env("EMAIL_MODE", "console")
+EMAIL_BACKEND = ("django.core.mail.backends.smtp.EmailBackend" if EMAIL_MODE == "smtp"
+                 else "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")   # secret: only in .env
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Livestock Monitor <noreply@localhost>")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

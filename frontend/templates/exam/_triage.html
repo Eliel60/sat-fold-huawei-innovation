@@ -10,6 +10,10 @@
     {% if t.why %}<ul class="triage-why">{% for w in t.why %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
   </div>
   <ol class="steps">{% for s in t.do %}<li>{{ s }}</li>{% endfor %}</ol>
+  {% if auto_notify %}
+    <p class="auto-notify">{% if channels %}When you press <strong>Save my check</strong>, the vet is told automatically by {{ channels|join:" and " }}.
+      {% else %}No vet phone or e-mail is set up: after saving, call the vet yourself.{% endif %}</p>
+  {% endif %}
   <div class="vet-message">
     <p class="muted small-note">Message for the vet:</p>
     <p class="msg-text">{{ message }}</p>

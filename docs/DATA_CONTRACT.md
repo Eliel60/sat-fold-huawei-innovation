@@ -377,6 +377,20 @@ diagnose; it never decides in their place.**
   The page builds a message for the vet (cow, level, collar reasons, signs, "not sure") with
   `tel:` and `sms:` links to `VET_PHONE` (sent from the farmer's own phone, not by the server).
   Saving a check moves a "new" alert to "being examined" (note "Farmer check: …").
+- **The vet is told automatically** when a saved farmer check is at a level in
+  `VET_NOTIFY_LEVELS` (default `now` and `today`), by **SMS** (`VET_SMS_RECIPIENTS`, default
+  `VET_PHONE`; through `NOTIFY_BACKEND`) **and by e-mail** (`VET_EMAIL_RECIPIENTS`; through
+  `EMAIL_MODE` console or smtp). `backend/exam/notify.py`.
+  - Once per alert, channel and level (`VetNotification`, unique). A more urgent level is sent
+    again ("today" then "now"); a less urgent one is not ("now" then "today").
+  - SMS, at most 160 characters, the list of signs shortened to fit:
+    `[SIMULATED] Farmer check, cow #0007 (Daisy): CALL THE VET NOW. Seen: Vesicles (blisters)... At 46.01000,2.00000. Not a diagnosis.`
+  - E-mail: subject `Cow #0007 (Daisy): farmer check — Call the vet now`; body: the guide's
+    advice and why, what the collar measured, what the farmer saw and was not sure about, the
+    farmer's note, the position with a map link, the alert link (`SITE_URL`), "not a diagnosis".
+  - Sending never blocks the farmer: an error is stored with the message; the farmer is told
+    "Could not tell the vet by …: call the vet yourself", and the alert page shows it.
+  - Huawei (Phase 3): SMN sends both SMS and e-mail to the subscribers of a topic.
 - `ClinicalExam`: `alert`, `kind` (vet / farmer), `examined_by`, `examined_at`, `signs` (codes ticked or answered yes), `unsure` (farmer: codes answered "not sure"), `measured`
   (codes the collar measured), `notes` (≤ 1000 characters), `result` (vet: the list shown, kept
   to compare later with the lab result; farmer: the urgency level and why), `simulated`

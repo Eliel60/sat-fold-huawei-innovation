@@ -36,6 +36,7 @@ backend/
 | `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/lab_confirmed), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |
 | `LabSample`, `LabFile` | lab follow-up: see DATA_CONTRACT §8 |
 | `ClinicalExam` | `alert`, `examined_by`, `examined_at`, `signs`, `measured`, `notes`, `result` (the list the guide showed), `simulated`: DATA_CONTRACT §13 |
+| `VetNotification` | SMS or e-mail sent to the vet after a farmer check: `alert`, `exam`, `channel`, `level`, `backend`, `recipients`, `subject`, `text`, `sent_at`, `error`, `simulated`; once per alert, channel and level |
 | `AlertEvent` | `alert`, `from_status`, `to_status`, `user`, `at`, `note` |
 | `HerdAlert` | several animals abnormal within 24 h: DATA_CONTRACT §9 |
 | `Pasture`, `FenceBreach` | geofence (`geofence` app): DATA_CONTRACT §11 |
@@ -92,3 +93,11 @@ Measurements received this way have `source = iotda`.
 
 See `.env.example`. Database: `DB_ENGINE=sqlite` (default, file `backend\db.sqlite3`) or
 `DB_ENGINE=mysql` with `MYSQL_*` variables (see `infra/`).
+
+Vet told automatically after a farmer check (DATA_CONTRACT §13): `VET_SMS_RECIPIENTS` (empty =
+`VET_PHONE`), `VET_EMAIL_RECIPIENTS`, `VET_NOTIFY_LEVELS` (default `now,today`), `SITE_URL` (link in
+the e-mail). SMS go through `NOTIFY_BACKEND`; e-mails through `EMAIL_MODE=console` (printed in the
+server window, nothing sent) or `EMAIL_MODE=smtp` with `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` (secret: `.env` only), `EMAIL_USE_TLS`,
+`DEFAULT_FROM_EMAIL`. Every message is stored (`VetNotification`, visible in the admin and on the
+alert page), with its error if it could not be sent.

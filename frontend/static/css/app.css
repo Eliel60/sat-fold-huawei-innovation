@@ -552,3 +552,5 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .triage-chip-now { background: var(--tint-danger); color: var(--status-danger-text); border-color: var(--ring-danger); }
 .triage-chip-today { background: var(--tint-warn); color: var(--status-warn-text); border-color: var(--ring-warn); }
 .triage-chip-watch { background: var(--tint-ok); color: var(--status-ok-text); border-color: var(--ring-ok); }
+.auto-notify { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--tint-primary);
+  border: 1px solid var(--ring-primary); }
