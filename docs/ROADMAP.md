@@ -26,6 +26,9 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] Field features (added 2026-12-27): collar status (offline, battery low), geofence with
       fence alerts, roles (farmer, vet, lab), outbreak map, installable phone view (PWA,
       offline reading of the last pages).
+- [x] First measurement on real cows (added 2026-12-29): public MmCows dataset, 10 dairy
+      cows, 2 weeks. False alerts on real data 7.4 per 100 cow-days; illnesses added to real
+      readings for detection; real sick animals still to be measured (`ai/README.md`).
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**

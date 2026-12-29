@@ -1,8 +1,9 @@
 # ai/ — features, training, scoring
 
-> Status (2026-12-27): **implemented** — features, Isolation Forest (default), autoencoder
+> Status (2026-12-29): **implemented** — features, Isolation Forest (default), autoencoder
 > (scikit-learn), shared range and inactivity checks, model registry, training CLI, evaluation
-> on simulated illnesses, tests. A MindSpore autoencoder for ModelArts is Phase 5.
+> on simulated illnesses and on real cows (public MmCows dataset), tests. A MindSpore
+> autoencoder for ModelArts is Phase 5.
 
 Pure Python package `ai` (pandas, numpy, scikit-learn, joblib). It does **not** import Django:
 the backend passes it pandas DataFrames, which keeps it testable alone and reusable on ModelArts.
@@ -24,7 +25,10 @@ ai/
   registry.py      <model_dir>/<model_version>/ and the LATEST pointer
   train.py         train from a CSV (standalone; the backend uses `train_model`)
   evaluate.py      detection and false alerts on simulated illnesses
-  tests/           24 tests on simulated data (behaviour tests run on both models)
+  mmcows.py        adapter for the public MmCows dataset (real cows) -> the input table
+  mmcows_download.py  downloads only the MmCows files needed (about 80 MB, not the 18 GB zip)
+  evaluate_mmcows.py  false alerts on real cows, detection of illnesses added to real readings
+  tests/           tests on simulated data and on small made-up MmCows files
 ```
 
 Input columns: `animal` (tag), `ts`, `lat`, `lon`, `temp_c`, `activity`, `heart_rate`
@@ -82,7 +86,73 @@ normal behaviour is regular and whose illnesses are clear. They show the method 
 designed on that data; they say nothing about real cattle, where behaviour varies more and
 illnesses are less clear. Real detection delay and false-alert rate are **to be measured** in
 the field pilot (ROADMAP Phase 4), against the vets' decisions (`/feedback/`,
-`manage.py export_labels`).
+`manage.py export_labels`). A first measurement on real cows is below.
+
+## Evaluation on real cows (MmCows)
+
+**Dataset.** MmCows (Vu et al., NeurIPS 2024 Datasets and Benchmarks): 10 Holstein dairy cows in
+one free-stall pen in the USA, 21 July – 4 August 2023, wearing a neck tag (position in the
+pen every 15 s) and a vaginal temperature logger (every 60 s). Licence **CC BY-NC-SA 4.0**
+(non-commercial, credit the authors). The data is **not** in this repository.
+
+**Why this dataset.** No public dataset was found with collar data labelled sick / healthy.
+MmCows is the closest to the collar: body temperature, position of every cow at the same time
+(so distance to herd) and movement, for two weeks. It has no heart rate.
+
+**Processing** (`ai/mmcows.py`), into the project's input table, one row per cow every 10 min:
+- `temp_c`: median core body temperature of the 10 minutes (values outside 30–45 °C dropped);
+- `activity`: metres walked in the 10 minutes, from the per-minute median position
+  (jumps > 5 m in a minute are UWB glitches and are not counted). This replaces the collar's
+  accelerometer value: the model compares each cow with her own normal, so units differ
+  without harm, but it is a different measure;
+- `lat`/`lon`: pen coordinates placed around a fixed point, so distances in metres are right;
+- `heart_rate`: empty (not in the dataset; the model treats a missing signal as normal).
+
+**Method** (`ai/evaluate_mmcows.py`): train on the first 7 days, exactly as `train_model`
+does; score the remaining 6.8 days.
+- *False alerts*: the remaining days are scored **unchanged**. The farm's health records show
+  no illness for these 10 cows during the recording (pregnancy checks only), so every alert is
+  counted as false.
+- *Detection*: illnesses are **added** to the real readings of one cow at a time, 7 episodes per
+  cow (6 h each, each starting at another hour): fever (+1.5 °C and 40 % less activity, as the
+  simulator), mild fever (+1.0 °C only) and inactivity (60 % less activity).
+- Isolation is not tested: the pen is about 12 × 11 m, so a cow cannot walk away from the herd.
+
+Results, 2026-12-29 (`python -m ai.evaluate_mmcows --data <folder>`):
+
+| | Isolation Forest (default) | Autoencoder |
+|---|---|---|
+| fever added (+1.5 °C, less activity) | 58/70 (83 %), median 95 min | 67/70 (96 %), 50 min |
+| mild fever added (+1.0 °C) | 35/70 (50 %), 160 min | 42/70 (60 %), 55 min |
+| inactivity added (−60 % activity) | 15/70 (21 %), 230 min | 19/70 (27 %), 220 min |
+| false alerts on real, unchanged data (67.8 cow-days) | 5 → **7.4 per 100 cow-days** | 7 → 10.3 per 100 cow-days |
+| real readings flagged unusual | 0.84 % | 1.10 % |
+
+**What the real data shows.**
+- False alerts are more than 5 times higher than on the simulator (7.4 against 1.3 per 100
+  animal-days): about one false alert per cow every 2 weeks. Real cows vary more.
+- A clear fever is found most of the time. A mild fever is found half the time, and the
+  autoencoder finds fevers faster but gives more false alerts.
+- Inactivity is found poorly here: in a pen, the distance walked varies a lot from one
+  10-minute period to the next, so a 60 % drop often stays within the normal spread. A collar
+  accelerometer (the planned sensor) measures movement more directly; to be measured.
+- Nothing was tuned on this data: the settings are those chosen on the simulator.
+- Limits: 10 cows, 2 weeks, one indoor pen, temperature measured inside the body (a collar
+  measures less precisely), illnesses added and not real ones. Detection on real sick
+  animals remains **to be measured**.
+
+Reproduce (PowerShell, from the repository root; about 80 MB downloaded):
+
+```powershell
+python -m ai.mmcows_download get C:\datasets\mmcows
+python -m ai.evaluate_mmcows --data C:\datasets\mmcows
+python -m ai.evaluate_mmcows --data C:\datasets\mmcows --model autoencoder
+```
+
+Citation: H. Vu, O. Prabhune, U. Raskar, D. Panditharatne, H. Chung, C. Choi, Y. Kim,
+"MmCows: A Multimodal Dataset for Dairy Cattle Monitoring", Advances in Neural Information
+Processing Systems 37 (Datasets and Benchmarks), 2024, pp. 59451–59467.
+https://huggingface.co/datasets/neis-lab/mmcows
 
 ## Commands (PowerShell, from repository root)
 

@@ -21,7 +21,10 @@ from telemetry.models import Measurement
 
 HERD = generate_herd(size=8)
 TAG = {a["device_id"]: a["tag"] for a in HERD}
-END = (datetime.now(timezone.utc) - timedelta(hours=4)).replace(second=0, microsecond=0)
+# Yesterday at 00:00 UTC: recent (train_model reads the last 8 days) and always the same hour.
+# The simulated herd has a daily rhythm, so "now minus 4 h" made the result depend on the hour
+# the tests ran (a normal animal sometimes reached the alert rule).
+END = (datetime.now(timezone.utc) - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
 HISTORY_DAYS = 7
 STEP = timedelta(minutes=10)
 

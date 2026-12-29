@@ -5,7 +5,8 @@ Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovat
 > **Status (2026-12-27):** implemented and tested — backend ingestion (herd, telemetry, IoTDA
 > push), AI (Isolation Forest + autoencoder) and live scoring, alert & herd-warning rules with
 > console SMS, lab follow-up, geofence, roles, dashboard (incl. phone/PWA, outbreak map, AI
-> feedback), `/3d/` viewer, simulator. The end-to-end scenario ran locally on simulated data.
+> feedback), `/3d/` viewer, simulator. The end-to-end scenario ran locally on simulated data;
+> the AI was also measured on real cows from the public MmCows dataset (see `ai/README.md`).
 > Firmware compiles (not yet run on a board). `infra/docker-compose.yml` is written (untested
 > until Docker is installed; see `docs/ROADMAP.md`).
 
