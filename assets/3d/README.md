@@ -42,7 +42,7 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
   written by `tools/build_cow.py` (2026-12-29). A Holstein-like dairy cow modelled from simple
   shapes (signed distance fields blended together, marching cubes, Taubin smoothing), about
   90 000 triangles, 2.4 MB. One mesh and one material per examination zone (Body, Head, Eyes,
-  Mouth, Feet, Udder), so the page can highlight a zone; black-and-white patches as vertex
+  Mouth, Feet, Udder; the rear zone is part of Body), so the page can highlight a zone; black-and-white patches as vertex
   colours. The JSON gives each zone's label position and direction. A teaching model, not a
   scan of a real animal. Rebuild: `.venv3d\Scripts\python assets\3d\tools\build_cow.py`.
 - Lighting: `frontend/static/img/studio-env.hdr`, written by `tools/make_studio_env.py`. A dark

@@ -29,6 +29,26 @@
     if (group) group.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
+  // Zoom: bring the camera close to a zone, looking at it from the side its label faces.
+  const HOME = cow ? { orbit: cow.getAttribute("camera-orbit"), target: "auto auto auto" } : null;
+  const nums = (s) => (s || "").split(/\s+/).map(parseFloat);
+  function zoomTo(spot) {
+    if (!cow) return;
+    if (!spot) {
+      cow.cameraTarget = HOME.target;
+      cow.cameraOrbit = HOME.orbit;
+    } else {
+      const [x, y, z] = nums(spot.dataset.position);
+      const [nx, ny, nz] = nums(spot.dataset.normal);
+      const theta = Math.atan2(nx, nz) * 180 / Math.PI;
+      const phi = Math.min(110, Math.max(35, Math.acos(Math.max(-1, Math.min(1, ny))) * 180 / Math.PI));
+      cow.cameraTarget = `${x}m ${y}m ${z}m`;
+      cow.cameraOrbit = `${theta.toFixed(1)}deg ${phi.toFixed(1)}deg 38%`;
+    }
+    const reset = document.getElementById("view-whole");
+    if (reset) reset.hidden = !spot;
+  }
+
   if (cow) {
     cow.querySelectorAll(".zone-spot").forEach((h) => {
       h.addEventListener("click", (e) => {
@@ -37,8 +57,11 @@
         const same = h.classList.contains("open");
         openZone(same ? null : h.dataset.zone);
         highlight(same ? null : h.dataset.material);
+        zoomTo(same ? null : h);
       });
     });
+    const reset = document.getElementById("view-whole");
+    if (reset) reset.addEventListener("click", () => { openZone(null); highlight(null); zoomTo(null); });
     cow.addEventListener("load", () => {
       highlight(zoneMaterial);
       const loading = cow.querySelector(".mv-loading");
@@ -59,6 +82,7 @@
       if (!d.open) {   // about to open
         const spot = cow && cow.querySelector(`.zone-spot[data-zone="${d.dataset.zone}"]`);
         highlight(spot ? spot.dataset.material : null);
+        zoomTo(spot);
       }
     });
   });

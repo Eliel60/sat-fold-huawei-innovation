@@ -121,3 +121,8 @@ def test_cow_model_is_served_to_logged_in_users(client, as_role, settings, tmp_p
     (tmp_path / "cow-exam.glb").write_bytes(b"glTF....")
     resp = client.get("/exam/cow.glb")
     assert resp.status_code == 200 and resp["Content-Type"] == "model/gltf-binary"
+
+
+def test_rear_signs_point_to_ibr_or_bvd():
+    assert ids(K.assess(["vulva_lesions", "fever"]))[0] == "ibr"
+    assert ids(K.assess(["tail_soiling", "diarrhoea"]))[0] == "bvd"

@@ -520,3 +520,5 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .zone-spot[data-zone="muzzle"] .hotspot-label { top: auto; bottom: 34px; left: auto; right: 4px; transform: none; text-align: right; }
 .zone-spot[data-zone="mouth"] .hotspot-label { top: 34px; left: auto; right: 4px; transform: none; text-align: right; }
 .dx .small { font-size: 0.85rem; }
+.tool[hidden] { display: none; }
+.stage-toolbar:not(:has(.tool:not([hidden]))) { display: none; }

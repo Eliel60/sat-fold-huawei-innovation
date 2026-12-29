@@ -20,8 +20,8 @@
     <model-viewer id="cow" src="{% url 'exam:cow-model' %}" alt="3D cow with the zones to examine"
                   camera-controls touch-action="pan-y" environment-image="{% static 'img/studio-env.hdr' %}"
                   exposure="1.1" tone-mapping="neutral" shadow-intensity="0.6" shadow-softness="1"
-                  interaction-prompt="none" camera-orbit="38deg 76deg 105%" field-of-view="30deg"
-                  min-camera-orbit="auto auto 30%" max-camera-orbit="auto auto 220%">
+                  interaction-prompt="none" interpolation-decay="120" camera-orbit="38deg 76deg 105%" field-of-view="30deg"
+                  min-camera-orbit="auto auto 12%" max-camera-orbit="auto auto 220%">
       {% for z in zones %}
         <button type="button" class="hotspot zone-spot" slot="hotspot-{{ z.id }}" data-zone="{{ z.id }}"
                 data-material="{{ z.material }}" data-position="{{ z.position }}" data-normal="{{ z.normal }}"
@@ -35,7 +35,8 @@
         <span class="mv-loading-text">Loading 3D cow…</span>
       </div>
     </model-viewer>
-    <p class="stage-hint" aria-hidden="true">Click a zone · drag to turn the cow · scroll to zoom</p>
+    <p class="stage-hint" aria-hidden="true">Click a zone to zoom on it · drag to turn the cow · scroll to zoom</p>
+    <div class="stage-toolbar"><button type="button" class="tool" id="view-whole" hidden>Whole cow</button></div>
   </div>
 
   <aside class="structure-panel exam-panel" aria-label="Signs to look for">

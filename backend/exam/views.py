@@ -20,7 +20,7 @@ RECORD = "exam.add_clinicalexam"
 MODEL_FILE = "cow-exam.glb"
 ZONES_FILE = "cow-exam.zones.json"
 ZONE_MATERIAL = {"mouth": "Mouth", "muzzle": "Mouth", "eyes": "Eyes", "feet": "Feet",
-                 "udder": "Udder", "general": "Body"}
+                 "udder": "Udder", "rear": "Body", "general": "Body"}
 
 
 def _herd_warning(alert):

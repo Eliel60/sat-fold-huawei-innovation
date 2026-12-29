@@ -347,7 +347,7 @@ lab_results, simulated`.
 Decision support for the vet at the cow (`backend/exam/`). **The system helps the vet
 diagnose; it never decides in their place.**
 
-- Signs by zone and diseases: `backend/exam/knowledge.py`. 6 zones, 26 signs, 9 diseases
+- Signs by zone and diseases: `backend/exam/knowledge.py`. 7 zones, 29 signs, 9 diseases
   ranked (foot-and-mouth disease, vesicular stomatitis, BVD/mucosal disease, IBR, bluetongue,
   EHD, bovine mammillitis, bovine papular stomatitis, malignant catarrhal fever).
 - Order: the sum of the weights of the matching signs (1 fits, 2 typical, 3 hallmark), minus 2

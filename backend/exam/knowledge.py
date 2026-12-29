@@ -26,6 +26,7 @@ ZONES = {
     "eyes": "Eyes",
     "feet": "Feet: claws, coronary band",
     "udder": "Udder, teats",
+    "rear": "Rear: tail, vulva, hindquarters",
     "general": "General state",
 }
 
@@ -45,6 +46,9 @@ SIGNS = {
     "coronitis": ("feet", "Red, swollen coronary band without blisters", "vet-check"),
     "teat_vesicles": ("udder", "Vesicles or erosions on the teats or udder", "WOAH-card"),
     "teat_only": ("udder", "Lesions on the teats ONLY, none in the mouth or on the feet", "vet-check"),
+    "tail_soiling": ("rear", "Tail and hindquarters soiled with diarrhoea", "vet-check"),
+    "vulva_lesions": ("rear", "Pustules or red sores on the vulva", "vet-check"),
+    "vulval_discharge": ("rear", "Discharge from the vulva, or afterbirth not passed after an abortion", "vet-check"),
     "fever": ("general", "Fever", "WOAH-card"),
     "shivering": ("general", "Shivering", "WOAH-card"),
     "anorexia": ("general", "Not eating (loss of appetite)", "WOAH-card"),
@@ -89,7 +93,7 @@ DISEASES = {
     },
     "bvd": {
         "name": "Bovine viral diarrhoea / mucosal disease",
-        "signs": {"mouth_erosions": 2, "diarrhoea": 3, "fever": 1, "anorexia": 1, "nasal_discharge": 1,
+        "signs": {"mouth_erosions": 2, "diarrhoea": 3, "tail_soiling": 2, "vulval_discharge": 1, "fever": 1, "anorexia": 1, "nasal_discharge": 1,
                   "drooling": 1, "coronitis": 1, "lameness": 1, "abortion": 1},
         "against": [],
         "note": "Erosions without blisters before them; diarrhoea is common.",
@@ -97,10 +101,12 @@ DISEASES = {
     },
     "ibr": {
         "name": "Infectious bovine rhinotracheitis",
-        "signs": {"nasal_discharge": 3, "respiratory": 3, "eye_discharge": 2, "fever": 1,
+        "signs": {"nasal_discharge": 3, "respiratory": 3, "eye_discharge": 2, "vulva_lesions": 3,
+                  "vulval_discharge": 1, "fever": 1,
                   "milk_drop": 1, "anorexia": 1, "abortion": 1},
         "against": [],
-        "note": "Mainly a respiratory disease: red nose, discharge, coughing.",
+        "note": "Mainly a respiratory disease: red nose, discharge, coughing. Its genital form "
+                "gives pustules on the vulva.",
         "source": "vet-check",
     },
     "bt": {
@@ -136,7 +142,7 @@ DISEASES = {
     "mcf": {
         "name": "Malignant catarrhal fever",
         "signs": {"corneal_opacity": 3, "sheep_contact": 3, "fever": 2, "nasal_discharge": 1,
-                  "eye_discharge": 1, "mouth_erosions": 1, "diarrhoea": 1},
+                  "eye_discharge": 1, "mouth_erosions": 1, "diarrhoea": 1, "tail_soiling": 1},
         "against": [],
         "note": "High fever, cloudy eyes, often fatal; linked to contact with sheep or wildebeest.",
         "source": "vet-check",

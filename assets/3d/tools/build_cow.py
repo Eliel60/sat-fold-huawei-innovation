@@ -247,6 +247,7 @@ LABELS = [
     ("eyes", "Eyes", (1.25, 1.33, 0.14), None),
     ("feet", "Feet: claws, coronary band", (0.70, 0.08, 0.22), None),
     ("udder", "Udder, teats", (-0.40, 0.52, 0.10), None),
+    ("rear", "Rear: tail, vulva, hindquarters", (-1.02, 0.98, 0.14), (-0.5, 0.0, 0.866)),   # seen from behind-side
     ("general", "General state", (0.0, 1.42, 0.10), None),
 ]
 

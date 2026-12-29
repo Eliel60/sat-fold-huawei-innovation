@@ -71,6 +71,20 @@
    ]
   },
   {
+   "id": "rear",
+   "label": "Rear: tail, vulva, hindquarters",
+   "position": [
+    -0.979,
+    1.0,
+    0.129
+   ],
+   "normal": [
+    -0.5,
+    0.0,
+    0.866
+   ]
+  },
+  {
    "id": "general",
    "label": "General state",
    "position": [
