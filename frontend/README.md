@@ -51,6 +51,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | `/manifest.webmanifest`, `/sw.js` | PWA manifest and service worker | no |
 | `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
 | `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", after a positive lab result for foot-and-mouth disease a "See the virus in 3D" link to `/3d/?alert=<id>`, plain buttons, technical details folded (score, raw reasons), history (opening, SMS, status changes) and **lab follow-up**: record a sample, enter the lab result, upload lab images / PDF reports (images open in the zoom viewer) | yes |
+| `/alerts/<id>/exam/` | **Examination guide** (vet, lab, staff; farmers are sent back to the alert): a 3D cow (`/exam/cow.glb`) with 6 zones to click (mouth, muzzle, eyes, feet, udder, general state); clicking a zone opens its checklist and highlights it. Signs the collar measured (fever, moves less) start ticked. Each tick refreshes **What fits these signs** (`/alerts/<id>/exam/assess/`, nothing stored): compatible diseases in order, signs that do not fit, and what to do now; a blister shows "vesicular disease suspected" and the WOAH steps (report, stop movements, samples, transport, lab tests). The vet records the exam (signs, notes, the list shown); the alert page then shows its summary and an "Examination guide (3D)" button | yes |
 | `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / confirmed by lab — the last one only after a positive lab result), recorded in `AlertEvent` | yes |
 | `/lab/files/<id>/` | a lab file, for logged-in users only (`?download=1` to download) | yes |
 | `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
@@ -72,7 +73,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   pages, dashboard only); API calls and lab files are never cached; cached pages are deleted
   on the login page (after logout).
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
-- Every page ends with: "This system detects anomalies… It does not make a diagnosis".
+- Every page ends with: "This system detects anomalies and helps the vet diagnose; it never decides in their place".
 - Map tiles: CARTO Dark Matter basemap (OpenStreetMap data; free for non-commercial use), internet needed.
   The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);

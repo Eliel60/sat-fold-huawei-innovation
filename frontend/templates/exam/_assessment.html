@@ -1,0 +1,31 @@
+{# The guide's suggestions. Expects `a` = exam.knowledge.assess(). Also returned as HTML by exam:assess for the live update. #}
+<h2>What fits these signs</h2>
+{% if not a.signs %}
+  <p class="muted">Tick the signs you see: the diseases that fit them will appear here.</p>
+{% else %}
+  {% if a.vesicular %}
+    <div class="exam-urgent" role="alert">
+      <strong>Blisters (vesicles) seen: vesicular disease suspected.</strong>
+      Foot-and-mouth disease cannot be ruled out by examination alone.
+    </div>
+  {% endif %}
+  {% if a.diseases %}
+    <ol class="dx-list">
+      {% for d in a.diseases %}
+        <li class="dx">
+          <div class="dx-head"><strong>{{ d.name }}</strong> <span class="chip">fits {{ d.matched|length }} sign{{ d.matched|length|pluralize }}</span></div>
+          <p class="muted small">{{ d.matched|join:" · " }}</p>
+          {% if d.against %}<p class="dx-against small">Does not fit: {{ d.against|join:" · " }}</p>{% endif %}
+          <p class="small">{{ d.note }}{% if d.source == "vet-check" %} <span class="src" title="Not from WOAH: to be validated by a veterinarian">*</span>{% endif %}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="muted">No disease of the guide fits these signs well. Examine the other zones.</p>
+  {% endif %}
+  {% if a.steps %}
+    <h3>What to do now</h3>
+    <ol class="steps">{% for s in a.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+  {% endif %}
+  <p class="muted small-note">The order is not a probability. The vet makes the diagnosis; the lab confirms it.</p>
+{% endif %}

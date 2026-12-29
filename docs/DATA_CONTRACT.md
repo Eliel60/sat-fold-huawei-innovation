@@ -331,6 +331,7 @@ user can view every page; actions need a permission:
 | record a lab sample | `lab.add_labsample` | | ✓ | |
 | upload lab files | `lab.add_labfile` | | ✓ | ✓ |
 | enter a lab result | `lab.record_lab_result` | | ✓ | ✓ |
+| record a clinical examination | `exam.add_clinicalexam` | | ✓ | |
 
 `python backend\manage.py assign_role <username> farmer|vet|lab [--remove]`. Superusers have
 every permission.
@@ -340,3 +341,27 @@ lab results; below 30 closed alerts the page says the proportions are not reliab
 changes nothing. `python backend\manage.py export_labels --out labels.csv` writes one row per
 closed alert: `alert_id, animal, opened_at, last_anomaly_at, outcome, score, reasons,
 lab_results, simulated`.
+
+## 13. Clinical examination guide
+
+Decision support for the vet at the cow (`backend/exam/`). **The system helps the vet
+diagnose; it never decides in their place.**
+
+- Signs by zone and diseases: `backend/exam/knowledge.py`. 6 zones, 26 signs, 9 diseases
+  ranked (foot-and-mouth disease, vesicular stomatitis, BVD/mucosal disease, IBR, bluetongue,
+  EHD, bovine mammillitis, bovine papular stomatitis, malignant catarrhal fever).
+- Order: the sum of the weights of the matching signs (1 fits, 2 typical, 3 hallmark), minus 2
+  for each sign that does not fit; a disease is listed from 2. **The order is not a
+  probability.**
+- Sources: foot-and-mouth disease signs, lesion sites, the list of similar diseases, samples and
+  lab tests come from WOAH (technical disease card 2013, leaflets 2023). The other diseases'
+  distinguishing signs and the weights are general veterinary knowledge, marked `*` on the
+  page: **to be validated by a veterinarian before real use.**
+- A blister (vesicle) anywhere means "vesicular disease suspected": foot-and-mouth disease
+  cannot be told apart from vesicular stomatitis by examination, so the page shows the WOAH
+  steps (report to the veterinary authorities, stop movements, samples, transport, lab tests).
+- Signs the collar measured (`reasons` "temperature high" → fever, "activity low" → moves
+  less; an open herd warning → several animals) start ticked; the vet can untick them.
+- `ClinicalExam`: `alert`, `examined_by`, `examined_at`, `signs` (codes ticked), `measured`
+  (codes the collar measured), `notes` (≤ 1000 characters), `result` (the list shown, kept to
+  compare later with the lab result), `simulated` (copied from the alert).

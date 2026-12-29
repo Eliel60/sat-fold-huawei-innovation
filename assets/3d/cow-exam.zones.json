@@ -1,0 +1,88 @@
+{
+ "zones": [
+  {
+   "id": "mouth",
+   "label": "Mouth, tongue, gums",
+   "position": [
+    1.574,
+    0.997,
+    0.052
+   ],
+   "normal": [
+    0.822,
+    -0.414,
+    0.391
+   ]
+  },
+  {
+   "id": "muzzle",
+   "label": "Muzzle, nostrils",
+   "position": [
+    1.554,
+    1.081,
+    0.06
+   ],
+   "normal": [
+    0.601,
+    0.616,
+    0.509
+   ]
+  },
+  {
+   "id": "eyes",
+   "label": "Eyes",
+   "position": [
+    1.245,
+    1.331,
+    0.148
+   ],
+   "normal": [
+    0.017,
+    0.062,
+    0.998
+   ]
+  },
+  {
+   "id": "feet",
+   "label": "Feet: claws, coronary band",
+   "position": [
+    0.702,
+    0.073,
+    0.225
+   ],
+   "normal": [
+    0.189,
+    0.219,
+    0.957
+   ]
+  },
+  {
+   "id": "udder",
+   "label": "Udder, teats",
+   "position": [
+    -0.395,
+    0.516,
+    0.091
+   ],
+   "normal": [
+    -0.685,
+    -0.05,
+    0.727
+   ]
+  },
+  {
+   "id": "general",
+   "label": "General state",
+   "position": [
+    0.0,
+    1.433,
+    0.104
+   ],
+   "normal": [
+    0.001,
+    0.948,
+    0.317
+   ]
+  }
+ ]
+}

@@ -477,3 +477,46 @@ footer { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 2rem; color: var(
   background: var(--tint-primary); border: 1px solid var(--border-default); }
 .virus-link p { margin: 0 0 0.6rem; }
 .from-alert { margin: 0 0 0.8rem; }
+
+/* Clinical examination guide (exam app) */
+.exam-intro h1 { font-size: 1.5rem; margin: 0 0 0.4rem; }
+.exam-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+.exam-stage { min-height: 520px; height: min(72vh, 700px); }
+.zone-spot .hotspot-dot { border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--tint-primary); }
+.zone-spot.open .hotspot-dot { background: var(--accent-primary); }
+.hotspot-label .zone-count { display: block; color: var(--status-warn-text); font-weight: 600; }
+.hotspot-label .zone-count:empty { display: none; }
+.zone-group { border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--surface-inset); margin-bottom: 0.5rem; }
+.zone-group[open] { border-color: var(--ring-primary); }
+.zone-group > summary { cursor: pointer; padding: 0.6rem 0.8rem; font-weight: 600; color: var(--ink-strong);
+  display: flex; justify-content: space-between; gap: 0.5rem; }
+.zone-group > summary .zone-count { color: var(--status-warn-text); font-size: 0.8rem; }
+.sign-list { list-style: none; margin: 0; padding: 0 0.5rem 0.5rem; display: grid; gap: 0.15rem; }
+.sign { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; padding: 0.45rem 0.4rem; border-radius: 8px;
+  font-weight: 400; font-size: 0.9rem; color: var(--ink-primary); cursor: pointer; }
+.sign:hover { background: var(--tint-hover); }
+.sign input { display: inline-block; width: 18px; height: 18px; flex: none; margin: 0.15rem 0 0; accent-color: var(--accent-primary); }
+.sign:has(input:checked) { background: var(--tint-primary); }
+.chip.measured { background: var(--tint-fence); color: var(--status-fence-text); border-color: var(--ring-fence); margin-left: 0.2rem; }
+.src { color: var(--status-warn); font-weight: 700; cursor: help; }
+.assessment h2 { margin-top: 0; }
+.exam-urgent { padding: 0.8rem 1rem; margin: 0 0 0.9rem; border-radius: 10px; background: var(--tint-danger);
+  border: 1px solid var(--ring-danger); color: var(--status-danger-text); }
+.exam-urgent strong { display: block; color: var(--ink-strong); }
+.dx-list { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.6rem; }
+.dx { padding: 0.6rem 0.8rem; border-radius: 10px; background: var(--surface-inset); border: 1px solid var(--border-subtle); }
+.dx p { margin: 0.25rem 0 0; }
+.dx-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.dx-against { color: var(--status-danger-text); }
+.steps { padding-left: 1.4rem; display: grid; gap: 0.35rem; }
+.exam-summary { margin: 0.9rem 0; padding: 0.9rem 1rem; border-radius: 10px; background: var(--surface-inset);
+  border: 1px solid var(--border-subtle); }
+.exam-summary p { margin: 0 0 0.5rem; }
+@media (max-width: 960px) { .exam-layout { grid-template-columns: 1fr; } .exam-stage { height: 56vh; min-height: 360px; } }
+textarea { display: block; width: 100%; padding: 0.6rem 0.7rem; margin-top: 0.3rem; font: inherit; color: var(--ink-primary);
+  background: var(--surface-inset); border: 1px solid var(--border-strong); border-radius: 8px; resize: vertical; }
+textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow: 0 0 0 3px var(--tint-primary); }
+/* mouth and muzzle points sit close together at the nose: one label above, one below, both towards the body */
+.zone-spot[data-zone="muzzle"] .hotspot-label { top: auto; bottom: 34px; left: auto; right: 4px; transform: none; text-align: right; }
+.zone-spot[data-zone="mouth"] .hotspot-label { top: 34px; left: auto; right: 4px; transform: none; text-align: right; }
+.dx .small { font-size: 0.85rem; }

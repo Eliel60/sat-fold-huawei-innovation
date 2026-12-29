@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "alerts",
     "lab",
     "geofence",
+    "exam",
     "accounts",
     "dashboard",
     "viewer3d",

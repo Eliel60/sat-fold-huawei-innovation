@@ -24,6 +24,18 @@
       <a class="big-btn ghost" href="{% url 'viewer3d:index' %}?alert={{ alert.id }}">See the virus in 3D</a>
     </div>
   {% endif %}
+  {% if request.user|can_see_analysis %}
+    <div class="exam-summary">
+      {% if last_exam %}
+        <p><strong>Examined {{ last_exam.examined_at|date:"d M H:i" }}</strong>{% if last_exam.examined_by %} by {{ last_exam.examined_by.get_username }}{% endif %}{% if last_exam.result.vesicular %} · <span class="txt-alert">blisters seen</span>{% endif %}.
+          {% with dx=last_exam.result.diseases %}{% if dx %}The signs fit best: {% for d in dx|slice:":3" %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No disease of the guide fitted.{% endif %}{% endwith %}</p>
+        {% if last_exam.notes %}<p class="muted">"{{ last_exam.notes }}"</p>{% endif %}
+      {% else %}
+        <p>Examine her with the guide: tick the signs you see on the 3D cow, and it lists the diseases that fit and what to do.</p>
+      {% endif %}
+      <a class="big-btn ghost" href="{% url 'exam:page' alert.id %}">{% if last_exam %}Open the examination guide{% else %}Examination guide (3D){% endif %}</a>
+    </div>
+  {% endif %}
   {% if alert.is_open %}
     {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
     {% if alert.status == "examining" and not alert.has_positive_lab_result and perms.alerts.close_alert %}

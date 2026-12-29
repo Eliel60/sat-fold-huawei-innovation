@@ -2,11 +2,11 @@
 
 Every logged-in user can SEE the dashboard. Actions need a permission:
 
-| Role    | Start examining | Close an alert | Record samples, upload files | Enter lab results | Close a herd alert |
-|---------|-----------------|----------------|------------------------------|-------------------|--------------------|
-| farmer  | yes             | no             | no                           | no                | no                 |
-| vet     | yes             | yes            | yes                          | yes (from report) | yes                |
-| lab     | no              | no             | upload files only            | yes               | no                 |
+| Role    | Start examining | Close an alert | Record samples, upload files | Enter lab results | Close a herd alert | Record a clinical exam |
+|---------|-----------------|----------------|------------------------------|-------------------|--------------------|------------------------|
+| farmer  | yes             | no             | no                           | no                | no                 | no                     |
+| vet     | yes             | yes            | yes                          | yes (from report) | yes                | yes                    |
+| lab     | no              | no             | upload files only            | yes               | no                 | no (can view)          |
 
 A superuser has every permission. Assign roles in the admin (Users > Groups) or with
 `python backend\\manage.py assign_role <username> <role>`.
@@ -16,7 +16,8 @@ from django.contrib.auth.models import Group, Permission
 ROLES = {
     "farmer": ["alerts.examine_alert"],
     "vet": ["alerts.examine_alert", "alerts.close_alert", "alerts.close_herdalert",
-            "lab.add_labsample", "lab.add_labfile", "lab.record_lab_result"],
+            "lab.add_labsample", "lab.add_labfile", "lab.record_lab_result",
+            "exam.add_clinicalexam"],
     "lab": ["lab.add_labfile", "lab.record_lab_result"],
 }
 

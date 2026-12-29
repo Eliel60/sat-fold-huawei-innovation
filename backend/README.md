@@ -4,7 +4,7 @@
 > `scoring` (Score, live scoring, `train_model`), `alerts` (consecutive-anomaly rule, herd
 > warnings, console SMS, status changes; one open alert per animal), `lab`, `geofence`,
 > `accounts` (roles), `dashboard` (incl. phone/PWA, outbreak map, AI feedback), `viewer3d`,
-> admin. Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
+> `exam` (clinical examination guide), admin. Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
 
 ## Layout
 
@@ -22,6 +22,7 @@ backend/
   lab/               LabSample, LabFile: lab follow-up of an alert, private file uploads
   dashboard/         "What to do now" list and plain words (plain.py), map, curves, help, status changes
   viewer3d/          /3d/ page reading assets/3d/catalog.json
+  exam/              ClinicalExam; examination guide: signs by zone and compatible diseases (knowledge.py)
 ```
 
 ## Models (summary)
@@ -34,6 +35,7 @@ backend/
 | `Score` | `measurement` (1-1), `score`, `threshold`, `is_anomaly`, `model_version`, `features` (JSON), `simulated` |
 | `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/lab_confirmed), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |
 | `LabSample`, `LabFile` | lab follow-up: see DATA_CONTRACT §8 |
+| `ClinicalExam` | `alert`, `examined_by`, `examined_at`, `signs`, `measured`, `notes`, `result` (the list the guide showed), `simulated`: DATA_CONTRACT §13 |
 | `AlertEvent` | `alert`, `from_status`, `to_status`, `user`, `at`, `note` |
 | `HerdAlert` | several animals abnormal within 24 h: DATA_CONTRACT §9 |
 | `Pasture`, `FenceBreach` | geofence (`geofence` app): DATA_CONTRACT §11 |

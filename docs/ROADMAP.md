@@ -29,6 +29,10 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] First measurement on real cows (added 2026-12-29): public MmCows dataset, 10 dairy
       cows, 2 weeks. False alerts on real data 7.4 per 100 cow-days; illnesses added to real
       readings for detection; real sick animals still to be measured (`ai/README.md`).
+- [x] Clinical examination guide (added 2026-12-29): 3D cow with the zones to examine,
+      checklist of signs, compatible diseases (decision support, not probabilities), WOAH
+      steps when a blister is seen, exam saved on the alert. The signs of the diseases other
+      than foot-and-mouth disease and the order of the list are to be validated by a vet.
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**
