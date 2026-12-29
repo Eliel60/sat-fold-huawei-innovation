@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static assets %}
+{% block title %}Check cow #{{ alert.animal.tag }} — Livestock Monitor{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard:alert' alert.id %}">← Back to cow #{{ alert.animal.tag }}</a></p>
+
+<section class="card exam-intro">
+  <p class="eyebrow">Check her yourself · before the vet comes</p>
+  <h1>Check cow #{{ alert.animal.tag }}{% if alert.animal.name %} ({{ alert.animal.name }}){% endif %}</h1>
+  <div class="ai-saw">
+    <p><strong>What the collar's AI saw:</strong>
+      {% if collar %}{{ collar }}{% else %}something unusual compared with her normal.{% endif %}
+      <span class="muted">Since {{ alert.opened_at|timesince }}.</span></p>
+    {% if measured_labels %}<p class="muted small-note">Already answered for you from the collar: {{ measured_labels|join:" · " }}.</p>{% endif %}
+  </div>
+  <p class="muted">Click a part of the cow, look, and answer each question. The page tells you
+    <strong>when to call the vet</strong> and what to do meanwhile. It does not say what disease
+    she has: only the vet can.</p>
+  <p class="note-box small-note"><strong>Before you start:</strong> wear gloves, have someone hold
+    her, take a torch. If you see blisters, do not touch them.</p>
+  {% if last %}<p class="muted small-note">Last check saved {{ last.examined_at|date:"d M H:i" }}: its answers are filled in below.</p>{% endif %}
+</section>
+
+<form method="post" id="exam-form" data-assess="{% url 'exam:assess' alert.id %}">
+{% csrf_token %}
+<input type="hidden" name="mode" value="farmer">
+<section class="structure exam-layout" aria-label="3D cow and questions">
+  <div class="structure-stage exam-stage" id="stage">
+    <model-viewer id="cow" src="{% url 'exam:cow-model' %}" alt="3D cow with the parts to check"
+                  camera-controls touch-action="pan-y" environment-image="{% static 'img/studio-env.hdr' %}"
+                  exposure="1.1" tone-mapping="neutral" shadow-intensity="0.6" shadow-softness="1"
+                  interaction-prompt="none" interpolation-decay="120" camera-orbit="38deg 76deg 105%" field-of-view="30deg"
+                  min-camera-orbit="auto auto 12%" max-camera-orbit="auto auto 220%">
+      {% for z in zones %}
+        <button type="button" class="hotspot zone-spot" slot="hotspot-{{ z.id }}" data-zone="{{ z.id }}"
+                data-material="{{ z.material }}" data-position="{{ z.position }}" data-normal="{{ z.normal }}"
+                data-visibility-attribute="visible" aria-label="Check: {{ z.label }}">
+          <span class="hotspot-dot" aria-hidden="true"></span>
+          <span class="hotspot-label"><strong>{{ z.label }}</strong><span class="zone-count" data-count-for="{{ z.id }}"></span></span>
+        </button>
+      {% endfor %}
+      <div class="mv-loading" slot="progress-bar">
+        <div class="mv-bar"><span id="mv-progress"></span></div>
+        <span class="mv-loading-text">Loading 3D cow…</span>
+      </div>
+    </model-viewer>
+    <p class="stage-hint" aria-hidden="true">Click a part to zoom on it · drag to turn the cow</p>
+    <div class="stage-toolbar"><button type="button" class="tool" id="view-whole" hidden>Whole cow</button></div>
+  </div>
+
+  <aside class="structure-panel exam-panel" aria-label="Questions">
+    <h2 class="panel-h">Look and answer</h2>
+    {% for g in groups %}
+      <details class="zone-group" id="zone-{{ g.id }}" data-zone="{{ g.id }}"{% if forloop.first %} open{% endif %}>
+        <summary>{{ g.label }} <span class="zone-count" data-count-for="{{ g.id }}"></span></summary>
+        <p class="zone-how">{{ g.how }}</p>
+        <ul class="q-list">
+          {% for q in g.questions %}
+            <li><fieldset class="q">
+              <legend>{{ q.question }}{% if q.measured %} <span class="chip measured">the collar measured this</span>{% endif %}</legend>
+              <div class="answers">
+                <label><input type="radio" name="q_{{ q.code }}" value="yes"{% if q.answer == "yes" %} checked{% endif %}> Yes</label>
+                <label><input type="radio" name="q_{{ q.code }}" value="no"> No</label>
+                <label><input type="radio" name="q_{{ q.code }}" value="unsure"{% if q.answer == "unsure" %} checked{% endif %}> Not sure</label>
+              </div>
+            </fieldset></li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endfor %}
+  </aside>
+</section>
+
+<section class="card assessment" id="assessment" aria-live="polite">
+  {% include "exam/_triage.html" %}
+</section>
+
+<section class="card">
+  {% if can_record %}
+    <label class="grow">Anything else you noticed (optional)
+      <textarea name="notes" maxlength="1000" rows="2" placeholder="e.g. she stopped eating this morning">{{ last.notes|default:"" }}</textarea></label>
+    <p><button type="submit" class="big-btn">Save my check</button>
+      <span class="muted">The vet sees your answers on the cow's page.</span></p>
+  {% else %}
+    <p class="muted">Your role can look at the check but not save it.</p>
+  {% endif %}
+</section>
+</form>
+
+<details class="card tech-details">
+  <summary>Where this comes from</summary>
+  <ul class="muted">
+    <li>"Call the vet now" follows the World Organisation for Animal Health (WOAH): blisters,
+      drooling with limping, several animals sick or young calves dying can be foot-and-mouth
+      disease, which must be reported.</li>
+    <li>The other levels are general veterinary practice, <strong>to be validated by a veterinarian</strong>.</li>
+    <li>The collar's AI compares her measurements with her own normal; it does not look at her
+      mouth or feet: that is why your eyes are needed.</li>
+  </ul>
+</details>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>
+<script src="{% asset 'js/exam.js' %}"></script>
+{% endblock %}

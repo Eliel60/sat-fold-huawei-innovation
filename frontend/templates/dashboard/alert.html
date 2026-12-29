@@ -24,18 +24,27 @@
       <a class="big-btn ghost" href="{% url 'viewer3d:index' %}?alert={{ alert.id }}">See the virus in 3D</a>
     </div>
   {% endif %}
-  {% if request.user|can_see_analysis %}
-    <div class="exam-summary">
+  <div class="exam-summary">
+    {% if last_check %}
+      <p><strong>Farmer check {{ last_check.examined_at|date:"d M H:i" }}</strong>{% if last_check.examined_by %} by {{ last_check.examined_by.get_username }}{% endif %}:
+        {% if last_check.result.level %}<span class="chip triage-chip-{{ last_check.result.level }}">{{ last_check.result.title }}</span>{% else %}nothing seen{% endif %}</p>
+      {% if last_check.result.seen %}<p class="muted">Saw: {{ last_check.result.seen|join:" · " }}{% if last_check.result.unsure_labels %}. Not sure: {{ last_check.result.unsure_labels|join:" · " }}{% endif %}</p>{% endif %}
+      {% if last_check.notes %}<p class="muted">"{{ last_check.notes }}"</p>{% endif %}
+    {% endif %}
+    {% if request.user|can_see_analysis %}
       {% if last_exam %}
-        <p><strong>Examined {{ last_exam.examined_at|date:"d M H:i" }}</strong>{% if last_exam.examined_by %} by {{ last_exam.examined_by.get_username }}{% endif %}{% if last_exam.result.vesicular %} · <span class="txt-alert">blisters seen</span>{% endif %}.
+        <p><strong>Vet examination {{ last_exam.examined_at|date:"d M H:i" }}</strong>{% if last_exam.examined_by %} by {{ last_exam.examined_by.get_username }}{% endif %}{% if last_exam.result.vesicular %} · <span class="txt-alert">blisters seen</span>{% endif %}.
           {% with dx=last_exam.result.diseases %}{% if dx %}The signs fit best: {% for d in dx|slice:":3" %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No disease of the guide fitted.{% endif %}{% endwith %}</p>
         {% if last_exam.notes %}<p class="muted">"{{ last_exam.notes }}"</p>{% endif %}
-      {% else %}
+      {% elif not last_check %}
         <p>Examine her with the guide: tick the signs you see on the 3D cow, and it lists the diseases that fit and what to do.</p>
       {% endif %}
-      <a class="big-btn ghost" href="{% url 'exam:page' alert.id %}">{% if last_exam %}Open the examination guide{% else %}Examination guide (3D){% endif %}</a>
-    </div>
-  {% endif %}
+      <a class="big-btn ghost" href="{% url 'exam:page' alert.id %}">Examination guide (3D)</a>
+    {% else %}
+      {% if not last_check %}<p>Not sure what is wrong? <strong>Check her yourself</strong> with the 3D cow: answer simple questions and the page tells you when to call the vet.</p>{% endif %}
+      <a class="big-btn{% if not last_check %} s-urgent{% else %} ghost{% endif %}" href="{% url 'exam:page' alert.id %}">{% if last_check %}Check her again{% else %}Check her (3D guide){% endif %}</a>
+    {% endif %}
+  </div>
   {% if alert.is_open %}
     {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
     {% if alert.status == "examining" and not alert.has_positive_lab_result and perms.alerts.close_alert %}

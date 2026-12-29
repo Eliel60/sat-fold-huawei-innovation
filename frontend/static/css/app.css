@@ -522,3 +522,33 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .dx .small { font-size: 0.85rem; }
 .tool[hidden] { display: none; }
 .stage-toolbar:not(:has(.tool:not([hidden]))) { display: none; }
+
+/* Farmer check (exam app, farmer mode) */
+.ai-saw { padding: 0.7rem 0.9rem; margin: 0.6rem 0; border-radius: 10px; background: var(--tint-primary);
+  border: 1px solid var(--ring-primary); }
+.ai-saw p { margin: 0; }
+.ai-saw .small-note { margin-top: 0.3rem; }
+.zone-how { margin: 0 0.8rem 0.4rem; font-size: 0.85rem; color: var(--ink-secondary); }
+.q-list { list-style: none; margin: 0; padding: 0 0.5rem 0.5rem; display: grid; gap: 0.4rem; }
+.q { margin: 0; padding: 0.5rem 0.55rem; border: 1px solid var(--border-subtle); border-radius: 8px; }
+.q legend { padding: 0; font-size: 0.9rem; color: var(--ink-primary); float: left; width: 100%; margin-bottom: 0.4rem; }
+.answers { clear: both; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+.answers label { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 40px;
+  border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-panel); font-size: 0.88rem;
+  font-weight: 600; cursor: pointer; }
+.answers input { width: auto; display: inline-block; margin: 0; accent-color: var(--accent-primary); }
+.answers label:has(input[value=yes]:checked) { background: var(--tint-danger); border-color: var(--ring-danger); color: var(--ink-strong); }
+.answers label:has(input[value=no]:checked) { background: var(--tint-ok); border-color: var(--ring-ok); color: var(--ink-strong); }
+.answers label:has(input[value=unsure]:checked) { background: var(--tint-warn); border-color: var(--ring-warn); color: var(--ink-strong); }
+.triage { padding: 0.9rem 1rem; border-radius: 10px; margin-bottom: 0.8rem; border: 1px solid; }
+.triage-title { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--ink-strong); }
+.triage-why { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.triage-now { background: var(--tint-danger); border-color: var(--ring-danger); color: var(--status-danger-text); }
+.triage-today { background: var(--tint-warn); border-color: var(--ring-warn); color: var(--status-warn-text); }
+.triage-watch { background: var(--tint-ok); border-color: var(--ring-ok); color: var(--status-ok-text); }
+.vet-message { margin-top: 0.8rem; padding: 0.8rem 0.9rem; border-radius: 10px; background: var(--surface-inset);
+  border: 1px solid var(--border-subtle); }
+.msg-text { margin: 0.2rem 0 0.7rem; color: var(--ink-primary); }
+.triage-chip-now { background: var(--tint-danger); color: var(--status-danger-text); border-color: var(--ring-danger); }
+.triage-chip-today { background: var(--tint-warn); color: var(--status-warn-text); border-color: var(--ring-warn); }
+.triage-chip-watch { background: var(--tint-ok); color: var(--status-ok-text); border-color: var(--ring-ok); }

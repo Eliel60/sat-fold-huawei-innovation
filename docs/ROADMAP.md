@@ -33,6 +33,10 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
       checklist of signs, compatible diseases (decision support, not probabilities), WOAH
       steps when a blister is seen, exam saved on the alert. The signs of the diseases other
       than foot-and-mouth disease and the order of the list are to be validated by a vet.
+- [x] Farmer check (added 2026-12-30): the farmer, without the vet, starts from what the
+      collar's AI saw, answers plain questions on the 3D cow and gets when to call the vet
+      (now / today / watch), what to do meanwhile and a message for the vet. Urgency rules
+      beyond WOAH's "call now" signs are to be validated by a vet.
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**

@@ -332,6 +332,7 @@ user can view every page; actions need a permission:
 | upload lab files | `lab.add_labfile` | | ✓ | ✓ |
 | enter a lab result | `lab.record_lab_result` | | ✓ | ✓ |
 | record a clinical examination | `exam.add_clinicalexam` | | ✓ | |
+| record a farmer check | `exam.record_farmer_check` | ✓ | ✓ | |
 
 `python backend\manage.py assign_role <username> farmer|vet|lab [--remove]`. Superusers have
 every permission.
@@ -362,6 +363,21 @@ diagnose; it never decides in their place.**
   steps (report to the veterinary authorities, stop movements, samples, transport, lab tests).
 - Signs the collar measured (`reasons` "temperature high" → fever, "activity low" → moves
   less; an open herd warning → several animals) start ticked; the vet can untick them.
-- `ClinicalExam`: `alert`, `examined_by`, `examined_at`, `signs` (codes ticked), `measured`
-  (codes the collar measured), `notes` (≤ 1000 characters), `result` (the list shown, kept to
-  compare later with the lab result), `simulated` (copied from the alert).
+- **Farmer check** (farmers; `knowledge.FARMER`, `knowledge.triage`): one or more plain
+  questions per zone (25 in all), answered yes / no / not sure; collar-measured signs start at
+  "yes". The answer is how urgent it is to call the vet, never a disease:
+  - **now**: any blister, young calves dying, horses with the same sores, or drooling with
+    limping / with several animals, limping with several animals, raw patches in the mouth with
+    several animals (WOAH: a suspicion to report). Steps: call the vet, keep all animals on the
+    farm, keep her apart, hygiene, do not touch the blisters;
+  - **today**: any other sign except the mild ones (moves less, runny eyes, runny nose,
+    shivering, lip smacking), two mild signs, or "not sure" about blisters;
+  - **watch**: one mild sign: look again in about 6 hours;
+  - the levels other than "now" are general practice [vet-check], to be validated by a vet.
+  The page builds a message for the vet (cow, level, collar reasons, signs, "not sure") with
+  `tel:` and `sms:` links to `VET_PHONE` (sent from the farmer's own phone, not by the server).
+  Saving a check moves a "new" alert to "being examined" (note "Farmer check: …").
+- `ClinicalExam`: `alert`, `kind` (vet / farmer), `examined_by`, `examined_at`, `signs` (codes ticked or answered yes), `unsure` (farmer: codes answered "not sure"), `measured`
+  (codes the collar measured), `notes` (≤ 1000 characters), `result` (vet: the list shown, kept
+  to compare later with the lab result; farmer: the urgency level and why), `simulated`
+  (copied from the alert).

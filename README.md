@@ -16,9 +16,12 @@ A collar on each animal measures body temperature, activity, heart rate and GPS 
 The measurements reach a Django backend, an AI model compares each animal with its own normal
 behaviour and returns an anomaly score, and when an anomaly persists the farmer receives an SMS
 with the animal's number and position. A vet or the farmer then examines the animal and records
-the outcome in the dashboard. At the cow, the vet can use the **examination guide** (a 3D cow
-with the zones to examine): the vet ticks the signs seen, the guide lists the diseases that fit
-them and what to do (samples, report to the authorities), and the exam is saved on the alert.
+the outcome in the dashboard. At the cow, the **examination guide** (a 3D cow with the zones to
+examine) helps in two ways. The **farmer**, even without the vet, starts from what the collar's
+AI saw, answers simple questions part by part, and the guide says **when to call the vet** (now,
+today, or watch her) and what to do meanwhile, with a message ready to send to the vet. The
+**vet** ticks the signs seen and the guide lists the diseases that fit them and what to do
+(samples, report to the authorities). Both are saved on the alert.
 
 **The system helps the vet diagnose; it never decides in their place.** An alert is not a
 diagnosis, the guide lists compatible diseases (not probabilities), and the lab confirms.

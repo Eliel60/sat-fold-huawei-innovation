@@ -10,6 +10,9 @@
   <p class="muted">Click a zone on the cow, look for the signs listed, and tick what you see. The
     guide lists the diseases that <strong>fit</strong> these signs and what to do next.
     <strong>It helps the vet; it does not decide.</strong> The vet makes the diagnosis and the lab confirms it.</p>
+  {% if check %}<p class="note-box small-note"><strong>Farmer check {{ check.examined_at|date:"d M H:i" }}:</strong>
+    {{ check.result.title|default:"nothing seen" }}{% if check.result.seen %} — saw: {{ check.result.seen|join:" · " }}{% endif %}{% if check.result.unsure_labels %}; not sure: {{ check.result.unsure_labels|join:" · " }}{% endif %}.{% if not last %} Its "yes" answers are ticked below.{% endif %}</p>{% endif %}
+  <p class="muted small-note"><a href="?mode=farmer">See what the farmer sees</a></p>
   {% if last %}<p class="muted small-note">Last examination recorded {{ last.examined_at|date:"d M H:i" }}{% if last.examined_by %} by {{ last.examined_by.get_username }}{% endif %}: its signs are ticked below.</p>{% endif %}
 </section>
 

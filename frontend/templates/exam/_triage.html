@@ -1,0 +1,26 @@
+{# Farmer check result: when to call the vet. Expects t = exam.knowledge.triage(), alert, vet_phone, message. Also returned as HTML by exam:assess. #}
+<h2>What to do</h2>
+{% if not t.level %}
+  <p class="muted">Answer the questions: the page will tell you when to call the vet.
+    {% if vet_phone %}You can call the vet at any time if you are worried.{% endif %}</p>
+  {% if vet_phone %}<p><a class="big-btn ghost" href="tel:{{ vet_phone }}">Call the vet</a></p>{% endif %}
+{% else %}
+  <div class="triage triage-{{ t.level }}" {% if t.level == "now" %}role="alert"{% endif %}>
+    <p class="triage-title">{{ t.title }}</p>
+    {% if t.why %}<ul class="triage-why">{% for w in t.why %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  <ol class="steps">{% for s in t.do %}<li>{{ s }}</li>{% endfor %}</ol>
+  <div class="vet-message">
+    <p class="muted small-note">Message for the vet:</p>
+    <p class="msg-text">{{ message }}</p>
+    <div class="action-buttons">
+      {% if vet_phone %}
+        <a class="big-btn{% if t.level == 'now' %} s-urgent{% endif %}" href="tel:{{ vet_phone }}">Call the vet</a>
+        <a class="big-btn ghost" href="sms:{{ vet_phone }}?body={{ message|urlencode }}">Send this by SMS</a>
+      {% else %}
+        <p class="muted small-note">No vet phone number is set (VET_PHONE): call your vet and read them this message.</p>
+      {% endif %}
+    </div>
+  </div>
+  <p class="muted small-note">This says when to call the vet, not what she has. Only the vet and the lab can say what it is.</p>
+{% endif %}

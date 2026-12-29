@@ -215,3 +215,121 @@ def measured_signs(alert, herd_warning=False):
     if herd_warning:
         out.append("several_animals")
     return list(dict.fromkeys(out))
+
+
+# ---------------------------------------------------------------------------------------------
+# Farmer check: plain questions, zone by zone, and how urgent it is to call the vet.
+# The farmer answers yes / no / not sure; the guide says WHEN to call the vet, never what the
+# disease is. "Call now" rules follow WOAH (blisters, drooling with lameness, several animals,
+# deaths of young calves: a suspicion to report). The other levels are general veterinary
+# practice [vet-check]: TO BE VALIDATED BY A VETERINARIAN.
+# ---------------------------------------------------------------------------------------------
+
+# zone -> (how to look, [(sign code, question)])
+FARMER = {
+    "general": ("Look at her from a few metres away first, then at the other animals.", [
+        ("anorexia", "Is she not eating, or eating much less than usual?"),
+        ("milk_drop", "Is she giving much less milk than usual?"),
+        ("fever", "Did you take her temperature (thermometer in the rectum): is it above 39.5 °C?"),
+        ("less_active", "Is she moving much less than usual, or not wanting to get up?"),
+        ("shivering", "Is she shivering?"),
+        ("respiratory", "Is she coughing, or breathing fast or with difficulty?"),
+        ("diarrhoea", "Does she have diarrhoea?"),
+        ("several_animals", "Are other animals sick in the same way?"),
+        ("young_deaths", "Have young calves died suddenly?"),
+        ("abortion", "Has she (or another cow) aborted?"),
+        ("horses_affected", "Do horses on the farm also have sores in the mouth or on the feet?"),
+    ]),
+    "mouth": ("Wear gloves. Have someone hold her head, lift the lip gently and look at the "
+              "tongue, the gums and the hard pad at the top front. Use a torch.", [
+        ("drooling", "Is she drooling, with strings of saliva hanging from her mouth?"),
+        ("mouth_vesicles", "Do you see blisters (bubbles of skin with liquid) in the mouth or on the lips?"),
+        ("mouth_erosions", "Do you see raw red patches, as if skin has peeled off, in the mouth?"),
+        ("lip_smacking", "Is she smacking her lips or grinding her teeth?"),
+    ]),
+    "muzzle": ("Look at the nose and the nostrils.", [
+        ("nose_vesicles", "Do you see blisters or raw patches on the nose or nostrils?"),
+        ("nasal_discharge", "Is her nose running, or very red?"),
+    ]),
+    "eyes": ("Look at both eyes from the side.", [
+        ("eye_discharge", "Are her eyes red, watery, or with pus?"),
+        ("corneal_opacity", "Is the front of an eye cloudy or white?"),
+    ]),
+    "feet": ("Watch her walk, then look between the claws and at the top of the hoof (wear gloves).", [
+        ("lameness", "Is she limping, stamping or kicking her feet, or not wanting to walk?"),
+        ("foot_vesicles", "Do you see blisters or raw patches between the claws or at the top of the hoof?"),
+    ]),
+    "udder": ("Look at the teats and the udder before milking (wear gloves).", [
+        ("teat_vesicles", "Do you see blisters or raw patches on the teats or the udder?"),
+    ]),
+    "rear": ("Look at the tail, under the tail and at the back legs.", [
+        ("tail_soiling", "Are the tail and back legs dirty with diarrhoea?"),
+        ("vulval_discharge", "Is liquid or pus coming from under the tail (vulva)?"),
+        ("vulva_lesions", "Do you see spots or red sores on the vulva?"),
+    ]),
+}
+FARMER_SIGNS = {code for _, qs in FARMER.values() for code, _ in qs}
+
+# Alone, these are mild; with others, or two of them, call the vet today.
+MINOR = {"less_active", "eye_discharge", "nasal_discharge", "shivering", "lip_smacking"}
+URGENT_ALONE = set(VESICLE_SIGNS) | {"young_deaths", "horses_affected"}
+URGENT_PAIRS = [("drooling", "lameness"), ("drooling", "several_animals"),
+                ("lameness", "several_animals"), ("mouth_erosions", "several_animals")]
+
+TRIAGE = {
+    "now": ("Call the vet now",
+            ["Call the vet now and say what you saw (the message below).",
+             "Keep ALL animals on the farm: do not sell, move or lend any animal until the vet has come.",
+             "Keep her apart from the others if you can. Keep visitors and vehicles away.",
+             "After touching her: wash your hands, clean your boots, change your clothes before "
+             "going near other animals.",
+             "Do not burst or touch the blisters."]),
+    "today": ("Call the vet today",
+              ["Call the vet today and say what you saw (the message below).",
+               "Keep her apart if you can; give her water, food and shade.",
+               "Look at her again in a few hours. If you see blisters, drooling with limping, or "
+               "other animals getting sick: call the vet NOW."]),
+    "watch": ("Watch her",
+              ["Look at her again in about 6 hours, and when the collar alerts again.",
+               "Call the vet if she gets worse, stops eating, or if you are worried: you can always call."]),
+}
+
+
+def triage(yes, unsure=()):
+    """How urgent it is to call the vet, from the farmer's answers. Not a diagnosis.
+
+    Returns {"level": "now"|"today"|"watch"|None, "title", "why": [...], "do": [...],
+    "signs": [codes], "unsure": [codes], "seen": [labels], "unsure_labels": [labels]}."""
+    yes = [s for s in dict.fromkeys(yes) if s in SIGNS]
+    unsure = [s for s in dict.fromkeys(unsure) if s in SIGNS and s not in yes]
+    y = set(yes)
+    why = []
+    if y & set(VESICLE_SIGNS):
+        why.append("Blisters can be foot-and-mouth disease: it spreads very fast and must be "
+                   "reported to the veterinary authorities. Only the vet and the lab can say what it is.")
+    if "young_deaths" in y:
+        why.append("Sudden deaths of young calves can come with a disease that spreads fast.")
+    if "horses_affected" in y:
+        why.append("Horses with the same sores: a disease that spreads between animals is possible.")
+    for a, b in URGENT_PAIRS:
+        if a in y and b in y:
+            why.append(f"{SIGNS[a][1]} together with: {SIGNS[b][1].lower()}.")
+    if why:
+        level = "now"
+    else:
+        serious = y - MINOR
+        unsure_blisters = set(unsure) & set(VESICLE_SIGNS)
+        if serious or len(y) >= 2 or unsure_blisters:
+            level = "today"
+            if unsure_blisters:
+                why.append("You were not sure about blisters: the vet must look at them.")
+            if serious or len(y) >= 2:
+                why.append("She shows signs of illness that the vet should examine.")
+        elif y or unsure:
+            level = "watch"
+            why.append("Only a mild sign so far.")
+        else:
+            level = None
+    title, do = TRIAGE[level] if level else ("", [])
+    return {"level": level, "title": title, "why": why, "do": do, "signs": yes, "unsure": unsure,
+            "seen": [SIGNS[s][1] for s in yes], "unsure_labels": [SIGNS[s][1] for s in unsure]}

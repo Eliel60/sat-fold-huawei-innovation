@@ -1,6 +1,7 @@
-// Clinical examination guide: click a zone on the 3D cow -> its checklist opens and the zone is
-// highlighted; ticking a sign refreshes "What fits these signs" from the server (same code as
-// the recorded result). Works without JS: the form still records the examination.
+// Examination guide on the 3D cow (vet guide and farmer check): click a zone -> its checklist
+// opens, the zone is highlighted and the camera zooms on it; ticking a sign (vet) or answering a
+// question (farmer) refreshes the result from the server (same code as the recorded result).
+// Works without JS: the form still records the examination.
 (function () {
   "use strict";
   const form = document.getElementById("exam-form");
@@ -91,7 +92,8 @@
   function counts() {
     const n = {};
     form.querySelectorAll(".zone-group").forEach((g) => {
-      n[g.dataset.zone] = g.querySelectorAll("input[name=signs]:checked").length;
+      // vet: ticked signs; farmer: questions answered "yes"
+      n[g.dataset.zone] = g.querySelectorAll("input[name=signs]:checked, input[type=radio][value=yes]:checked").length;
     });
     document.querySelectorAll("[data-count-for]").forEach((el) => {
       const k = n[el.dataset.countFor] || 0;
@@ -119,6 +121,8 @@
       }
     }, 150);
   }
-  form.addEventListener("change", (e) => { if (e.target.name === "signs") refresh(); });
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "signs" || e.target.name.startsWith("q_")) refresh();
+  });
   counts();
 })();

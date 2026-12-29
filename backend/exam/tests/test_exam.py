@@ -64,13 +64,71 @@ def test_measured_signs_come_from_the_alert(alert):
     assert K.measured_signs(alert, herd_warning=True) == ["less_active", "fever", "several_animals"]
 
 
-def test_farmer_is_sent_back_and_page_needs_login(client, alert, as_role):
+def test_page_needs_login(client, alert):
     assert client.get(f"/alerts/{alert.id}/exam/").status_code == 302
+
+
+def test_triage_levels():
+    assert K.triage(["foot_vesicles"])["level"] == "now"
+    assert K.triage(["drooling", "lameness"])["level"] == "now"
+    assert K.triage(["young_deaths"])["level"] == "now"
+    t = K.triage(["fever", "anorexia"])
+    assert t["level"] == "today" and "Call the vet today" in t["do"][0]
+    assert K.triage([], unsure=["mouth_vesicles"])["level"] == "today"   # not sure about blisters
+    assert K.triage(["eye_discharge"])["level"] == "watch"
+    assert K.triage([])["level"] is None
+    assert K.FARMER_SIGNS <= set(K.SIGNS) and set(K.FARMER) <= set(K.ZONES)
+
+
+def test_farmer_triage_never_names_a_disease_as_the_answer():
+    t = K.triage(["mouth_vesicles", "drooling"])
+    names = {d["name"] for d in K.DISEASES.values()}
+    assert t["title"] not in names and all(n not in t["title"] for n in names)
+
+
+def test_farmer_gets_the_farmer_check_with_collar_answer(client, alert, as_role, settings):
+    settings.VET_PHONE = "+10000000001"
     as_role("farmer")
-    resp = client.get(f"/alerts/{alert.id}/exam/")
-    assert resp.status_code == 302 and resp.url == f"/alerts/{alert.id}/"
-    assert client.post(f"/alerts/{alert.id}/exam/assess/").status_code == 403
-    assert "Examination guide" not in client.get(f"/alerts/{alert.id}/").content.decode()
+    page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
+    assert "What the collar&#x27;s AI saw" in page or "What the collar's AI saw" in page
+    assert 'name="q_fever" value="yes" checked' in page and "the collar measured this" in page
+    assert "Foot-and-mouth disease" not in page.split("Where this comes from")[0].split("What to do")[1]
+    resp = client.post(f"/alerts/{alert.id}/exam/assess/", {"mode": "farmer", "q_mouth_vesicles": "yes"})
+    data = resp.json()
+    assert data["level"] == "now" and "tel:+10000000001" in data["html"] and "sms:+10000000001" in data["html"]
+    assert "Cow #0007 (Daisy): Call the vet now." in data["html"]
+    assert "Check her (3D guide)" in client.get(f"/alerts/{alert.id}/").content.decode()
+
+
+def test_farmer_saves_a_check_the_vet_sees(client, alert, as_role, django_user_model, give_role):
+    alert.status = Alert.NEW
+    alert.save()
+    farmer = as_role("farmer")
+    resp = client.post(f"/alerts/{alert.id}/exam/", {"mode": "farmer", "q_foot_vesicles": "yes",
+                                                      "q_lameness": "unsure", "q_drooling": "no",
+                                                      "notes": "limps since this morning"})
+    assert resp.status_code == 302
+    check = ClinicalExam.objects.get()
+    assert check.kind == ClinicalExam.FARMER and check.examined_by == farmer
+    assert check.signs == ["foot_vesicles"] and check.unsure == ["lameness"]
+    assert check.result["level"] == "now"
+    alert.refresh_from_db()
+    assert alert.status == Alert.EXAMINING       # the farmer looked at her
+    vet = give_role(django_user_model.objects.create_user("vet2", password="pw-for-tests"), "vet")
+    client.force_login(vet)
+    page = client.get(f"/alerts/{alert.id}/").content.decode()
+    assert "Farmer check" in page and "Call the vet now" in page and "limps since this morning" in page
+    guide = client.get(f"/alerts/{alert.id}/exam/").content.decode()
+    assert 'value="foot_vesicles" checked' in guide and "Farmer check" in guide
+    assert "Your answers" not in guide and "Look and answer" in client.get(
+        f"/alerts/{alert.id}/exam/?mode=farmer").content.decode()
+
+
+def test_farmer_cannot_record_a_vet_exam(client, alert, as_role):
+    as_role("farmer")
+    client.post(f"/alerts/{alert.id}/exam/", {"signs": ["fever"]})   # no mode: still the farmer check
+    exam = ClinicalExam.objects.get()
+    assert exam.kind == ClinicalExam.FARMER and exam.signs == []
 
 
 def test_vet_sees_guide_with_collar_sign_ticked(client, alert, as_role):
@@ -88,6 +146,7 @@ def test_live_assessment_returns_the_same_html(client, alert, as_role):
     assert data["vesicular"] and data["diseases"][0]["id"] == "fmd"
     assert "exam-urgent" in data["html"] and "Foot-and-mouth disease" in data["html"]
     assert ClinicalExam.objects.count() == 0     # nothing stored
+    assert client.post(f"/alerts/{alert.id}/exam/assess/", {"mode": "vet"}).json()["signs"] == []
 
 
 def test_vet_records_an_exam_shown_on_the_alert(client, alert, as_role):
@@ -96,7 +155,7 @@ def test_vet_records_an_exam_shown_on_the_alert(client, alert, as_role):
                        {"signs": ["mouth_vesicles", "drooling", "bogus"], "notes": "2 other cows drool"})
     assert resp.status_code == 302 and resp.url == f"/alerts/{alert.id}/"
     exam = ClinicalExam.objects.get()
-    assert exam.examined_by == vet and exam.signs == ["mouth_vesicles", "drooling"]
+    assert exam.kind == ClinicalExam.VET and exam.examined_by == vet and exam.signs == ["mouth_vesicles", "drooling"]
     assert exam.measured == ["fever"] and exam.simulated and exam.result["vesicular"]
     page = client.get(f"/alerts/{alert.id}/").content.decode()
     assert "blisters seen" in page and "Foot-and-mouth disease" in page and "2 other cows drool" in page
