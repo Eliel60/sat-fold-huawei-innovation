@@ -24,6 +24,9 @@ class ClinicalExam(models.Model):
     measured = models.JSONField(default=list, help_text="sign codes the collar had already measured")
     unsure = models.JSONField(default=list, blank=True,
                               help_text="farmer check: sign codes answered 'not sure'")
+    absent = models.JSONField(default=list, blank=True,
+                              help_text="farmer check: sign codes answered 'no' (not seen), kept "
+                              "apart from questions left unanswered, for learning")
     notes = models.CharField(max_length=1000, blank=True)
     result = models.JSONField(default=dict, help_text="what the guide showed: the compatible "
                               "diseases (vet) or how urgent it is to call the vet (farmer)")

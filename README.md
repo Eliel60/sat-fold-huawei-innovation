@@ -21,7 +21,9 @@ examine) helps in two ways. The **farmer**, even without the vet, starts from wh
 AI saw, answers simple questions part by part, and the guide says **when to call the vet** (now,
 today, or watch her) and what to do meanwhile, with a message ready to send to the vet. The
 **vet** ticks the signs seen and the guide lists the diseases that fit them and what to do
-(samples, report to the authorities). Both are saved on the alert.
+(samples, report to the authorities). Both are saved on the alert. Every examined cow with a lab
+result becomes a case for a **learning loop**: the rules are measured against the lab, and a
+symptom AI (`ai/symptoms.py`) is trained only once there are enough real confirmed cases.
 
 **The system helps the vet diagnose; it never decides in their place.** An alert is not a
 diagnosis, the guide lists compatible diseases (not probabilities), and the lab confirms.

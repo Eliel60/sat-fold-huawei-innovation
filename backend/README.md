@@ -79,6 +79,8 @@ python backend\manage.py train_model     # last 14 days; the running server pick
 python backend\manage.py assign_role demo vet     # roles: farmer | vet | lab
 python backend\manage.py create_demo_pasture      # 900 m square around the simulator farm
 python backend\manage.py export_labels --out labels.csv   # closed alerts = labels
+python backend\manage.py learning_report                   # examined cases, readiness of the symptom AI
+python backend\manage.py export_cases --out cases.csv      # examined alerts as cases (ai/symptoms.py)
 pytest backend
 ```
 

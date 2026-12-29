@@ -67,12 +67,11 @@ def _ticked(post):
     return [s for s in post.getlist("signs") if s in K.SIGNS]
 
 
-def _answers(post):
-    """Farmer answers: radio q_<code> = yes / no / unsure."""
-    yes = [c for c in K.FARMER_SIGNS if post.get(f"q_{c}") == "yes"]
-    unsure = [c for c in K.FARMER_SIGNS if post.get(f"q_{c}") == "unsure"]
+def _answers(post, with_no=False):
+    """Farmer answers: radio q_<code> = yes / no / unsure (unanswered questions are none of them)."""
     order = list(K.SIGNS)
-    return sorted(yes, key=order.index), sorted(unsure, key=order.index)
+    pick = lambda v: sorted((c for c in K.FARMER_SIGNS if post.get(f"q_{c}") == v), key=order.index)
+    return (pick("yes"), pick("unsure"), pick("no")) if with_no else (pick("yes"), pick("unsure"))
 
 
 def _photos(code):
@@ -80,14 +79,15 @@ def _photos(code):
              "source": K.commons_url(src)} for f, cap, who, lic, src in K.SIGN_PHOTOS.get(code, [])]
 
 
-def _questions(yes, unsure, measured):
+def _questions(yes, unsure, measured, absent=()):
     groups = []
     for zid, zlabel in K.ZONES.items():
         if zid not in K.FARMER:
             continue
         how, qs = K.FARMER[zid]
         items = [{"code": c, "question": q, "measured": c in measured, "photos": _photos(c),
-                  "answer": "yes" if c in yes else "unsure" if c in unsure else ""} for c, q in qs]
+                  "answer": "yes" if c in yes else "unsure" if c in unsure else "no" if c in absent else ""}
+                 for c, q in qs]
         groups.append({"id": zid, "label": zlabel, "how": how, "questions": items})
     return groups
 
@@ -160,18 +160,18 @@ def exam_page(request, alert_id):
 
 def _farmer_page(request, alert, measured):
     last = alert.exams.filter(kind=ClinicalExam.FARMER).first()
-    yes, unsure = (list(last.signs), list(last.unsure)) if last else (
-        [m for m in measured if m in K.FARMER_SIGNS], [])
+    yes, unsure, absent = (list(last.signs), list(last.unsure), list(last.absent)) if last else (
+        [m for m in measured if m in K.FARMER_SIGNS], [], [])
     can_record = request.user.has_perm(FARMER_RECORD)
     if request.method == "POST":
         if not can_record:
             messages.error(request, "Your role cannot record a check.")
             return redirect("exam:page", alert_id=alert.id)
-        yes, unsure = _answers(request.POST)
+        yes, unsure, absent = _answers(request.POST, with_no=True)
         t = K.triage(yes, unsure)
         check = ClinicalExam.objects.create(
             alert=alert, kind=ClinicalExam.FARMER, examined_by=request.user, signs=yes,
-            unsure=unsure, measured=measured, notes=request.POST.get("notes", "")[:1000],
+            unsure=unsure, absent=absent, measured=measured, notes=request.POST.get("notes", "")[:1000],
             result=t, simulated=alert.simulated)
         if alert.status == Alert.NEW and request.user.has_perm(status_permission(Alert.EXAMINING)):
             try:   # the farmer has looked at her: the alert is being checked
@@ -195,7 +195,7 @@ def _farmer_page(request, alert, measured):
     return render(request, "exam/farmer.html", {
         "alert": alert,
         "zones": [z for z in _zones() if z["id"] in K.FARMER],
-        "groups": _questions(yes, unsure, measured),
+        "groups": _questions(yes, unsure, measured, absent),
         "collar": reasons_sentence(alert.reasons) if alert.reasons else "",
         "measured_labels": [K.SIGNS[m][1] for m in measured],
         "last": last,

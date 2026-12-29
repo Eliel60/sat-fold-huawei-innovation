@@ -71,7 +71,7 @@
               {% endif %}
               <div class="answers">
                 <label><input type="radio" name="q_{{ q.code }}" value="yes"{% if q.answer == "yes" %} checked{% endif %}> Yes</label>
-                <label><input type="radio" name="q_{{ q.code }}" value="no"> No</label>
+                <label><input type="radio" name="q_{{ q.code }}" value="no"{% if q.answer == "no" %} checked{% endif %}> No</label>
                 <label><input type="radio" name="q_{{ q.code }}" value="unsure"{% if q.answer == "unsure" %} checked{% endif %}> Not sure</label>
               </div>
             </fieldset></li>

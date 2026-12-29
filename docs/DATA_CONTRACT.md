@@ -400,3 +400,25 @@ diagnose; it never decides in their place.**
   (codes the collar measured), `notes` (≤ 1000 characters), `result` (vet: the list shown, kept
   to compare later with the lab result; farmer: the urgency level and why), `simulated`
   (copied from the alert).
+
+## 14. Learning loop (symptom AI)
+
+Each examined alert becomes a case for the symptom AI (`backend/exam/learning.py`,
+`ai/symptoms.py`). Nothing here changes the guide automatically.
+
+- **Features**, one column per sign code (§13): `collar_<code>` (1 measured by the collar, else
+  0), `farmer_<code>` (1 yes, 0.5 not sure, 0 no, empty = not asked or not answered),
+  `vet_<code>` (1 ticked, 0 not ticked, empty = no vet exam). Plus `farmer_level` and `vet_top`
+  (the guide's first 3 diseases), to measure the rules.
+- **Labels**: `lab_<disease>` from the lab results, by what the lab looked for (`tested_for`, free
+  text matched per disease, e.g. "FMD", "foot and moth desease", "BVD", "bluetongue"): 1 a
+  positive result, 0 only negative results, empty = not tested or pending. `outcome` = how the
+  alert was closed.
+- **Training rule**: only real cases (`simulated` false); at least 10 positive, 10 negative and
+  50 labelled cases for the disease. Below that, `python -m ai.symptoms` refuses.
+- **Rules measured against the lab** (`learning_report`, AI feedback page): for foot-and-mouth
+  disease, how many lab-positive cases the farmer check sent "Call the vet now" (sensitivity)
+  and how many lab-negative cases it did not (specificity); for the vet guide, how often the
+  disease the lab found was among the first 3.
+- `python backend\manage.py export_cases --out cases.csv [--real-only]`, then
+  `python -m ai.symptoms cases.csv --label fmd`.

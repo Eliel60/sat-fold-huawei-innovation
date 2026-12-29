@@ -28,6 +28,8 @@ ai/
   mmcows.py        adapter for the public MmCows dataset (real cows) -> the input table
   mmcows_download.py  downloads only the MmCows files needed (about 80 MB, not the 18 GB zip)
   evaluate_mmcows.py  false alerts on real cows, detection of illnesses added to real readings
+  symptoms.py      symptom AI (learning loop): which signs point to a disease, learned from real
+                   examined cases with a lab result; refuses to train while there are too few
   tests/           tests on simulated data and on small made-up MmCows files
 ```
 
@@ -160,6 +162,30 @@ https://huggingface.co/datasets/neis-lab/mmcows
 python backend\manage.py train_model             # usual way: trains on the database (14 days)
 python -m ai.train --csv data.csv --out models   # standalone
 pytest ai
+```
+
+## Symptom AI (learning loop)
+
+The examination guide (backend `exam` app) uses rules today. Every examined alert is kept as a
+case: what the collar measured, the farmer's answers (yes / not sure / no, unanswered kept
+apart), the vet's ticks, and the lab results by disease. `symptoms.py` learns from those cases
+which signs point to a disease: logistic regression (its weights can be read sign by sign),
+classes balanced, measured by stratified cross-validation (AUC, sensitivity, specificity) and
+compared with the farmer rule "Call the vet now" for foot-and-mouth disease.
+
+- **It trains only on real cases**, and only with at least 10 positive and 10 negative lab results
+  for the disease and 50 labelled cases (a rule of thumb for a small model). Below that it
+  refuses ("Not trained: …") and the guide keeps its rules. Simulated cases are left out unless
+  `--allow-simulated` (pipeline test only: the numbers then mean nothing).
+- **Status (2026-12-30): not trained.** No real examined case with a lab result yet. No
+  performance figure exists: to be measured on real cases.
+- A trained model is a report for a vet (`models/symptoms/symptoms-<label>-<time>/report.json`
+  and `model.joblib`); it does not replace the guide's rules automatically.
+
+```powershell
+python backend\manage.py learning_report                    # cases, readiness, rules vs lab
+python backend\manage.py export_cases --out cases.csv       # one row per examined alert
+python -m ai.symptoms cases.csv --label fmd                  # trains only when there are enough
 ```
 
 ## Autoencoder

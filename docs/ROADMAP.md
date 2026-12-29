@@ -39,6 +39,10 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
       beyond WOAH's "call now" signs are to be validated by a vet.
 - [x] Example photos for the farmer questions (added 2026-12-30): 13 real cases (Wikimedia
       Commons, credited) for 9 signs.
+- [x] Learning loop (added 2026-12-30): every examined alert is a case (collar, farmer answers,
+      vet ticks, lab result by disease); the AI feedback page and `learning_report` measure the
+      rules against the lab; `ai/symptoms.py` trains a symptom model only on enough real cases
+      (10 positive, 10 negative, 50 in all). Not trained yet: no real case.
 - [x] Vet told automatically after a farmer check (added 2026-12-30): SMS (console; Huawei SMN
       in Phase 3) and e-mail (console or SMTP), once per alert and level.
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).

@@ -50,4 +50,46 @@
   <p class="muted small-note">Export the labels for model work:
     <code>python backend\manage.py export_labels --out labels.csv</code></p>
 </section>
+
+{% with L=learning %}
+<section class="card">
+  <h2>Learning from examinations</h2>
+  <p class="muted">Each examined cow becomes a case: what the collar measured, what the farmer
+    answered, what the vet ticked, and what the lab found. Today the examination guide uses
+    <strong>rules</strong> (WOAH and veterinary practice). The symptom AI is trained only on real
+    cases with a lab result, once there are enough of them.</p>
+  <ul class="plain-list inline">
+    <li><strong>{{ L.real }}</strong> real case{{ L.real|pluralize }}</li>
+    <li><strong>{{ L.with_farmer_check }}</strong> with a farmer check</li>
+    <li><strong>{{ L.with_vet_exam }}</strong> with a vet exam</li>
+    <li><strong>{{ L.with_lab_result }}</strong> with a lab result</li>
+    {% if L.simulated %}<li class="muted">{{ L.simulated }} simulated, not counted</li>{% endif %}
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Disease</th><th>Lab results</th><th>Positive</th><th>Negative</th><th>Symptom AI</th></tr></thead>
+    <tbody>
+    {% for r in L.readiness %}{% if r.labelled or r.disease == "fmd" %}
+      <tr><td>{{ r.name }}</td><td>{{ r.labelled }}</td><td>{{ r.positive }}</td><td>{{ r.negative }}</td>
+        <td>{% if r.ready %}<span class="chip ok">enough to train</span>{% else %}<span class="muted">not yet: needs {{ L.min.positive }} +, {{ L.min.negative }} −, {{ L.min.cases }} in all</span>{% endif %}</td></tr>
+    {% endif %}{% endfor %}
+    </tbody>
+  </table></div>
+  {% with f=L.rules.farmer v=L.rules.vet_top3 %}
+  <h3>How the rules did against the lab</h3>
+  {% if f.positives or f.negatives or v.cases %}
+    <ul>
+      {% if f.positives %}<li>Foot-and-mouth disease found by the lab: the farmer check said "Call the vet now" for <strong>{{ f.tp }} of {{ f.positives }}</strong>.</li>{% endif %}
+      {% if f.negatives %}<li>Lab negative for foot-and-mouth disease: the farmer check did not say "now" for <strong>{{ f.tn }} of {{ f.negatives }}</strong>.</li>{% endif %}
+      {% if v.cases %}<li>Vet guide: the disease the lab found was among the first 3 for <strong>{{ v.hits }} of {{ v.cases }}</strong>.</li>{% endif %}
+    </ul>
+  {% else %}
+    <p class="muted">No real case has both an examination and a lab result yet.</p>
+  {% endif %}
+  {% endwith %}
+  <p class="muted small-note">Export the cases and train when ready:
+    <code>python backend\manage.py export_cases --out cases.csv</code> then
+    <code>python -m ai.symptoms cases.csv --label fmd</code>
+    (it refuses while there are too few real cases).</p>
+</section>
+{% endwith %}
 {% endblock %}

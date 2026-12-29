@@ -229,8 +229,10 @@ def herd_alert_close(request, herd_id):
 @require_GET
 def feedback(request):
     """What the vets' decisions say about the alerts. For people; changes nothing."""
+    from exam.learning import learning_summary
+
     stats = alert_feedback()
-    return render(request, "dashboard/feedback.html", {"stats": stats,
+    return render(request, "dashboard/feedback.html", {"stats": stats, "learning": learning_summary(),
                                                         "simulated_data": stats["simulated"]})
 
 
