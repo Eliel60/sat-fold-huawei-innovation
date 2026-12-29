@@ -12,9 +12,11 @@ from django.db import models
 
 from alerts.models import Alert
 
-# "Tested for" text that names foot-and-mouth disease (English or French, or the usual
-# abbreviations). Used only to offer the 3D view of that virus, never to decide anything.
-FMD_RE = re.compile(r"foot[\s-]*(and|&)?[\s-]*mouth|\bfmdv?\b|aphteuse", re.IGNORECASE)
+# "Tested for" text that names foot-and-mouth disease (English or French, the usual
+# abbreviations, and common misspellings such as "foot and moth"). Used only to offer the 3D
+# view of that virus, never to decide anything.
+FMD_RE = re.compile(r"\bfoot[\s-]*(and|&|n)?[\s-]*m[ou]{1,2}th?\b|\bfmdv?\b|aph?th?euse",
+                    re.IGNORECASE)
 
 
 def mentions_fmd(text):

@@ -156,8 +156,10 @@ def test_pdf_viewer_allowed_windows_filename_and_locked_lab_confirmed_result(cli
 
 @pytest.mark.parametrize("text, expected", [
     ("foot-and-mouth disease", True), ("Foot and mouth", True), ("FMD serotype O", True),
-    ("FMDV", True), ("fièvre aphteuse", True), ("brucellosis", False), ("", False),
-    ("fmdx", False),
+    ("FMDV", True), ("fièvre aphteuse", True), ("fievre aphteuse", True),
+    ("foot and moth desease", True), ("foot-n-mouth", True), ("footmouth", True),
+    ("brucellosis", False), ("", False), ("fmdx", False), ("mouth swab", False),
+    ("football", False),
 ])
 def test_mentions_fmd(text, expected):
     from lab.models import mentions_fmd
