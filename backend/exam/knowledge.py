@@ -333,3 +333,62 @@ def triage(yes, unsure=()):
     title, do = TRIAGE[level] if level else ("", [])
     return {"level": level, "title": title, "why": why, "do": do, "signs": yes, "unsure": unsure,
             "seen": [SIGNS[s][1] for s in yes], "unsure_labels": [SIGNS[s][1] for s in unsure]}
+
+
+# Example photos for the farmer questions: "does it look like this?". Real cases from Wikimedia
+# Commons, resized (frontend/static/img/signs/, credits in CREDITS.md there). An example of
+# the SIGN, not of the disease: the caption says which case it comes from.
+# sign code -> [(file, caption, author, licence, Commons file name)]
+_IZ = "Dr. Tsv. Alexandrov (uploaded by Izvora)"
+_LU = "Lucyin (Lucien Mahin)"
+SIGN_PHOTOS = {
+    "mouth_vesicles": [
+        ("mouth_vesicles-1.jpg", "Burst blister on the inside of the lip (cow with foot-and-mouth disease).",
+         "OutJackHD", "CC BY 3.0", "Febre aftosa1.png"),
+        ("mouth_vesicles-2.jpg", "Burst blister on the dental pad, skin peeling off (cow with foot-and-mouth disease).",
+         "USDA", "Public domain", "Foot and mouth disease in mouth.jpg"),
+    ],
+    "mouth_erosions": [
+        ("mouth_erosions-1.jpg", "Raw red patches on the gums and the dental pad (cow with foot-and-mouth disease).",
+         _IZ, "CC BY-SA 3.0", "FMD Ki 4.JPG"),
+        ("mouth_erosions-2.jpg", "Raw patches on the tongue (cow with foot-and-mouth disease).",
+         _IZ, "CC BY-SA 3.0", "FMD Ki 7.JPG"),
+    ],
+    "drooling": [
+        ("drooling-1.jpg", "Strings of saliva and a runny nose (cow with infectious bovine rhinotracheitis).",
+         _LU, "CC BY-SA 4.0", "Nazitchenålite virûsse corante nåze.jpg"),
+    ],
+    "nasal_discharge": [
+        ("nasal_discharge-1.jpg", "Clear, runny nose (cow with infectious bovine rhinotracheitis).",
+         _LU, "CC BY-SA 4.0", "Nazitchenålite virûsse åmaye claire nåze.jpg"),
+    ],
+    "eye_discharge": [
+        ("eye_discharge-1.jpg", "Red, swollen inside of the eyelid (conjunctivitis, infectious bovine rhinotracheitis).",
+         _LU, "CC BY-SA 4.0", "Nazitchenålite virûsse djontivite toprès.jpg"),
+    ],
+    "corneal_opacity": [
+        ("corneal_opacity-1.jpg", "Cloudy, white front of the eye (cow with malignant catarrhal fever).",
+         "Fakri Fatima Zohra, with L. Mahin", "CC BY-SA 3.0", "Malignant catarrhal fever eye large ring.jpg"),
+    ],
+    "foot_vesicles": [
+        ("foot_vesicles-1.jpg", "Raw sore between the claws (cow with foot-and-mouth disease).",
+         _IZ, "CC BY-SA 3.0", "FMD Ki 6.JPG"),
+        ("foot_vesicles-2.jpg", "Sore at the top of the hoof and between the claws (cow with foot-and-mouth disease).",
+         _IZ, "CC BY-SA 3.0", "FMD Ki 2.JPG"),
+    ],
+    "teat_vesicles": [
+        ("teat_vesicles-1.jpg", "Blisters and sores on the teats (cow with foot-and-mouth disease).",
+         _IZ, "CC BY-SA 3.0", "FMD Ki 3.JPG"),
+        ("teat_vesicles-2.jpg", "Blisters on the teats (cow with foot-and-mouth disease).",
+         "Dr. D. Denev (uploaded by Izvora)", "CC BY-SA 3.0", "FMD Rz 2.JPG"),
+    ],
+    "tail_soiling": [
+        ("tail_soiling-1.jpg", "Tail and back legs dirty with liquid diarrhoea.",
+         "AHMinervino", "CC BY-SA 4.0", "Diarreia acidose.png"),
+    ],
+}
+
+
+def commons_url(name):
+    from urllib.parse import quote
+    return "https://commons.wikimedia.org/wiki/File:" + quote(name.replace(" ", "_"))

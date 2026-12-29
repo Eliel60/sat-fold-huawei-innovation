@@ -374,6 +374,11 @@ diagnose; it never decides in their place.**
     shivering, lip smacking), two mild signs, or "not sure" about blisters;
   - **watch**: one mild sign: look again in about 6 hours;
   - the levels other than "now" are general practice [vet-check], to be validated by a vet.
+  Example photos ("Does it look like this?", `knowledge.SIGN_PHOTOS`): 13 real cases from
+  Wikimedia Commons for 9 questions (blisters and raw patches in the mouth, drooling, runny
+  nose, red eyes, cloudy eye, sores on the feet and teats, tail dirty with diarrhoea). Public
+  domain, CC BY or CC BY-SA, credited under each photo and in
+  `frontend/static/img/signs/CREDITS.md`. A photo shows the sign, not a diagnosis.
   The page builds a message for the vet (cow, level, collar reasons, signs, "not sure") with
   `tel:` and `sms:` links to `VET_PHONE` (sent from the farmer's own phone, not by the server).
   Saving a check moves a "new" alert to "being examined" (note "Farmer check: …").

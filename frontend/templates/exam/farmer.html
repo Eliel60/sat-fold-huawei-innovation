@@ -58,6 +58,17 @@
           {% for q in g.questions %}
             <li><fieldset class="q">
               <legend>{{ q.question }}{% if q.measured %} <span class="chip measured">the collar measured this</span>{% endif %}</legend>
+              {% if q.photos %}
+                <details class="sign-photos">
+                  <summary>Does it look like this? <span class="muted">({{ q.photos|length }} photo{{ q.photos|length|pluralize }})</span></summary>
+                  {% for p in q.photos %}
+                    <figure>
+                      <a href="{{ p.url }}" target="_blank" rel="noopener"><img src="{{ p.url }}" alt="{{ p.caption }}" loading="lazy"></a>
+                      <figcaption>{{ p.caption }} <span class="credit-line">Photo: {{ p.credit }} — <a href="{{ p.source }}" target="_blank" rel="noopener">source</a></span></figcaption>
+                    </figure>
+                  {% endfor %}
+                </details>
+              {% endif %}
               <div class="answers">
                 <label><input type="radio" name="q_{{ q.code }}" value="yes"{% if q.answer == "yes" %} checked{% endif %}> Yes</label>
                 <label><input type="radio" name="q_{{ q.code }}" value="no"> No</label>

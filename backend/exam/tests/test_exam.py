@@ -276,3 +276,21 @@ def test_long_sms_is_cut_to_160(alert):
     t = K.triage(["mouth_vesicles", "foot_vesicles", "teat_vesicles", "drooling"])
     text = sms_text(alert, t)
     assert len(text) <= 160 and "CALL THE VET NOW" in text and text.endswith("Not a diagnosis.")
+
+
+def test_every_example_photo_exists_and_is_credited():
+    from django.conf import settings as s
+    credits = (s.BASE_DIR.parent / "frontend/static/img/signs/CREDITS.md").read_text(encoding="utf-8")
+    for code, photos in K.SIGN_PHOTOS.items():
+        assert code in K.FARMER_SIGNS
+        for f, cap, who, lic, src in photos:
+            assert (s.BASE_DIR.parent / "frontend/static/img/signs" / f).is_file()
+            assert lic in ("Public domain", "CC0", "CC BY 3.0", "CC BY-SA 3.0", "CC BY-SA 4.0")
+            assert f"`{f}`" in credits and who in credits
+
+
+def test_farmer_sees_example_photos_with_credit(client, alert, as_role):
+    as_role("farmer")
+    page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
+    assert "Does it look like this?" in page and "/static/img/signs/foot_vesicles-1.jpg" in page
+    assert "CC BY-SA 3.0" in page and "commons.wikimedia.org/wiki/File:FMD_Ki_6.JPG" in page

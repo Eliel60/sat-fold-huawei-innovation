@@ -554,3 +554,12 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .triage-chip-watch { background: var(--tint-ok); color: var(--status-ok-text); border-color: var(--ring-ok); }
 .auto-notify { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--tint-primary);
   border: 1px solid var(--ring-primary); }
+/* "Does it look like this?" photos under the farmer questions */
+.sign-photos { clear: both; margin: 0 0 0.5rem; }
+.sign-photos > summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--accent-primary-soft);
+  padding: 0.2rem 0; }
+.sign-photos figure { margin: 0.4rem 0 0.6rem; }
+.sign-photos img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-subtle); }
+.sign-photos figcaption { font-size: 0.82rem; color: var(--ink-primary); margin-top: 0.3rem; }
+.credit-line { display: block; font-size: 0.72rem; color: var(--ink-secondary); }
+.credit-line a { color: inherit; }

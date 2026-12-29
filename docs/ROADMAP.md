@@ -37,6 +37,8 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
       collar's AI saw, answers plain questions on the 3D cow and gets when to call the vet
       (now / today / watch), what to do meanwhile and a message for the vet. Urgency rules
       beyond WOAH's "call now" signs are to be validated by a vet.
+- [x] Example photos for the farmer questions (added 2026-12-30): 13 real cases (Wikimedia
+      Commons, credited) for 9 signs.
 - [x] Vet told automatically after a farmer check (added 2026-12-30): SMS (console; Huawei SMN
       in Phase 3) and e-mail (console or SMTP), once per alert and level.
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).

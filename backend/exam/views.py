@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.roles import status_permission
@@ -74,13 +75,18 @@ def _answers(post):
     return sorted(yes, key=order.index), sorted(unsure, key=order.index)
 
 
+def _photos(code):
+    return [{"url": static(f"img/signs/{f}"), "caption": cap, "credit": f"{who}, {lic}",
+             "source": K.commons_url(src)} for f, cap, who, lic, src in K.SIGN_PHOTOS.get(code, [])]
+
+
 def _questions(yes, unsure, measured):
     groups = []
     for zid, zlabel in K.ZONES.items():
         if zid not in K.FARMER:
             continue
         how, qs = K.FARMER[zid]
-        items = [{"code": c, "question": q, "measured": c in measured,
+        items = [{"code": c, "question": q, "measured": c in measured, "photos": _photos(c),
                   "answer": "yes" if c in yes else "unsure" if c in unsure else ""} for c, q in qs]
         groups.append({"id": zid, "label": zlabel, "how": how, "questions": items})
     return groups
