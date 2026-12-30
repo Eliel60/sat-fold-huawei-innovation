@@ -53,7 +53,7 @@ Phase 1 runs entirely on a Windows PC with no cloud account. IoTDA reception is 
 | IoTDA (device ingestion) | `IOT_BACKEND` | HTTP POST to Django |
 | ModelArts (scoring) | `SCORING_BACKEND` | in-process Isolation Forest |
 | SMN (SMS) | `NOTIFY_BACKEND` | print SMS to console |
-| OBS (object storage) | `STORAGE_BACKEND` | local filesystem |
+| OBS (object storage) | none yet (planned) | local filesystem |
 
 ## Sub-projects
 
