@@ -33,7 +33,7 @@ def _herd_warning(alert):
 
 
 def _zones():
-    """Label positions on the 3D cow (written by assets/3d/tools/build_cow.py)."""
+    """Label positions on the 3D cow (written by assets/3d/tools/import_cow.py)."""
     try:
         raw = json.loads((settings.ASSETS_3D_DIR / ZONES_FILE).read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
@@ -46,6 +46,14 @@ def _zones():
                         "position": " ".join(f"{float(x)}m" for x in z["position"]),
                         "normal": " ".join(f"{float(x)}m" for x in z["normal"])})
     return out
+
+
+def _cow_version():
+    """Changes when the cow file is rebuilt, so browsers fetch the new one (it is cached 1 h)."""
+    try:
+        return int((settings.ASSETS_3D_DIR / MODEL_FILE).stat().st_mtime)
+    except OSError:
+        return 0
 
 
 def _answers(post, with_no=False):
@@ -140,6 +148,7 @@ def _farmer_page(request, alert, measured):
         "collar": reasons_sentence(alert.reasons) if alert.reasons else "",
         "measured_labels": [K.SIGNS[m][1] for m in measured],
         "last": last,
+        "cow_v": _cow_version(),
         "can_record": can_record,
         "simulated_data": alert.simulated,
         **_triage_context(alert, t),
@@ -170,6 +179,7 @@ def cow_guide(request):
         "groups": _questions((), (), ()),
         "to_check": [{"alert": a, "why": reasons_sentence(a.reasons)} for a in to_check],
         "vet_phone": vet_phone(),
+        "cow_v": _cow_version(),
         "simulated_data": any(a.simulated for a in to_check),
     })
 
@@ -179,7 +189,7 @@ def cow_guide(request):
 def cow_model(request):
     path = settings.ASSETS_3D_DIR / MODEL_FILE
     if not path.is_file():
-        raise Http404("3D cow not built (assets/3d/tools/build_cow.py).")
+        raise Http404("3D cow not built (assets/3d/tools/import_cow.py).")
     response = FileResponse(path.open("rb"), content_type="model/gltf-binary")
     response["Cache-Control"] = "private, max-age=3600"
     response["X-Content-Type-Options"] = "nosniff"

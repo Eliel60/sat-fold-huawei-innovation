@@ -25,7 +25,7 @@
 {% csrf_token %}
 <section class="structure exam-layout" aria-label="3D cow and questions">
   <div class="structure-stage exam-stage" id="stage">
-    <model-viewer id="cow" src="{% url 'exam:cow-model' %}" alt="3D cow with the parts to check"
+    <model-viewer id="cow" src="{% url 'exam:cow-model' %}?v={{ cow_v }}" alt="3D cow with the parts to check"
                   camera-controls touch-action="pan-y" environment-image="{% static 'img/studio-env.hdr' %}"
                   exposure="1.1" tone-mapping="neutral" shadow-intensity="0.6" shadow-softness="1"
                   interaction-prompt="none" interpolation-decay="120" camera-orbit="38deg 76deg 105%" field-of-view="30deg"
@@ -45,6 +45,9 @@
     </model-viewer>
     <p class="stage-hint" aria-hidden="true">Click a part to zoom on it · drag to turn the cow</p>
     <div class="stage-toolbar"><button type="button" class="tool" id="view-whole" hidden>Whole cow</button></div>
+    <p class="credit-line model-credit">3D cow: <a href="https://sketchfab.com/3d-models/cow-cd0d161476d64a9ca80f059bff3ccddd" target="_blank" rel="noopener">"Cow"</a>
+      by <a href="https://sketchfab.com/Stephengury" target="_blank" rel="noopener">Stephengury</a>,
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (simplified, split into parts).</p>
   </div>
 
   <aside class="structure-panel exam-panel" aria-label="Questions">

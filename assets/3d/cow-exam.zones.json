@@ -4,79 +4,79 @@
    "id": "mouth",
    "label": "Mouth, tongue, gums",
    "position": [
-    1.574,
-    0.997,
-    0.052
+    1.142,
+    0.85,
+    0.124
    ],
    "normal": [
-    0.822,
-    -0.414,
-    0.391
+    0.445,
+    -0.802,
+    0.399
    ]
   },
   {
    "id": "muzzle",
    "label": "Muzzle, nostrils",
    "position": [
-    1.554,
-    1.081,
-    0.06
+    1.2,
+    0.959,
+    0.125
    ],
    "normal": [
-    0.601,
-    0.616,
-    0.509
+    0.958,
+    0.287,
+    -0.002
    ]
   },
   {
    "id": "eyes",
    "label": "Eyes",
    "position": [
-    1.245,
-    1.331,
-    0.148
+    0.926,
+    1.169,
+    0.181
    ],
    "normal": [
-    0.017,
-    0.062,
-    0.998
+    0.021,
+    -0.0,
+    1.0
    ]
   },
   {
    "id": "feet",
    "label": "Feet: claws, coronary band",
    "position": [
-    0.702,
-    0.073,
-    0.225
+    0.298,
+    0.116,
+    0.203
    ],
    "normal": [
-    0.189,
-    0.219,
-    0.957
+    0.976,
+    0.147,
+    0.161
    ]
   },
   {
    "id": "udder",
    "label": "Udder, teats",
    "position": [
-    -0.395,
-    0.516,
-    0.091
+    -0.835,
+    0.5,
+    0.013
    ],
    "normal": [
-    -0.685,
-    -0.05,
-    0.727
+    0.021,
+    -0.407,
+    0.913
    ]
   },
   {
    "id": "rear",
    "label": "Rear: tail, vulva, hindquarters",
    "position": [
-    -0.979,
-    1.0,
-    0.129
+    -1.19,
+    1.068,
+    0.108
    ],
    "normal": [
     -0.5,
@@ -88,15 +88,16 @@
    "id": "general",
    "label": "General state",
    "position": [
-    0.0,
-    1.433,
-    0.104
+    -0.001,
+    1.27,
+    -0.005
    ],
    "normal": [
-    0.001,
-    0.948,
-    0.317
+    -0.013,
+    1.0,
+    -0.022
    ]
   }
- ]
+ ],
+ "credit": "\"Cow\" by Stephengury (https://sketchfab.com/3d-models/cow-cd0d161476d64a9ca80f059bff3ccddd), CC BY 4.0. Simplified, vertex-coloured and split into exam zones for Livestock Monitor."
 }

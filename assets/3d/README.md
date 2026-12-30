@@ -38,13 +38,22 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
   python assets\3d\tools\make_studio_env.py                      # lighting, numpy only
   ```
 
-- `cow-exam.glb` and `cow-exam.zones.json` — **cow for the farmer check** (`/alerts/<id>/exam/`),
-  written by `tools/build_cow.py` (2026-12-29). A Holstein-like dairy cow modelled from simple
-  shapes (signed distance fields blended together, marching cubes, Taubin smoothing), about
-  90 000 triangles, 2.4 MB. One mesh and one material per examination zone (Body, Head, Eyes,
-  Mouth, Feet, Udder; the rear zone is part of Body), so the page can highlight a zone; black-and-white patches as vertex
-  colours. The JSON gives each zone's label position and direction. A teaching model, not a
-  scan of a real animal. Rebuild: `.venv3d\Scripts\python assets\3d\tools\build_cow.py`.
+- `cow-exam.glb` and `cow-exam.zones.json` — **realistic cow** for the cow guide (`/3d/`) and the
+  farmer check (`/alerts/<id>/exam/`), since 2026-12-30. Based on
+  ["Cow"](https://sketchfab.com/3d-models/cow-cd0d161476d64a9ca80f059bff3ccddd) by
+  [Stephengury](https://sketchfab.com/Stephengury), licence
+  [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/): **the author must be credited wherever
+  the cow is shown** (both pages show the credit under the cow; it is also in the GLB's
+  `asset.copyright` and in the zones file). Changes made by `tools/import_cow.py`: put in the
+  site's frame (metres, head to +x, hooves on the ground, 1.45 m high), texture turned into vertex
+  colours, body simplified from about 247 000 to 80 000 triangles (2.4 MB), and split into one
+  material per exam zone (Body, Eyes, Mouth, Feet, Udder; the rear zone is part of Body) so the
+  page can highlight a zone. The JSON gives each zone's label position and direction.
+  Rebuild: download the glTF from Sketchfab (free account), unzip it, then
+  `.venv3d\Scripts\python assets\3d\tools\import_cow.py <unzipped folder>`. The source files are
+  not in Git.
+- `tools/build_cow.py` — the earlier cow modelled from simple shapes (2026-12-29), no licence
+  needed. Running it writes the same two files again, if the realistic model cannot be used.
 - Lighting: `frontend/static/img/studio-env.hdr`, written by `tools/make_studio_env.py`. A dark
   studio with a soft key light (upper left, front), a dim fill (right) and a rim light (behind),
   used by the viewer instead of model-viewer's flat "neutral" lighting.

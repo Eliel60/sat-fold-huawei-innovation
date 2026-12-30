@@ -242,3 +242,5 @@ def test_cow_guide_needs_login_and_shows_the_parts(client, alert, as_role):
     assert 'type="radio"' not in page                                   # a guide: nothing to answer
     assert 'href="/3d/"' in page and "Cow guide" in page                # in the menu
     assert client.get("/3d/virus/").status_code == 200                  # the virus view moved here
+    assert "Stephengury" in page and "CC BY 4.0" in page                # the model's author (licence)
+    assert 'src="/exam/cow.glb?v=' in page

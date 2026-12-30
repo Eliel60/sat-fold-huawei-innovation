@@ -47,6 +47,8 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
       "the vet found an illness" with the vet's words).
 - [x] Cow guide at `/3d/` (2026-12-30): the 3D cow with the parts to look at, signs and photos,
       and the cows to check now; the virus viewer moved to `/3d/virus/`.
+- [x] Realistic 3D cow (2026-12-30): "Cow" by Stephengury (Sketchfab, CC BY 4.0, credited on
+      the pages), simplified to 80 000 triangles and split into the exam zones (`import_cow.py`).
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**

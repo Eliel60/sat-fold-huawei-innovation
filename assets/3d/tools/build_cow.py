@@ -1,4 +1,5 @@
-"""Build the 3D cow used by the clinical examination guide (assets/3d/cow-exam.glb).
+"""Build a simple 3D cow (assets/3d/cow-exam.glb). Since 2026-12-30 the site uses the realistic
+cow made by import_cow.py instead; this one stays as a fallback with no licence to credit.
 
 The cow is modelled here from simple shapes (no downloaded model, so no licence question): body,
 neck, head, muzzle, ears, eyes, legs, claws, udder, teats and tail are signed-distance shapes
