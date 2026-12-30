@@ -17,7 +17,7 @@ MAX_PENDING = 500  # messages kept while the backend is unreachable
 
 
 def _farm():
-    return float(env("SIM_FARM_LAT", "46.0")), float(env("SIM_FARM_LON", "2.0"))
+    return float(env("SIM_FARM_LAT", "-22.380")), float(env("SIM_FARM_LON", "18.688"))
 
 
 def _seed(args):

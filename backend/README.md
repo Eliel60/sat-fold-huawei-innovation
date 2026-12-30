@@ -75,12 +75,29 @@ python backend\manage.py createsuperuser
 python backend\manage.py runserver
 python backend\manage.py train_model     # last 14 days; the running server picks it up
 python backend\manage.py assign_role demo farmer  # the only role
-python backend\manage.py create_demo_pasture      # 900 m square around the simulator farm
+python backend\manage.py create_demo_pasture      # 900 m square around the simulator farm (Omaheke, Namibia)
+python backend\manage.py download_offline_map     # once, with internet: farm map for use without internet
+python backend\manage.py move_simulated_farm --from-lat 46.0 --from-lon 2.0 --lat -22.380 --lon 18.688  # move old simulated data
 python backend\manage.py export_labels --out labels.csv   # closed alerts = labels
 python backend\manage.py learning_report                   # checked cases, readiness of the symptom AI
 python backend\manage.py export_cases --out cases.csv      # examined alerts as cases (ai/symptoms.py)
 pytest backend
 ```
+
+## Maps without internet
+
+The collars talk LoRa to a gateway on the farm, so the farm server may have no internet. Make the
+farm map once, while internet is available:
+
+1. Download `go-pmtiles_<version>_Windows_x86_64.zip` from
+   https://github.com/protomaps/go-pmtiles/releases and put `pmtiles.exe` in `tools\bin\`
+   (outside Git), or set `PMTILES_BIN` in `.env`.
+2. `python backend\manage.py download_offline_map` (area: pastures and collar positions plus
+   `--margin-km 40`; `--maxzoom 15`). It writes `data\maps\farm.pmtiles` (about 1.4 MB for the
+   demo farm in Namibia, outside Git). Run it again when a pasture moves far.
+
+The maps (`/map/`, `/outbreak/`) then always show this farm map, with the satellite photo on top
+when there is internet.
 
 ## IoTDA push reception
 

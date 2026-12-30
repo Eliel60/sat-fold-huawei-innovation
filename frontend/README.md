@@ -87,10 +87,20 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   on the login page (after logout).
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
 - Every page ends with: "This system detects anomalies and helps the farmer check the animal and tell the vet; it never makes a diagnosis".
-- Map tiles (`static/js/basemap.js`, used by `/map/` and `/outbreak/`): Esri ArcGIS Online public tiles,
-  **no API key**: "Satellite" (World Imagery with place names, default) or "Map" (World Street Map),
-  switch in the top-right corner; attribution shown in the map corner. Internet needed; offline, the
-  markers show on a blank background. Since 2026-12-30 the CARTO basemap answers with "API KEY
+- Map tiles (`static/js/basemap.js`, used by `/map/` and `/outbreak/`), **no API key**:
+  - **Without internet** (LoRa collars, farm server on the farm): the **farm map saved on the
+    server** is always drawn at the bottom: `data/maps/farm.pmtiles` (outside Git), an
+    OpenStreetMap extract of the farm area made once by `python backend\manage.py download_offline_map`
+    (Protomaps build, ODbL, credit shown), served by `/map/farm.pmtiles` (login, HTTP Range) and
+    drawn by protomaps-leaflet. When the internet tiles fail, a note says "No internet: showing the
+    farm map saved on this server". In rural Namibia OpenStreetMap holds mostly roads and tracks,
+    so this map is plain; the cows, pastures and legend are the same.
+  - **With internet**: Esri ArcGIS Online public tiles on top: "Satellite (internet)" (World
+    Imagery with place names, default) or "Map (internet)" (World Street Map); "Farm map only"
+    shows the offline map alone. Switch in the top-right corner; attribution in the map corner.
+  - Checked 2026-12-30 in headless Edge with every internet host blocked (only the local server
+    reachable): `/map/` and `/outbreak/` show the farm map, the cows and the note.
+  - Since 2026-12-30 the CARTO basemap answers with "API KEY
   REQUIRED" tiles, and the volunteer-run tile.openstreetmap.org servers answer "Access blocked", so
   neither is used. Esri's terms apply: check them before commercial use (a Huawei Map Kit / Petal
   Maps layer would need an API key from a Huawei account).

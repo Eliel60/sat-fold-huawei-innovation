@@ -17,7 +17,7 @@
   const LABEL = { confirmed: "The vet found an illness", open: "Open alert",
     resolved: "Fine now", false_alarm: "False alarm" };
   const map = L.map(el, { scrollWheelZoom: false });
-  lmBasemap(map); // js/basemap.js: satellite or street map, no API key
+  lmBasemap(map, el.dataset.offlineMap); // js/basemap.js: farm map offline, satellite when online
   map.setView([0, 0], 2);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 

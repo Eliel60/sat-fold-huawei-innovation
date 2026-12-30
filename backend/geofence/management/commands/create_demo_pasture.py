@@ -15,8 +15,8 @@ class Command(BaseCommand):
         from django.conf import settings  # noqa: F401  (loads .env)
         import os
 
-        parser.add_argument("--lat", type=float, default=float(os.environ.get("SIM_FARM_LAT", "46.0")))
-        parser.add_argument("--lon", type=float, default=float(os.environ.get("SIM_FARM_LON", "2.0")))
+        parser.add_argument("--lat", type=float, default=float(os.environ.get("SIM_FARM_LAT", "-22.380")))
+        parser.add_argument("--lon", type=float, default=float(os.environ.get("SIM_FARM_LON", "18.688")))
         parser.add_argument("--half-size-m", type=float, default=450.0)
         parser.add_argument("--name", default="Demo pasture")
 

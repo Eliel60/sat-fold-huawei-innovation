@@ -160,6 +160,11 @@ HERD_ALERT_MIN_ANIMALS = int(env("HERD_ALERT_MIN_ANIMALS", "3"))
 HERD_ALERT_WINDOW_HOURS = int(env("HERD_ALERT_WINDOW_HOURS", "24"))
 # Collar status (DATA_CONTRACT §10)
 COLLAR_OFFLINE_MINUTES = int(env("COLLAR_OFFLINE_MINUTES", "30"))
+
+# Offline map of the farm (LoRa collars work without internet; the farm server shows the map from
+# this file). Made by `python backend/manage.py download_offline_map`; outside Git.
+OFFLINE_MAP_FILE = Path(env("OFFLINE_MAP_FILE", str(REPO_ROOT / "data" / "maps" / "farm.pmtiles")))
+PMTILES_BIN = env("PMTILES_BIN", str(REPO_ROOT / "tools" / "bin" / "pmtiles.exe"))
 COLLAR_BATTERY_LOW_PCT = int(env("COLLAR_BATTERY_LOW_PCT", "20"))
 # Geofence (DATA_CONTRACT §11): readings in a row outside every pasture before a fence alert.
 GEOFENCE_CONSECUTIVE = int(env("GEOFENCE_CONSECUTIVE", "2"))

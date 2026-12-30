@@ -7,6 +7,7 @@ app_name = "dashboard"
 urlpatterns = [
     path("", views.index, name="index"),
     path("map/", views.herd_map, name="map"),
+    path("map/farm.pmtiles", views.offline_map, name="offline-map"),
     path("animals/<str:tag>/", views.animal_detail, name="animal"),
     path("animals/<str:tag>/name/", views.animal_name, name="animal-name"),
     path("animals/<str:tag>/treatments/", views.treatment_add, name="treatment-add"),

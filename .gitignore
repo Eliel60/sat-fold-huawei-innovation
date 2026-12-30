@@ -31,3 +31,7 @@ Thumbs.db
 assets/3d/tools/*.pdb
 .venv3d/
 db.sqlite3.bak
+
+# Offline map and its tool (downloaded, not code)
+data/maps/
+tools/bin/

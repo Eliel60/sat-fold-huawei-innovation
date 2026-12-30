@@ -1,9 +1,10 @@
+import re
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.templatetags.static import static
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db.models import Prefetch
@@ -85,6 +86,14 @@ def index(request):
     return render(request, "dashboard/index.html", _home_context())
 
 
+def offline_map_url():
+    """URL of the farm's offline map, or "" when it has not been downloaded yet."""
+    from django.urls import reverse
+
+    f = settings.OFFLINE_MAP_FILE
+    return f"{reverse('dashboard:offline-map')}?v={int(f.stat().st_mtime)}" if f.is_file() else ""
+
+
 @login_required
 @require_GET
 def herd_map(request):
@@ -92,8 +101,44 @@ def herd_map(request):
     tag = request.GET.get("cow", "")
     return render(request, "dashboard/map.html", {
         "cow": tag if Animal.objects.filter(tag=tag).exists() else "",
+        "offline_map": offline_map_url(),
         "simulated_data": any_simulated_data(),
     })
+
+
+RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
+
+
+@login_required
+@require_GET
+def offline_map(request):
+    """The farm's offline map file (PMTiles). The map library asks for parts of it (HTTP Range)."""
+    f = settings.OFFLINE_MAP_FILE
+    if not f.is_file():
+        raise Http404("No offline map yet: run manage.py download_offline_map")
+    size = f.stat().st_size
+    m = RANGE_RE.match(request.headers.get("Range", ""))
+    if not m or (m.group(1) == "" and m.group(2) == ""):
+        resp = FileResponse(f.open("rb"), content_type="application/vnd.pmtiles")
+        resp["Accept-Ranges"] = "bytes"
+        return resp
+    if m.group(1) == "":                     # "bytes=-500": the last 500 bytes
+        start, end = max(size - int(m.group(2)), 0), size - 1
+    else:
+        start = int(m.group(1))
+        end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+    if start >= size or start > end:
+        resp = HttpResponse(status=416)
+        resp["Content-Range"] = f"bytes */{size}"
+        return resp
+    with f.open("rb") as fh:
+        fh.seek(start)
+        data = fh.read(end - start + 1)
+    resp = HttpResponse(data, status=206, content_type="application/vnd.pmtiles")
+    resp["Content-Range"] = f"bytes {start}-{end}/{size}"
+    resp["Accept-Ranges"] = "bytes"
+    resp["Cache-Control"] = "private, max-age=86400"
+    return resp
 
 
 @login_required
@@ -299,6 +344,7 @@ def outbreak(request):
         days = 30
     days = days if days in OUTBREAK_DAYS else 30
     return render(request, "dashboard/outbreak.html", {
+        "offline_map": offline_map_url(),
         "days": days, "day_choices": OUTBREAK_DAYS,
         "herd_alerts": HerdAlert.objects.filter(opened_at__gte=timezone.now() - timedelta(days=days))
         .prefetch_related("alerts__animal"),

@@ -13,7 +13,7 @@
   <p class="muted">Where alerts were raised over the last {{ days }} days and what came of them. For
     seeing clusters. A red point is a cow the vet found ill; every other point is an alert only,
     not a disease.</p>
-  <div id="outbreak-map" class="map tall" data-api="{% url 'dashboard:api-outbreak' %}?days={{ days }}"
+  <div id="outbreak-map" class="map tall" data-offline-map="{{ offline_map }}" data-api="{% url 'dashboard:api-outbreak' %}?days={{ days }}"
        data-alert-url="{% url 'dashboard:alert' 0 %}" role="region" aria-label="Map of alerts"></div>
   <p class="legend">
     <span class="dot confirmed"></span> the vet found an illness
@@ -40,6 +40,7 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/protomaps-leaflet/protomaps-leaflet.js' %}"></script>
 <script src="{% asset 'js/basemap.js' %}"></script>
 <script src="{% asset 'js/outbreak-map.js' %}"></script>
 {% endblock %}

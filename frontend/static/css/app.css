@@ -633,3 +633,7 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
   /* answer buttons: full width rows, easy to hit */
   .answers label { min-height: 46px; font-size: 0.95rem; }
 }
+
+/* Map note "No internet: showing the farm map saved on this server." (js/basemap.js) */
+.map-note { background: var(--surface-overlay); color: var(--ink-strong); border: 1px solid var(--border-strong);
+  border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 0.85rem; max-width: 260px; }

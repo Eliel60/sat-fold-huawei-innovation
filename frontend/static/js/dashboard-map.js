@@ -14,7 +14,7 @@
     ok: [token("--map-ok-ring"), token("--map-ok-fill")],
   };
   const map = L.map(el, { scrollWheelZoom: false });
-  lmBasemap(map); // js/basemap.js: satellite or street map, no API key
+  lmBasemap(map, el.dataset.offlineMap); // js/basemap.js: farm map offline, satellite when online
   map.setView([0, 0], 2);
   const pastureLayer = L.layerGroup().addTo(map);
   const layer = L.layerGroup().addTo(map);

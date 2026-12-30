@@ -28,7 +28,8 @@ pytest simulator
 
 - Default 20 animals, tags `0001`–`0020`, collars `COL-0001`–`COL-0020`, fictional names,
   species `cattle`. Saved in `simulator\state\herd.json`.
-- Farm centre from `SIM_FARM_LAT` / `SIM_FARM_LON`; animals graze within ~300 m and move as a
+- Farm centre from `SIM_FARM_LAT` / `SIM_FARM_LON` (default -22.380, 18.688: a cattle farm in
+  Omaheke, about 35 km west of Gobabis, Namibia); animals graze within ~300 m and move as a
   loose group.
 - Each animal has its own normal values (e.g. temperature around 38.0–39.0 °C, small daily
   activity cycle). These are plausible illustrative values, not a veterinary reference.
