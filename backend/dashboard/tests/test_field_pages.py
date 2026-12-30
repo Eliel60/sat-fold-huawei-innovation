@@ -60,7 +60,8 @@ def test_feedback_counts_and_page(client, user, collar):
     assert temp["closed"] == 2 and temp["false_alarm"] == 1 and temp["vet_found"] == 1
     assert not s["enough_for_tuning"]
     page = client.get("/feedback/").content.decode()
-    assert "AI feedback" in page and "at least" in page and "33 %" in page
+    assert "AI feedback" in page and "30 needed to judge the threshold" in page and "33 %" in page
+    assert "share-seg seg-false_alarm" in page and "Fine now" in page   # outcome share bar
 
 
 @pytest.mark.django_db

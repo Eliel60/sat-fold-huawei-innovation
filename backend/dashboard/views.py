@@ -328,8 +328,49 @@ def feedback(request):
     from exam.learning import learning_summary
 
     stats = alert_feedback()
-    return render(request, "dashboard/feedback.html", {"stats": stats, "learning": learning_summary(),
-                                                        "simulated_data": stats["simulated"]})
+    learning = learning_summary()
+    return render(request, "dashboard/feedback.html", {
+        "stats": stats, "learning": learning, "simulated_data": stats["simulated"],
+        **feedback_view_data(stats, learning),
+    })
+
+
+def _pct(part, whole):
+    return round(100 * part / whole) if whole else 0
+
+
+def feedback_view_data(stats, learning):
+    """Shares and progress for the AI feedback page (bars are drawn from these numbers)."""
+    from .plain import REASON_PLAIN
+
+    closed = stats["closed"]
+    outcomes = [
+        {"key": "vet_found", "label": "The vet found an illness", "count": stats["vet_found"]},
+        {"key": "resolved", "label": "Fine now", "count": stats["resolved"]},
+        {"key": "false_alarm", "label": "False alarm", "count": stats["false_alarm"]},
+    ]
+    for o in outcomes:
+        o["pct"] = _pct(o["count"], closed)
+    reasons = [{**r, "label": REASON_PLAIN.get(r["reason"], r["reason"]).capitalize(),
+                "false_pct": _pct(r["false_alarm"], r["closed"]), "vet_pct": _pct(r["vet_found"], r["closed"])}
+               for r in stats["reasons"]]
+    m = learning["min"]
+    readiness = []
+    for r in learning["readiness"]:
+        if not (r["labelled"] or r["disease"] == "fmd"):
+            continue
+        readiness.append({**r, "bars": [
+            {"label": "Vet found it", "have": r["positive"], "need": m["positive"], "pct": min(100, _pct(r["positive"], m["positive"]))},
+            {"label": "Vet found something else", "have": r["negative"], "need": m["negative"], "pct": min(100, _pct(r["negative"], m["negative"]))},
+            {"label": "All cases", "have": r["labelled"], "need": m["cases"], "pct": min(100, _pct(r["labelled"], m["cases"]))},
+        ]})
+    return {
+        "outcomes": outcomes,
+        "reason_rows": reasons,
+        "false_share_pct": _pct(stats["false_alarm"], closed) if closed else None,
+        "tuning_pct": min(100, _pct(closed, stats["min_for_tuning"])),
+        "readiness_rows": readiness,
+    }
 
 
 OUTBREAK_DAYS = (7, 30, 90)

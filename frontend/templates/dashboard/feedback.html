@@ -1,86 +1,156 @@
 {% extends "base.html" %}
 {% block title %}AI feedback — Livestock Monitor{% endblock %}
 {% block content %}
-<section class="card">
-  <h1>AI feedback: how the alerts ended</h1>
-  <p class="muted">Every closed alert is a label the farmer gave: a false alarm, a cow that is fine
-    now, or a cow the vet found ill. These numbers help a person judge the alert threshold. Nothing on
-    this page changes the model.</p>
-
-  <div class="stat-row">
-    <div class="stat"><span class="stat-v">{{ stats.total }}</span><span class="stat-l">alerts</span></div>
-    <div class="stat"><span class="stat-v">{{ stats.open }}</span><span class="stat-l">open</span></div>
-    <div class="stat"><span class="stat-v">{{ stats.false_alarm }}</span><span class="stat-l">false alarms</span></div>
-    <div class="stat"><span class="stat-v">{{ stats.resolved }}</span><span class="stat-l">fine now</span></div>
-    <div class="stat"><span class="stat-v">{{ stats.vet_found }}</span><span class="stat-l">the vet found an illness</span></div>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Analysis · staff</p>
+    <h1>AI feedback</h1>
+    <p class="muted page-lede">How the collar's alerts ended, and how close the symptom AI is to being trained.
+      Every closed alert is a label the farmer gave. Nothing on this page changes the model.</p>
   </div>
+  {% if stats.simulated %}<span class="chip sim">Includes simulated alerts</span>{% endif %}
+</header>
 
-  {% if stats.closed %}
-    <p>Share of closed alerts that were false alarms:
-      <strong>{% widthratio stats.false_alarm stats.closed 100 %} %</strong> ({{ stats.false_alarm }} of {{ stats.closed }}).</p>
-  {% endif %}
-  {% if not stats.enough_for_tuning %}
-    <p class="note-box">Only {{ stats.closed }} closed alert{{ stats.closed|pluralize }}: at least
-      {{ stats.min_for_tuning }} are needed before these proportions say anything reliable.
-      Keep closing alerts with the right outcome.</p>
-  {% endif %}
+{# Headline numbers #}
+<section class="kpi-row" aria-label="Summary">
+  <div class="kpi">
+    <span class="kpi-label">Alerts</span>
+    <span class="kpi-value">{{ stats.total }}</span>
+    <span class="kpi-note">{{ stats.open }} still open</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Closed (labels)</span>
+    <span class="kpi-value">{{ stats.closed }}</span>
+    <span class="kpi-note">{% if stats.enough_for_tuning %}enough to judge the threshold{% else %}{{ stats.min_for_tuning }} needed to judge the threshold{% endif %}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">False-alarm rate</span>
+    <span class="kpi-value">{% if false_share_pct is not None %}{{ false_share_pct }}<small>%</small>{% else %}—{% endif %}</span>
+    <span class="kpi-note">{% if false_share_pct is not None %}{{ stats.false_alarm }} of {{ stats.closed }} closed alerts{% else %}no closed alert yet{% endif %}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">The vet found an illness</span>
+    <span class="kpi-value">{{ stats.vet_found }}</span>
+    <span class="kpi-note">closed alerts confirmed by the vet</span>
+  </div>
 </section>
 
-<section class="card">
-  <h2>By reason</h2>
-  {% if stats.reasons %}
-  <div class="table-wrap"><table>
-    <thead><tr><th>What differed from normal</th><th>Closed alerts</th><th>False alarms</th><th>The vet found an illness</th></tr></thead>
+<section class="card" aria-labelledby="outcome-title">
+  <div class="section-head">
+    <h2 id="outcome-title">How the closed alerts ended</h2>
+    <span class="muted small-note">{{ stats.closed }} closed alert{{ stats.closed|pluralize }}</span>
+  </div>
+  {% if stats.closed %}
+  <div class="share-bar" role="img" aria-label="{% for o in outcomes %}{{ o.label }} {{ o.count }} ({{ o.pct }} %){% if not forloop.last %}, {% endif %}{% endfor %}">
+    {% for o in outcomes %}{% if o.count %}
+    <span class="share-seg seg-{{ o.key }}" style="flex-grow: {{ o.count }}" data-tip="{{ o.label }}: {{ o.count }} ({{ o.pct }} %)" tabindex="0"></span>
+    {% endif %}{% endfor %}
+  </div>
+  {% else %}
+  <div class="share-bar empty"><span>No closed alert yet</span></div>
+  {% endif %}
+  <ul class="share-legend">
+    {% for o in outcomes %}
+    <li><span class="swatch-dot seg-{{ o.key }}"></span>{{ o.label }} <strong>{{ o.count }}</strong>{% if stats.closed %} <span class="muted">{{ o.pct }} %</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+
+  <div class="meter-block">
+    <div class="meter-head"><span>Labels collected before the threshold can be judged</span>
+      <strong>{{ stats.closed }} / {{ stats.min_for_tuning }}</strong></div>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="{{ stats.min_for_tuning }}" aria-valuenow="{{ stats.closed }}"
+         aria-label="Closed alerts collected"><span style="width: {{ tuning_pct }}%"></span></div>
+    {% if not stats.enough_for_tuning %}
+    <p class="muted small-note">Below {{ stats.min_for_tuning }} closed alerts the proportions are not reliable. Keep closing alerts with the right outcome.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card" aria-labelledby="reason-title">
+  <div class="section-head">
+    <h2 id="reason-title">By reason</h2>
+    <span class="muted small-note">An alert can have several reasons, so rows overlap.</span>
+  </div>
+  {% if reason_rows %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>What differed from her normal</th><th class="num">Closed</th><th>False alarms</th><th class="num">The vet found an illness</th></tr></thead>
     <tbody>
-      {% for r in stats.reasons %}
-        <tr><td>{{ r.reason }}</td><td>{{ r.closed }}</td>
-            <td>{{ r.false_alarm }} ({% widthratio r.false_alarm r.closed 100 %} %)</td><td>{{ r.vet_found }}</td></tr>
+      {% for r in reason_rows %}
+      <tr><td>{{ r.label }}</td><td class="num">{{ r.closed }}</td>
+        <td><span class="inline-bar"><span class="seg-false_alarm" style="width: {{ r.false_pct }}%"></span></span>
+          {{ r.false_alarm }} <span class="muted">({{ r.false_pct }} %)</span></td>
+        <td class="num">{{ r.vet_found }}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>
-  <p class="muted small-note">An alert can have several reasons, so rows overlap.</p>
-  {% else %}<p class="muted">No closed alert yet.</p>{% endif %}
-  <p class="muted small-note">Export the labels for model work:
-    <code>python backend\manage.py export_labels --out labels.csv</code></p>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4zm1-4h3V9H5zm5.5 0h3V4h-3zM16 16h3v-5h-3z"/></svg>
+    <p><strong>No closed alert yet.</strong> When the farmer closes alerts ("False alarm", "She is fine now",
+      "The vet came"), each reason shows here with how often it was a false alarm.</p>
+  </div>
+  {% endif %}
 </section>
 
 {% with L=learning %}
-<section class="card">
-  <h2>Learning from farmer checks</h2>
-  <p class="muted">Each checked cow becomes a case: what the collar measured, what the farmer
-    answered, and what the vet found (written by the farmer when closing the alert). Today the
-    farmer check uses <strong>rules</strong> (WOAH and veterinary practice). The symptom AI is
-    trained only on real cases the vet named, once there are enough of them.</p>
-  <ul class="plain-list inline">
-    <li><strong>{{ L.real }}</strong> real case{{ L.real|pluralize }}</li>
-    <li><strong>{{ L.with_farmer_check }}</strong> with a farmer check</li>
-    <li><strong>{{ L.with_vet_finding }}</strong> with what the vet found</li>
-    {% if L.simulated %}<li class="muted">{{ L.simulated }} simulated, not counted</li>{% endif %}
-  </ul>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Disease</th><th>Labelled cases</th><th>Positive</th><th>Negative</th><th>Symptom AI</th></tr></thead>
-    <tbody>
-    {% for r in L.readiness %}{% if r.labelled or r.disease == "fmd" %}
-      <tr><td>{{ r.name }}</td><td>{{ r.labelled }}</td><td>{{ r.positive }}</td><td>{{ r.negative }}</td>
-        <td>{% if r.ready %}<span class="chip ok">enough to train</span>{% else %}<span class="muted">not yet: needs {{ L.min.positive }} +, {{ L.min.negative }} −, {{ L.min.cases }} in all</span>{% endif %}</td></tr>
-    {% endif %}{% endfor %}
-    </tbody>
-  </table></div>
+<section class="card" aria-labelledby="learn-title">
+  <div class="section-head">
+    <h2 id="learn-title">Symptom AI: learning from farmer checks</h2>
+    <span class="chip neutral">Rules in use today</span>
+  </div>
+  <p class="muted">Each checked cow becomes a case: what the collar measured, what the farmer answered and
+    what the vet found. Today the farmer check uses <strong>rules</strong> (WOAH and veterinary practice).
+    The symptom AI is trained only on real cases the vet named, once there are enough.</p>
+
+  <div class="kpi-row compact">
+    <div class="kpi"><span class="kpi-label">Real cases</span><span class="kpi-value">{{ L.real }}</span></div>
+    <div class="kpi"><span class="kpi-label">With a farmer check</span><span class="kpi-value">{{ L.with_farmer_check }}</span></div>
+    <div class="kpi"><span class="kpi-label">With what the vet found</span><span class="kpi-value">{{ L.with_vet_finding }}</span></div>
+    {% if L.simulated %}<div class="kpi"><span class="kpi-label">Simulated (not counted)</span><span class="kpi-value muted">{{ L.simulated }}</span></div>{% endif %}
+  </div>
+
+  {% for r in readiness_rows %}
+  <div class="readiness">
+    <div class="readiness-head">
+      <strong>{{ r.name }}</strong>
+      {% if r.ready %}<span class="chip ok">Enough to train</span>{% else %}<span class="chip neutral">Collecting cases</span>{% endif %}
+    </div>
+    <div class="readiness-bars">
+      {% for b in r.bars %}
+      <div class="meter-block small">
+        <div class="meter-head"><span>{{ b.label }}</span><strong>{{ b.have }} / {{ b.need }}</strong></div>
+        <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="{{ b.need }}" aria-valuenow="{{ b.have }}"
+             aria-label="{{ r.name }}: {{ b.label }}"><span style="width: {{ b.pct }}%"></span></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <p class="muted small-note">Other diseases appear here once the vet names them in a closed alert.</p>
+
   {% with f=L.rules.farmer %}
   <h3>How the rules did against what the vet found</h3>
   {% if f.positives or f.negatives %}
-    <ul>
-      {% if f.positives %}<li>The vet found foot-and-mouth disease: the farmer check said "Call the vet now" for <strong>{{ f.tp }} of {{ f.positives }}</strong>.</li>{% endif %}
-      {% if f.negatives %}<li>Not foot-and-mouth disease: the farmer check did not say "now" for <strong>{{ f.tn }} of {{ f.negatives }}</strong>.</li>{% endif %}
-    </ul>
+  <div class="kpi-row compact">
+    {% if f.positives %}<div class="kpi"><span class="kpi-label">Vet found foot-and-mouth disease: the check said "Call the vet now"</span>
+      <span class="kpi-value">{{ f.tp }}<small> / {{ f.positives }}</small></span></div>{% endif %}
+    {% if f.negatives %}<div class="kpi"><span class="kpi-label">Not foot-and-mouth disease: the check did not say "now"</span>
+      <span class="kpi-value">{{ f.tn }}<small> / {{ f.negatives }}</small></span></div>{% endif %}
+  </div>
   {% else %}
-    <p class="muted">No real case has both a farmer check and what the vet found yet.</p>
+  <p class="muted">No real case has both a farmer check and what the vet found yet.</p>
   {% endif %}
   {% endwith %}
-  <p class="muted small-note">Export the cases and train when ready:
-    <code>python backend\manage.py export_cases --out cases.csv</code> then
-    <code>python -m ai.symptoms cases.csv --label fmd</code>
-    (it refuses while there are too few real cases).</p>
 </section>
 {% endwith %}
+
+<section class="card" aria-labelledby="data-title">
+  <h2 id="data-title">For data work</h2>
+  <dl class="cmd-list">
+    <dt>Export the labels (closed alerts)</dt><dd><code>python backend\manage.py export_labels --out labels.csv</code></dd>
+    <dt>Export the cases (checked cows)</dt><dd><code>python backend\manage.py export_cases --out cases.csv</code></dd>
+    <dt>Train the symptom AI when ready</dt><dd><code>python -m ai.symptoms cases.csv --label fmd</code>
+      <span class="muted">(refuses while there are too few real cases)</span></dd>
+  </dl>
+</section>
 {% endblock %}

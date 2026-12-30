@@ -87,4 +87,4 @@ def test_feedback_page_shows_learning(client, django_user_model, give_role):
     boss = django_user_model.objects.create_user("boss", password="pw-for-tests", is_staff=True)
     client.force_login(boss)
     page = client.get("/feedback/").content.decode()
-    assert "Learning from farmer checks" in page and "not yet: needs 10 +" in page
+    assert "Symptom AI: learning from farmer checks" in page and "Collecting cases" in page and "0 / 10" in page
