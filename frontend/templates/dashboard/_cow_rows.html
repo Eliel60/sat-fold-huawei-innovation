@@ -44,7 +44,7 @@
       {% if a.flags.move %}<span class="tile-flag">{{ a.flags.move }}</span>{% endif %}
     </div>
     {% if a.last_lat is not None and a.last_lon is not None %}
-    <a class="cow-tile map-tile" href="#map" data-locate="{{ a.tag }}">
+    <a class="cow-tile map-tile" href="{% url 'dashboard:map' %}?cow={{ a.tag|urlencode }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
       <span>Where is she?</span>
     </a>

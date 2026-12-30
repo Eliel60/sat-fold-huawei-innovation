@@ -31,14 +31,15 @@ def test_home_shows_one_row_per_cow_with_the_four_boxes(client, farmer, collar, 
     page = client.get("/").content.decode()
     assert 'id="cow-0007"' in page and "Daisy" in page
     assert "40.1 °C" in page and "88 bpm" in page and "0.04 g" in page
-    assert 'data-locate="0007"' in page                                   # "Where is she?" -> map
+    assert 'href="/map/?cow=0007"' in page                                # "Where is she?" -> map page
+    assert 'id="map"' not in page                                         # no map on Home
     assert page.count("Higher than her normal") == 1 and "Lower than her normal" in page
     assert "Treated before: no" in page and "Give her a name" not in page   # she has a name
 
 
 def test_no_position_no_map_button(client, farmer, collar):
     page = client.get("/").content.decode()
-    assert "No position yet" in page and 'data-locate="0007"' not in page
+    assert "No position yet" in page and 'href="/map/?cow=0007"' not in page
 
 
 def test_farmer_names_a_cow(client, farmer, collar):
@@ -96,3 +97,12 @@ def test_without_the_role_no_forms_and_posts_refused(client, django_user_model, 
     client.post("/animals/0007/treatments/", {"given_on": "2026-12-01", "illness": "x", "treatment": "y"})
     collar.animal.refresh_from_db()
     assert collar.animal.name == "Daisy" and not Treatment.objects.exists()
+
+
+def test_map_page_centres_on_the_cow_asked(client, farmer, collar, reading):
+    assert client.get("/map/").status_code == 200
+    page = client.get("/map/?cow=0007").content.decode()
+    assert 'id="map"' in page and 'data-cow="0007"' in page and 'href="/#cow-0007"' in page
+    assert 'data-cow=' not in client.get("/map/?cow=nobody").content.decode()   # unknown tag ignored
+    client.logout()
+    assert client.get("/map/").status_code == 302

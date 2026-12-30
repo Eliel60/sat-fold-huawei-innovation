@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static assets %}
+{# Map of the herd. "Where is she?" on Home opens it with ?cow=<tag>: centred on her, her details open. #}
+{% block title %}Map — Livestock Monitor{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard:index' %}{% if cow %}#cow-{{ cow }}{% endif %}">← My cows</a></p>
+<section class="card" aria-labelledby="map-title">
+  <h1 id="map-title">Where the cows are</h1>
+  <div id="map" class="map" data-api="{% url 'dashboard:api-animals' %}"
+       data-animal-url="{% url 'dashboard:animal' 'TAG' %}"{% if cow %} data-cow="{{ cow }}"{% endif %} role="region" aria-label="Map of the herd"></div>
+  <p class="legend"><span class="dot ok"></span> fine <span class="dot alert"></span> needs a check
+    <span class="dot fence"></span> outside the pasture <span class="dot collar"></span> collar problem
+    <span class="swatch pasture"></span> pasture
+    <span class="muted" id="map-status"></span></p>
+  <p class="muted small-note">Tap a cow on the map to see her details.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% asset 'js/dashboard-map.js' %}"></script>
+{% endblock %}

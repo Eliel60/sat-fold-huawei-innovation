@@ -87,6 +87,17 @@ def index(request):
 
 @login_required
 @require_GET
+def herd_map(request):
+    """Where the cows are. ?cow=<tag> (from "Where is she?") centres the map on her."""
+    tag = request.GET.get("cow", "")
+    return render(request, "dashboard/map.html", {
+        "cow": tag if Animal.objects.filter(tag=tag).exists() else "",
+        "simulated_data": any_simulated_data(),
+    })
+
+
+@login_required
+@require_GET
 def help_page(request):
     return render(request, "dashboard/help.html", {"vet_phone": vet_phone()})
 

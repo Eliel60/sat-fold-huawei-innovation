@@ -96,26 +96,20 @@
       statusEl.textContent = points.length
         ? `· updated ${new Date().toLocaleTimeString()}`
         : "· no position received yet";
-      if (pending) { locate(pending); pending = null; }
+      if (pending) { const tag = pending; pending = null; fitted = true; locate(tag); }
     } catch (err) {
       statusEl.textContent = "· update failed (" + err.message + ")";
     }
   }
 
-  // "Where is she?" on the cow rows: go to the map, centre on her, open her details
+  // "Where is she?" on Home opens this page with ?cow=<tag>: centre on her, open her details
   function locate(tag) {
     const m = markers[tag];
     if (!m) { pending = tag; return; }
     map.setView(m.getLatLng(), Math.max(map.getZoom(), 17));
     m.openPopup();
   }
-  document.addEventListener("click", (ev) => {
-    const btn = ev.target.closest("[data-locate]");
-    if (!btn) return;
-    ev.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    locate(btn.dataset.locate);
-  });
+  if (el.dataset.cow) pending = el.dataset.cow;
 
   refresh();
   setInterval(() => { if (!document.hidden) refresh(); }, 30000);

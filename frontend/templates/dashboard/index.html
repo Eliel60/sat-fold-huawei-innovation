@@ -1,7 +1,6 @@
 {% extends "base.html" %}
-{% load static assets %}
+{% load static %}
 {% block title %}Home — Livestock Monitor{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 {% include "dashboard/_welcome.html" %}
 
@@ -18,19 +17,4 @@
   {% endif %}
 </section>
 
-<section class="card" aria-labelledby="map-title">
-  <h2 id="map-title">Where the cows are</h2>
-  <div id="map" class="map" data-api="{% url 'dashboard:api-animals' %}"
-       data-animal-url="{% url 'dashboard:animal' 'TAG' %}" role="region" aria-label="Map of the herd"></div>
-  <p class="legend"><span class="dot ok"></span> fine <span class="dot alert"></span> needs a check
-    <span class="dot fence"></span> outside the pasture <span class="dot collar"></span> collar problem
-    <span class="swatch pasture"></span> pasture
-    <span class="muted" id="map-status"></span></p>
-  <p class="muted small-note">Tap a cow on the map to see her details.</p>
-</section>
-
-{% endblock %}
-{% block scripts %}
-<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
-<script src="{% asset 'js/dashboard-map.js' %}"></script>
 {% endblock %}
