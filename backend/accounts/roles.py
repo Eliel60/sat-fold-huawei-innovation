@@ -5,9 +5,9 @@ and e-mail). The vet and the lab do not use it, so there is one role.
 
 Every logged-in user can SEE the dashboard. Actions need a permission:
 
-| Role    | Start checking | Close an alert | Close a herd alert | Record a farmer check |
-|---------|----------------|----------------|--------------------|-----------------------|
-| farmer  | yes            | yes            | yes                | yes                   |
+| Role    | Start checking | Close an alert | Close a herd alert | Record a farmer check | Name a cow | Write down a treatment |
+|---------|----------------|----------------|--------------------|-----------------------|------------|------------------------|
+| farmer  | yes            | yes            | yes                | yes                   | yes        | yes                    |
 
 Staff accounts also see the analysis pages (outbreak map, AI feedback). A superuser has every
 permission. Assign roles in the admin (Users > Groups) or with
@@ -17,7 +17,7 @@ from django.contrib.auth.models import Group, Permission
 
 ROLES = {
     "farmer": ["alerts.examine_alert", "alerts.close_alert", "alerts.close_herdalert",
-               "exam.record_farmer_check"],
+               "exam.record_farmer_check", "herd.change_animal", "herd.add_treatment"],
 }
 # Roles that existed before the app became farmer-only: their groups are removed.
 RETIRED_ROLES = ("vet", "lab")
@@ -25,6 +25,8 @@ RETIRED_ROLES = ("vet", "lab")
 EXAMINE = "alerts.examine_alert"
 CLOSE = "alerts.close_alert"
 CLOSE_HERD = "alerts.close_herdalert"
+NAME_ANIMAL = "herd.change_animal"
+ADD_TREATMENT = "herd.add_treatment"
 
 
 def status_permission(to_status):

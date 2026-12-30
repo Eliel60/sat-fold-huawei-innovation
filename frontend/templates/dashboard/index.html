@@ -11,6 +11,18 @@
   {% include "dashboard/_todo.html" with next_url=request.get_full_path %}
 </section>
 
+<section class="card" aria-labelledby="herd-title">
+  <h2 id="herd-title">My cows <span class="count">{{ animals|length }}</span></h2>
+  <p class="muted help-line">Latest reading of each cow. An orange box is a measure that is not her normal.
+    "Where is she?" shows her on the map; "See more" shows her treatments.</p>
+  {% if animals %}
+    {% include "dashboard/_cow_rows.html" with next_url=request.path %}
+  {% else %}
+    <p class="muted">No cow registered yet. With the simulator:
+      <code>python -m simulator init-herd</code></p>
+  {% endif %}
+</section>
+
 <section class="card" aria-labelledby="map-title">
   <h2 id="map-title">Where the cows are</h2>
   <div id="map" class="map" data-api="{% url 'dashboard:api-animals' %}"
@@ -22,40 +34,6 @@
   <p class="muted small-note">Tap a cow on the map to see her details.</p>
 </section>
 
-<section class="card" aria-labelledby="herd-title">
-  <details class="herd-details">
-    <summary><h2 id="herd-title" class="inline-h">All cows <span class="count">{{ animals|length }}</span></h2>
-      <span class="muted">latest readings, tap to open</span></summary>
-  {% if animals %}
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Cow</th><th>Status</th><th>Last reading</th><th>Temperature</th>
-            <th>Movement</th><th>Heart rate</th><th>Collar battery</th></tr>
-      </thead>
-      <tbody>
-        {% for a in animals %}
-        <tr>
-          <td><a href="{% url 'dashboard:animal' a.tag %}">#{{ a.tag }}</a> {{ a.name }}
-              {% if a.simulated %}<span class="chip sim">SIM</span>{% endif %}</td>
-          <td>{% if a.has_open_alert %}<span class="chip s-new">Needs a check</span>{% else %}<span class="chip ok">Fine</span>{% endif %}
-              {% for p in a.collar_problems %}<span class="chip c-problem">{{ p }}</span>{% endfor %}</td>
-          <td>{% if a.last_ts %}{{ a.last_ts|timesince }} ago{% else %}never{% endif %}</td>
-          <td>{% if a.last_temp_c is not None %}{{ a.last_temp_c|floatformat:1 }} °C{% else %}—{% endif %}</td>
-          <td>{% if a.last_activity is not None %}{{ a.last_activity|floatformat:3 }} g{% else %}—{% endif %}</td>
-          <td>{% if a.last_heart_rate is not None %}{{ a.last_heart_rate }} bpm{% else %}—{% endif %}</td>
-          <td>{% if a.last_battery_pct is not None %}{{ a.last_battery_pct }} %{% else %}—{% endif %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-    <p class="muted">No cow registered yet. With the simulator:
-      <code>python -m simulator init-herd</code></p>
-  {% endif %}
-  </details>
-</section>
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>

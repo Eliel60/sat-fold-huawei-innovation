@@ -25,11 +25,15 @@
     <input type="hidden" name="next" value="{{ next_url }}">
     <label class="grow">What the vet said she has
       <input name="finding" maxlength="200" required placeholder="e.g. foot-and-mouth disease, BVD, foot rot"></label>
-    <label class="grow">Note <input name="note" maxlength="500" placeholder="Treatment, what the vet did (optional)"></label>
+    {% if perms.herd.add_treatment %}
+    <label class="grow">What the vet gave <input name="treatment" maxlength="500" placeholder="Medicine, dose, how many days (optional)"></label>
+    <label class="grow">Vet's name <input name="vet_name" maxlength="100" placeholder="optional"></label>
+    {% endif %}
+    <label class="grow">Note <input name="note" maxlength="500" placeholder="Anything else (optional)"></label>
     <button type="submit" name="status" value="vet_found" class="big-btn s-vet_found"
             data-confirm="{{ a.label }}? {{ a.hint }}">Save and close the alert</button>
   </form>
-  <p class="muted small-note">This closes the alert. It also teaches the symptom AI which signs went with which illness.</p>
+  <p class="muted small-note">This closes the alert and keeps the treatment in her records (Home, "See more"). It also teaches the symptom AI which signs went with which illness.</p>
 </details>
 {% endif %}{% endfor %}
 {% else %}

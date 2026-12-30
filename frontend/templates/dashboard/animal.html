@@ -24,6 +24,12 @@
   <p class="muted">Dashed vertical lines: alert opened.</p>
 </section>
 
+<section class="card" aria-labelledby="health-title">
+  <h2 id="health-title">Treatments</h2>
+  {% include "dashboard/_health_history.html" %}
+  {% include "dashboard/_treatment_form.html" with cow=animal next_url=request.get_full_path %}
+</section>
+
 <section class="card">
   <h2>Alerts</h2>
   {% for alert in alerts %}

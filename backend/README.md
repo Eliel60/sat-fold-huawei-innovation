@@ -15,7 +15,7 @@ backend/
   services/          cloud interfaces: iot, scoring, notify — local + huawei versions
                      (huawei scoring/notify raise NotImplementedError; models are stored
                      locally by ai/registry.py, OBS comes in Phase 3)
-  herd/              Animal, Collar
+  herd/              Animal, Collar, Treatment (what the vet gave, written down by the farmer)
   telemetry/         Measurement, POST /api/telemetry/ (validation, dedup)
   scoring/           Score, scoring of each new measurement, `train_model` command
   alerts/            Alert, AlertEvent, Notification, consecutive-anomaly rule (rules.py)

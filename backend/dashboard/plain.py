@@ -65,6 +65,22 @@ def main_reasons(reasons):
     return (loud or kept)[:MAX_REASONS]
 
 
+FLAG_WORDS = {"high": "Higher than her normal", "low": "Lower than her normal"}
+FLAG_KEYS = {"temperature": "temp", "heart rate": "heart", "activity": "move"}
+
+
+def reading_flags(reasons):
+    """Reasons of her open alerts -> which home tiles to mark:
+    {"temp": "Higher than her normal", "move": "Lower than her normal"}. First one per measurement."""
+    flags = {}
+    for r in reasons or []:
+        what, _, way = r.rpartition(" ")
+        key = FLAG_KEYS.get(what)
+        if key and way in FLAG_WORDS:
+            flags.setdefault(key, FLAG_WORDS[way])
+    return flags
+
+
 def reasons_sentence(reasons):
     """["temperature high", "activity low"] -> "Her temperature is higher ... and she is ..."."""
     parts = [REASON_PLAIN.get(r, r) for r in main_reasons(reasons)]

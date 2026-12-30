@@ -1,0 +1,17 @@
+{# Write down what the vet gave. Expects `cow` (an Animal), `today`, `next_url`. Shown only with the right. #}
+{% if perms.herd.add_treatment %}
+<details class="treatment-form">
+  <summary>Write down a treatment</summary>
+  <form method="post" action="{% url 'dashboard:treatment-add' cow.tag %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="form-grid">
+      <label>Day <input type="date" name="given_on" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></label>
+      <label>What she had <input name="illness" maxlength="200" required placeholder="e.g. foot rot, mastitis"></label>
+      <label class="wide">What the vet gave <input name="treatment" maxlength="500" required placeholder="Medicine, dose, how many days"></label>
+      <label>Vet's name <input name="vet_name" maxlength="100" placeholder="optional"></label>
+    </div>
+    <button type="submit" class="big-btn small">Save the treatment</button>
+  </form>
+</details>
+{% endif %}

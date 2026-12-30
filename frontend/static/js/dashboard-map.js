@@ -28,6 +28,8 @@
   const pastureLayer = L.layerGroup().addTo(map);
   const layer = L.layerGroup().addTo(map);
   let fitted = false;
+  const markers = {};     // tag -> marker, for "Where is she?"
+  let pending = null;     // a tag asked before the first positions arrived
 
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -44,7 +46,9 @@
         throw new Error("session expired — please log in again");
       }
       const data = await resp.json();
+      const openTag = Object.keys(markers).find((t) => markers[t].isPopupOpen());
       layer.clearLayers();
+      for (const t in markers) delete markers[t];
       pastureLayer.clearLayers();
       const points = [];
       const outside = new Set(data.fence_breaches || []);
@@ -63,7 +67,7 @@
         // Priority: health alert > outside pasture > collar problem > normal.
         const [ring, fill] = a.has_open_alert ? PALETTE.alert
           : isOut ? PALETTE.fence : collar ? PALETTE.collar : PALETTE.ok;
-        L.circleMarker([p.lat, p.lon], {
+        markers[a.tag] = L.circleMarker([p.lat, p.lon], {
           radius: a.has_open_alert || isOut ? 10 : 7,
           color: ring,
           fillColor: fill,
@@ -84,6 +88,7 @@
           )
           .addTo(layer);
       }
+      if (openTag && markers[openTag]) markers[openTag].openPopup();
       if (points.length && !fitted) {
         map.fitBounds(points, { padding: [30, 30], maxZoom: 16 });
         fitted = true;
@@ -91,10 +96,26 @@
       statusEl.textContent = points.length
         ? `· updated ${new Date().toLocaleTimeString()}`
         : "· no position received yet";
+      if (pending) { locate(pending); pending = null; }
     } catch (err) {
       statusEl.textContent = "· update failed (" + err.message + ")";
     }
   }
+
+  // "Where is she?" on the cow rows: go to the map, centre on her, open her details
+  function locate(tag) {
+    const m = markers[tag];
+    if (!m) { pending = tag; return; }
+    map.setView(m.getLatLng(), Math.max(map.getZoom(), 17));
+    m.openPopup();
+  }
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-locate]");
+    if (!btn) return;
+    ev.preventDefault();
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    locate(btn.dataset.locate);
+  });
 
   refresh();
   setInterval(() => { if (!document.hidden) refresh(); }, 30000);

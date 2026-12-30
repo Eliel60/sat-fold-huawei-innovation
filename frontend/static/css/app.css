@@ -553,6 +553,62 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .zone-chip[aria-pressed="true"] .zone-count { color: inherit; }
 .zone-chips-hint { margin: -0.3rem 0 0.5rem; }
 
+/* Home "My cows": one row per cow like a table (name, temperature, heart rate, movement, map),
+   "See more" under each row. Phones: name on top, the four boxes in one row below. */
+.cow-table { display: flex; flex-direction: column; gap: 0.6rem; }
+.cow-head, .cow-row { display: grid; grid-template-columns: minmax(170px, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.cow-head { padding: 0 0.6rem; color: var(--ink-secondary); font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.cow-row { align-items: stretch; padding: 0.6rem; background: var(--surface-raised);
+  border: 1px solid var(--border-default); border-radius: var(--radius); scroll-margin-top: 5rem; }
+.cow-row.needs-check { border-color: var(--ring-danger); background: color-mix(in srgb, var(--surface-raised) 88%, var(--status-danger)); }
+.cow-row:target { box-shadow: 0 0 0 3px var(--ring-primary); }
+.cow-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0; }
+.cow-tag { font-weight: 700; font-size: 1.05rem; color: var(--ink-strong); }
+.cow-called { font-weight: 600; font-size: 1.05rem; }
+.cow-state { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.name-edit summary { cursor: pointer; color: var(--accent-primary-soft); font-size: 0.85rem; list-style: none; }
+.name-edit summary::-webkit-details-marker { display: none; }
+.name-edit[open] { flex-basis: 100%; }
+.name-form { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+.name-form input { margin: 0; min-height: 40px; }
+.cow-tile { display: flex; flex-direction: column; justify-content: center; gap: 0.1rem; min-height: 64px;
+  padding: 0.45rem 0.55rem; background: var(--surface-inset); border: 1px solid var(--border-subtle);
+  border-radius: 10px; min-width: 0; }
+.tile-label { color: var(--ink-secondary); font-size: 0.72rem; font-weight: 600; }
+.tile-value { color: var(--ink-strong); font-size: 1.1rem; font-weight: 700; white-space: nowrap; }
+.tile-flag { color: var(--status-warn-text); font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
+.cow-tile.flagged { border-color: var(--ring-warn); background: var(--tint-warn); }
+.map-tile { align-items: center; text-align: center; text-decoration: none; color: var(--ink-on-accent);
+  background: var(--accent-primary-solid); border-color: var(--accent-primary-solid); font-weight: 700; font-size: 0.85rem; }
+.map-tile:hover { filter: brightness(1.12); color: var(--ink-on-accent); }
+.map-tile svg { width: 22px; height: 22px; fill: currentColor; }
+.map-tile.off { background: var(--surface-inset); border-color: var(--border-subtle); font-weight: 400; font-size: 0.8rem; }
+.cow-more { grid-column: 1 / -1; border-top: 1px solid var(--border-subtle); padding-top: 0.4rem; }
+.cow-more > summary { cursor: pointer; font-weight: 600; color: var(--accent-primary-soft); min-height: 32px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.cow-more > summary .muted { font-weight: 400; font-size: 0.85rem; }
+.treated-line { margin: 0.5rem 0; }
+.history { list-style: none; padding: 0; margin: 0 0 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.history li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.5rem 0.65rem;
+  background: var(--surface-inset); border-radius: 8px; border: 1px solid var(--border-subtle); }
+.history-day { font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); }
+.treatment-form > summary { cursor: pointer; font-weight: 600; color: var(--accent-primary-soft); margin: 0.3rem 0; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 0.7rem; margin-top: 0.4rem; }
+.form-grid label { margin-bottom: 0.6rem; font-size: 0.85rem; }
+.form-grid .wide { grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+  .cow-head { display: none; }
+  .cow-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; padding: 0.5rem; }
+  .cow-name { grid-column: 1 / -1; }
+  .cow-state { flex-basis: auto; margin-left: auto; }
+  .cow-tile { min-height: 70px; padding: 0.4rem; }
+  .tile-value { font-size: 0.98rem; }
+  .tile-label, .tile-flag { font-size: 0.68rem; }
+  .map-tile { font-size: 0.75rem; }
+}
+
 /* Bottom tab bar and save bar: phones only */
 .tabbar, .save-bar { display: none; }
 .banner-simulated .short { display: none; }

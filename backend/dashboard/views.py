@@ -6,20 +6,22 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.templatetags.static import static
 from django.shortcuts import get_object_or_404, redirect, render
+from django.db.models import Prefetch
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
-from accounts.roles import CLOSE_HERD, status_permission
+from accounts.roles import ADD_TREATMENT, CLOSE_HERD, NAME_ANIMAL, status_permission
 from alerts.herd import close_herd_alert
 from alerts.models import Alert, HerdAlert
 from alerts.services import TransitionError, change_status
 from geofence.models import FenceBreach, Pasture
-from herd.models import Animal
+from herd.models import Animal, Treatment
 from telemetry.models import Measurement
 
 from .feedback import alert_feedback
-from .plain import STATUS_PLAIN, todo_items, vet_phone
+from .forms import AnimalNameForm, TreatmentForm
+from .plain import STATUS_PLAIN, reading_flags, todo_items, vet_phone
 from .queries import animals_with_latest, any_simulated_data, with_collar_status
 
 SERIES_DAYS = (1, 3, 14)
@@ -44,7 +46,15 @@ def _todo_context():
         .select_related("animal")
         .order_by("status", "opened_at")
     )
-    animals = with_collar_status(list(animals_with_latest()))
+    animals = with_collar_status(list(animals_with_latest().prefetch_related(
+        "treatments",
+        Prefetch("alerts", queryset=Alert.objects.filter(status=Alert.VET_FOUND), to_attr="vet_findings"),
+        Prefetch("alerts", queryset=Alert.objects.filter(status__in=Alert.OPEN_STATUSES),
+                 to_attr="open_alert_list"),
+    )))
+    for a in animals:
+        a.flags = reading_flags(r for al in a.open_alert_list for r in al.reasons)
+        a.history = health_history(a.treatments.all(), a.vet_findings)
     herd_alert = _open_herd_alert()
     breaches = list(FenceBreach.objects.filter(closed_at__isnull=True).select_related("animal"))
     collar_issues = [a for a in animals if a.collar_problems]
@@ -59,7 +69,30 @@ def _todo_context():
         "vet_phone": vet_phone(),
         "simulated_data": any_simulated_data(),
         "now": now,
+        "today": timezone.localdate(),
     }
+
+
+def health_history(treatments, vet_found_alerts):
+    """Treatments and what the vet found, newest first. A vet finding already followed by a
+    treatment is shown once, with the treatment."""
+    items = [{"day": t.given_on, "illness": t.illness, "treatment": t.treatment,
+              "vet_name": t.vet_name} for t in treatments]
+    treated = {t.alert_id for t in treatments if t.alert_id}
+    for al in vet_found_alerts:
+        if al.id not in treated:
+            day = timezone.localdate(al.closed_at) if al.closed_at else timezone.localdate(al.opened_at)
+            items.append({"day": day, "illness": al.vet_finding, "treatment": "", "vet_name": "",
+                          "alert_id": al.id})
+    return sorted(items, key=lambda i: i["day"], reverse=True)
+
+
+def _back(request, default):
+    """The page to go back to after a form: `next` when it is on this site."""
+    back = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(back, {request.get_host()}, request.is_secure()):
+        return redirect(back)
+    return redirect(default)
 
 
 @login_required
@@ -90,6 +123,9 @@ def animal_detail(request, tag):
         {
             "animal": animal,
             "alerts": animal.alerts.prefetch_related("events__user"),
+            "history": health_history(list(animal.treatments.all()),
+                                      animal.alerts.filter(status=Alert.VET_FOUND)),
+            "today": timezone.localdate(),
             "days": days,
             "day_choices": SERIES_DAYS,
             "simulated_data": animal.simulated
@@ -129,12 +165,52 @@ def alert_status(request, alert_id):
         messages.success(
             request, f"Cow #{alert.animal.tag}: {STATUS_PLAIN.get(alert.status, alert.status).lower()}."
         )
+        given = request.POST.get("treatment", "").strip()[:500]
+        if alert.status == Alert.VET_FOUND and given and request.user.has_perm(ADD_TREATMENT):
+            Treatment.objects.create(animal=alert.animal, alert=alert, given_on=timezone.localdate(),
+                                     illness=alert.vet_finding, treatment=given,
+                                     vet_name=request.POST.get("vet_name", "").strip()[:100],
+                                     recorded_by=request.user)
     except TransitionError as exc:
         messages.error(request, str(exc))
-    back = request.POST.get("next", "")
-    if not url_has_allowed_host_and_scheme(back, {request.get_host()}, request.is_secure()):
-        back = "dashboard:index"
-    return redirect(back)
+    return _back(request, "dashboard:index")
+
+
+@login_required
+@require_POST
+def animal_name(request, tag):
+    """The farmer gives a cow her name (shown everywhere next to her tag)."""
+    animal = get_object_or_404(Animal, tag=tag)
+    if not request.user.has_perm(NAME_ANIMAL):
+        messages.error(request, "Your account cannot do this. Ask the farm manager.")
+        return _back(request, "dashboard:index")
+    form = AnimalNameForm(request.POST, instance=animal)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f"Cow #{tag} is now called {animal.name or '(no name)'}.")
+    else:
+        messages.error(request, "The name is too long (64 letters at most).")
+    return _back(request, "dashboard:index")
+
+
+@login_required
+@require_POST
+def treatment_add(request, tag):
+    """The farmer writes down what the vet gave (the vet does not use the app)."""
+    animal = get_object_or_404(Animal, tag=tag)
+    if not request.user.has_perm(ADD_TREATMENT):
+        messages.error(request, "Your account cannot do this. Ask the farm manager.")
+        return _back(request, "dashboard:index")
+    form = TreatmentForm(request.POST)
+    if form.is_valid():
+        t = form.save(commit=False)
+        t.animal, t.recorded_by = animal, request.user
+        t.save()
+        messages.success(request, f"Treatment saved for cow #{tag}.")
+    else:
+        messages.error(request, "Treatment not saved: " + " ".join(
+            f"{form.fields[f].label}: {e[0]}" for f, e in form.errors.items() if f in form.fields))
+    return _back(request, "dashboard:index")
 
 
 @login_required

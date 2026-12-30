@@ -1,0 +1,16 @@
+{# Treatments and what the vet found for one cow. Expects `history` (dashboard.views.health_history). #}
+{% if history %}
+<p class="treated-line"><strong>Treated before: yes</strong> · {{ history|length }} time{{ history|length|pluralize }}</p>
+<ul class="history">
+  {% for h in history %}
+  <li>
+    <span class="history-day">{{ h.day|date:"j M Y" }}</span>
+    <span><strong>She had:</strong> {{ h.illness }}</span>
+    {% if h.treatment %}<span><strong>The vet gave:</strong> {{ h.treatment }}{% if h.vet_name %} <span class="muted">(vet: {{ h.vet_name }})</span>{% endif %}</span>
+    {% else %}<span class="muted">No treatment written down.{% if h.alert_id %} <a href="{% url 'dashboard:alert' h.alert_id %}">See the alert</a>{% endif %}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="treated-line"><strong>Treated before: no</strong> <span class="muted">· nothing written down yet</span></p>
+{% endif %}

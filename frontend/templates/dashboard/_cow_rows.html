@@ -1,0 +1,62 @@
+{% comment %}Home: one row per cow, like a table. Name (the farmer writes it), temperature, heart rate,
+   movement, "Where is she?" (map). Under each row, "See more": her treatments and what the vet found.
+   Expects `animals` (with flags and history from dashboard.views._todo_context), `today`, `next_url`.{% endcomment %}
+<div class="cow-table">
+  <div class="cow-head" aria-hidden="true">
+    <span>Cow</span><span>Temperature</span><span>Heart rate</span><span>Movement</span><span>Where</span>
+  </div>
+  {% for a in animals %}
+  <article class="cow-row{% if a.has_open_alert %} needs-check{% endif %}" id="cow-{{ a.tag }}" aria-label="Cow #{{ a.tag }} {{ a.name }}">
+    <div class="cow-name">
+      <a class="cow-tag" href="{% url 'dashboard:animal' a.tag %}">#{{ a.tag }}</a>
+      {% if a.name %}<span class="cow-called">{{ a.name }}</span>{% else %}<span class="muted cow-called">No name yet</span>{% endif %}
+      {% if perms.herd.change_animal %}
+      <details class="name-edit">
+        <summary>{% if a.name %}Change name{% else %}Give her a name{% endif %}</summary>
+        <form method="post" action="{% url 'dashboard:animal-name' a.tag %}" class="name-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}#cow-{{ a.tag }}">
+          <label class="sr-only" for="name-{{ a.tag }}">Name of cow #{{ a.tag }}</label>
+          <input id="name-{{ a.tag }}" name="name" maxlength="64" value="{{ a.name }}" placeholder="e.g. Rosa">
+          <button type="submit" class="big-btn small">Save</button>
+        </form>
+      </details>
+      {% endif %}
+      <span class="cow-state">
+        {% if a.has_open_alert %}<span class="chip s-new">Needs a check</span>{% else %}<span class="chip ok">Fine</span>{% endif %}
+        {% if a.simulated %}<span class="chip sim">SIM</span>{% endif %}
+        {% for p in a.collar_problems %}<span class="chip c-problem">{{ p }}</span>{% endfor %}
+      </span>
+    </div>
+    <div class="cow-tile{% if a.flags.temp %} flagged{% endif %}">
+      <span class="tile-label">Temperature</span>
+      <span class="tile-value">{% if a.last_temp_c is not None %}{{ a.last_temp_c|floatformat:1 }} °C{% else %}—{% endif %}</span>
+      {% if a.flags.temp %}<span class="tile-flag">{{ a.flags.temp }}</span>{% endif %}
+    </div>
+    <div class="cow-tile{% if a.flags.heart %} flagged{% endif %}">
+      <span class="tile-label">Heart rate</span>
+      <span class="tile-value">{% if a.last_heart_rate is not None %}{{ a.last_heart_rate }} bpm{% else %}—{% endif %}</span>
+      {% if a.flags.heart %}<span class="tile-flag">{{ a.flags.heart }}</span>{% endif %}
+    </div>
+    <div class="cow-tile{% if a.flags.move %} flagged{% endif %}">
+      <span class="tile-label">Movement</span>
+      <span class="tile-value">{% if a.last_activity is not None %}{{ a.last_activity|floatformat:2 }} g{% else %}—{% endif %}</span>
+      {% if a.flags.move %}<span class="tile-flag">{{ a.flags.move }}</span>{% endif %}
+    </div>
+    {% if a.last_lat is not None and a.last_lon is not None %}
+    <a class="cow-tile map-tile" href="#map" data-locate="{{ a.tag }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      <span>Where is she?</span>
+    </a>
+    {% else %}
+    <span class="cow-tile map-tile off"><span class="tile-label">Where</span><span class="muted">No position yet</span></span>
+    {% endif %}
+    <details class="cow-more">
+      <summary>See more <span class="muted">{% if a.history %}treated {{ a.history|length }} time{{ a.history|length|pluralize }}{% else %}never treated{% endif %} · last reading {% if a.last_ts %}{{ a.last_ts|timesince }} ago{% else %}never{% endif %}{% if a.last_battery_pct is not None %} · collar battery {{ a.last_battery_pct }} %{% endif %}</span></summary>
+      {% include "dashboard/_health_history.html" with history=a.history %}
+      {% include "dashboard/_treatment_form.html" with cow=a next_url=next_url|add:"#cow-"|add:a.tag %}
+      <p><a href="{% url 'dashboard:animal' a.tag %}">Her page: curves and alerts →</a></p>
+    </details>
+  </article>
+  {% endfor %}
+</div>

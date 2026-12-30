@@ -23,7 +23,7 @@ temperature/SIMULATED, slate plum for fence/alert markers).
 |---|---|
 | `templates/base.html` | page frame: SIMULATED banner, nav, disclaimer footer |
 | `templates/registration/login.html` | login |
-| `templates/dashboard/` | home (`index.html`), shared parts `_todo.html` ("What to do now" list), `_alert_actions.html` (plain buttons), `_welcome.html` (one-time welcome box), phone view `mobile.html`, `help.html`, animal page (`animal.html`), alert page (`alert.html`), `feedback.html`, `outbreak.html` |
+| `templates/dashboard/` | home (`index.html`), shared parts `_todo.html` ("What to do now" list), `_alert_actions.html` (plain buttons), `_welcome.html` (one-time welcome box), `_cow_rows.html` ("My cows" rows), `_health_history.html` and `_treatment_form.html` (treatments, also on the animal page), phone view `mobile.html`, `help.html`, animal page (`animal.html`), alert page (`alert.html`), `feedback.html`, `outbreak.html` |
 | `templates/viewer3d/index.html` | illustrations and 3D models |
 | `static/css/app.css` | all styles |
 | `static/js/` | `dashboard-map.js` (Leaflet map with pastures), `outbreak-map.js`, `animal-charts.js` (Chart.js curves), `viewer3d.js` (image zoom), `structure-viewer.js` (main 3D viewer), `ui.js` (welcome box, "are you sure?" on closing buttons), `pwa.js` (service worker registration) |
@@ -42,14 +42,14 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 
 | URL | Page | Login |
 |---|---|---|
-| `/` | **Home**: one-time welcome box; **What to do now**: one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) and, folded, the table of all cows | yes |
+| `/` | **Home**: one-time welcome box; **What to do now**: one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty. Then **My cows**, one row per cow like a table: her tag and name (the farmer writes it: "Give her a name" / "Change name"), "Needs a check" or "Fine", then four boxes: **temperature**, **heart rate**, **movement** (latest reading; a box turns orange with "Higher / Lower than her normal" when her open alert names that measure) and **"Where is she?"**, which scrolls to the map, centres it on her and opens her details. Under each row, **"See more"**: treated before or not, each treatment (day, what she had, what the vet gave, the vet's name) and what the vet found on closed alerts, "Write down a treatment", a link to her page. On a phone the name is on top and the four boxes in one row below. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) | yes |
 | `/m/` | **Phone view**: the same "What to do now" list with large buttons, a "Call the vet" button when `VET_PHONE` is set; refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
 | `/help/` | **Help**: what the system does, the list levels, each button, who does what, words you may see | yes |
 | `/outbreak/?days=7\|30\|90` | **Outbreak map**: alerts of the period by outcome (the vet found an illness, open, fine now, false alarm) and the herd warnings | yes |
 | `/feedback/` | **AI feedback**: closed alerts by outcome and by reason, the learning loop (cases, readiness of the symptom AI, rules against what the vet found); says when there are too few to judge | yes |
 | `/herd-alerts/<id>/close/` | POST only: close a herd warning (farmer) | yes |
 | `/manifest.webmanifest`, `/sw.js` | PWA manifest and service worker | no |
-| `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
+| `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, **Treatments** (same list and form as "See more" on Home), alert history with who changed what | yes |
 | `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", the farmer check and the messages sent to the vet, plain buttons, **"The vet came: write what the vet found"** (closes the alert with the vet's words; when they name foot-and-mouth disease a "See the virus in 3D" link to `/3d/virus/?alert=<id>` appears), technical details folded (score, raw reasons), history (opening, SMS, status changes) | yes |
 | `/alerts/<id>/exam/` | **Farmer check** (any logged-in user; the farmer role saves it, others can look): the realistic 3D cow (`/exam/cow.glb?v=<file time>`; "Cow" by Stephengury, CC BY 4.0, credited under it) with 7 zones to click (clicking a zone opens its questions, highlights it and zooms on it; "Whole cow" goes back), "What the collar's AI saw" in plain words, then questions part by part (how to look, Yes / No / Not sure; collar-measured answers filled in). Under 9 questions, **"Does it look like this?"** opens example photos of real cases (13 photos from Wikimedia Commons in `static/img/signs/`, author and licence under each, list in [CREDITS.md](static/img/signs/CREDITS.md)). Each answer refreshes **What to do**: "Call the vet now" (blisters, drooling with limping, several animals, young calves dying), "Call the vet today" or "Watch her", with the steps meanwhile (keep animals on the farm, hygiene) and a message for the vet with "Call the vet" and "Send this by SMS" buttons (`VET_PHONE`). Never a disease name as the answer. "Save my check" stores it, moves a new alert to "being checked" and, for "now" and "today", **tells the vet automatically by SMS and e-mail** (the page says so before saving; afterwards "The vet has been told…" or "Could not tell the vet…: call the vet yourself"); the alert page shows the check and each message sent | yes |
 | `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / the vet found an illness — the last one needs `finding`, what the vet found), recorded in `AlertEvent` | yes |
@@ -63,7 +63,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   temperature is higher than her normal."), one reason per measurement, at most 3, "staying close
   to the others" left out unless it is the only one; statuses read "Not checked yet", "Being
   checked", "Done: she is fine", "False alarm", "The vet found an illness"; buttons read "I'm checking her",
-  "She is fine now", "False alarm", and a folded form "The vet came: write what the vet found". Buttons that close an alert ask to confirm.
+  "She is fine now", "False alarm", and a folded form "The vet came: write what the vet found" (with "What the vet gave" and the vet's name, kept as a treatment in her records). Buttons that close an alert ask to confirm.
 - The menu shows Home, Phone, Cow guide and Help to everyone; Outbreak map, and AI feedback only to staff
   accounts (the pages stay reachable by URL for any logged-in user).
 - **On a phone** (screen 640 px wide or less): the header is one line (name and "Log out"); Home,
@@ -77,7 +77,8 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   46 px high. The tab bar is placed outside the header: a fixed bar inside the header (which
   has a blur filter) would stick to the header instead of the screen bottom.
 - Every logged-in user sees every page; buttons and forms appear only for the user's role
-  (one role, farmer: check, close alerts and the herd warning, save the farmer check; the vet and
+  (one role, farmer: check, close alerts and the herd warning, save the farmer check, name a cow,
+  write down a treatment; the vet and
   the lab have no account). The server checks the
   permission again on each POST. Every change records user, time and note.
 - Service worker: pages are network first, with the last copy shown offline (phone view, alert
