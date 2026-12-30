@@ -3,8 +3,8 @@
 //   Only the home page, phone view and alert pages are kept; caches are cleared on the login page.
 // - Static files (CSS, JS, icons): cache first, refreshed in the background.
 // - API calls, POSTs, admin: never cached.
-const PAGES = "lm-pages-v1";
-const STATIC = "lm-static-v1";
+const PAGES = "lm-pages-v2";
+const STATIC = "lm-static-v2";
 const KEEP_PAGES = [/^\/m\/$/, /^\/alerts\/\d+\/$/, /^\/$/];
 
 self.addEventListener("install", () => self.skipWaiting());
