@@ -20,18 +20,16 @@
       {% if user.is_authenticated %}
         <a href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' %} aria-current="page"{% endif %}>Home</a>
         <a href="{% url 'dashboard:mobile' %}"{% if app_name == 'dashboard' and url_name == 'mobile' %} aria-current="page"{% endif %}>Phone</a>
+        <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' and url_name == 'index' %} aria-current="page"{% endif %}>Cow guide</a>
         {% if user|can_see_analysis %}
           <a href="{% url 'dashboard:outbreak' %}"{% if app_name == 'dashboard' and url_name == 'outbreak' %} aria-current="page"{% endif %}>Outbreak map</a>
           <a href="{% url 'dashboard:feedback' %}"{% if app_name == 'dashboard' and url_name == 'feedback' %} aria-current="page"{% endif %}>AI feedback</a>
-          <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' %} aria-current="page"{% endif %}>3D</a>
         {% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
         <a href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %}>Help</a>
         <form method="post" action="{% url 'logout' %}" class="inline">
           {% csrf_token %}<button type="submit" class="link" title="Signed in as {{ user.get_username }} ({{ user|roles }})">Log out {{ user.get_username }}</button>
         </form>
-      {% else %}
-        <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' %} aria-current="page"{% endif %}>3D</a>
       {% endif %}
     </nav>
     {% endwith %}

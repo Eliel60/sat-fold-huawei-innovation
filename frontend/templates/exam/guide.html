@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static assets plain %}
+{% block title %}Cow guide — Livestock Monitor{% endblock %}
+{% block content %}
+<section class="card exam-intro">
+  <p class="eyebrow">Cow guide · for the farmer</p>
+  <h1>Where to look on a cow</h1>
+  <p class="muted">Click a part of the cow: it zooms on it and shows <strong>how to look</strong>,
+    the <strong>signs to look for</strong>, and photos of real cases. Signs marked
+    <span class="chip triage-chip-now">call the vet now</span> are enough on their own to call the vet straight away.
+    This guide does not say what disease a cow has: only the vet can.</p>
+  <p class="note-box small-note"><strong>Before you start:</strong> wear gloves, have someone hold
+    her, take a torch. If you see blisters, do not touch them.</p>
+</section>
+
+<section class="structure exam-layout" aria-label="3D cow and what to look for">
+  <div class="structure-stage exam-stage" id="stage">
+    <model-viewer id="cow" src="{% url 'exam:cow-model' %}" alt="3D cow with the parts to look at"
+                  camera-controls touch-action="pan-y" environment-image="{% static 'img/studio-env.hdr' %}"
+                  exposure="1.1" tone-mapping="neutral" shadow-intensity="0.6" shadow-softness="1"
+                  interaction-prompt="none" interpolation-decay="120" camera-orbit="38deg 76deg 105%" field-of-view="30deg"
+                  min-camera-orbit="auto auto 12%" max-camera-orbit="auto auto 220%">
+      {% for z in zones %}
+        <button type="button" class="hotspot zone-spot" slot="hotspot-{{ z.id }}" data-zone="{{ z.id }}"
+                data-material="{{ z.material }}" data-position="{{ z.position }}" data-normal="{{ z.normal }}"
+                data-visibility-attribute="visible" aria-label="Look at: {{ z.label }}">
+          <span class="hotspot-dot" aria-hidden="true"></span>
+          <span class="hotspot-label"><strong>{{ z.label }}</strong></span>
+        </button>
+      {% endfor %}
+      <div class="mv-loading" slot="progress-bar">
+        <div class="mv-bar"><span id="mv-progress"></span></div>
+        <span class="mv-loading-text">Loading 3D cow…</span>
+      </div>
+    </model-viewer>
+    <p class="stage-hint" aria-hidden="true">Click a part to zoom on it · drag to turn the cow</p>
+    <div class="stage-toolbar"><button type="button" class="tool" id="view-whole" hidden>Whole cow</button></div>
+  </div>
+
+  <aside class="structure-panel exam-panel" aria-label="What to look for">
+    <h2 class="panel-h">What to look for</h2>
+    {% for g in groups %}
+      <details class="zone-group" id="zone-{{ g.id }}" data-zone="{{ g.id }}"{% if forloop.first %} open{% endif %}>
+        <summary>{{ g.label }}</summary>
+        <p class="zone-how">{{ g.how }}</p>
+        <ul class="guide-signs">
+          {% for q in g.questions %}
+            <li>
+              <p>{{ q.question }}{% if q.urgent %} <span class="chip triage-chip-now">call the vet now</span>{% endif %}</p>
+              {% if q.photos %}
+                <details class="sign-photos">
+                  <summary>What it looks like <span class="muted">({{ q.photos|length }} photo{{ q.photos|length|pluralize }})</span></summary>
+                  {% for p in q.photos %}
+                    <figure>
+                      <a href="{{ p.url }}" target="_blank" rel="noopener"><img src="{{ p.url }}" alt="{{ p.caption }}" loading="lazy"></a>
+                      <figcaption>{{ p.caption }} <span class="credit-line">Photo: {{ p.credit }} — <a href="{{ p.source }}" target="_blank" rel="noopener">source</a></span></figcaption>
+                    </figure>
+                  {% endfor %}
+                </details>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endfor %}
+  </aside>
+</section>
+
+<section class="card guide-to-check" aria-labelledby="to-check-title">
+  <h2 id="to-check-title">Cows to check now</h2>
+  {% if to_check %}
+    <ul class="guide-cows">
+      {% for c in to_check|slice:":5" %}
+        <li>
+          <span><strong>Cow #{{ c.alert.animal.tag }}{% if c.alert.animal.name %} ({{ c.alert.animal.name }}){% endif %}</strong>
+            <span class="chip s-{{ c.alert.status }}">{{ c.alert.status|plain_status }}</span>
+            {% if c.alert.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
+            <span class="muted guide-why">{{ c.why }}</span></span>
+          <a class="big-btn small{% if c.alert.status == 'new' %} s-urgent{% else %} ghost{% endif %}" href="{% url 'exam:page' c.alert.id %}">Check her</a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if to_check|length > 5 %}<p class="small-note"><a href="{% url 'dashboard:index' %}">{{ to_check|length|add:"-5" }} more on the Home page</a></p>{% endif %}
+    <p class="muted small-note">"Check her" asks the same questions with Yes / No / Not sure, says when
+      to call the vet, and tells the vet by SMS and e-mail when needed.</p>
+  {% else %}
+    <p class="muted">No cow has an alert. You can still use the guide below to look at any cow.</p>
+  {% endif %}
+  {% if vet_phone %}<p><a class="big-btn ghost" href="tel:{{ vet_phone }}">Call the vet</a></p>{% endif %}
+</section>
+
+<details class="card tech-details">
+  <summary>Where this comes from</summary>
+  <ul class="muted">
+    <li>"Call the vet now" follows the World Organisation for Animal Health (WOAH): blisters,
+      several animals sick or young calves dying can be foot-and-mouth disease, which must be reported.</li>
+    <li>The other signs are general veterinary practice, <strong>to be validated by a veterinarian</strong>.</li>
+    <li>The collar's AI compares each cow with her own normal; it does not look at her mouth or
+      feet: that is why your eyes are needed.</li>
+    <li>Photos: Wikimedia Commons, author and licence under each photo.</li>
+  </ul>
+</details>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>
+<script src="{% asset 'js/exam.js' %}"></script>
+{% endblock %}

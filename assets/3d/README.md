@@ -1,13 +1,13 @@
 # assets/3d/ — illustrations and 3D models
 
-Files shown on the `/3d/` page. Format of `catalog.json`: see `docs/DATA_CONTRACT.md` §7.
+Files shown on the `/3d/virus/` page, and the 3D cow of the `/3d/` cow guide and the farmer check. Format of `catalog.json`: see `docs/DATA_CONTRACT.md` §7.
 
 ## Add an item (no code change)
 
 1. Copy the file into this folder (`.png`, `.jpg`, `.webp`, `.svg` for images; `.glb` for models).
 2. Add an entry to `catalog.json` with a unique `id`, a `title`, `type` (`image` or `model`) and
    `file`.
-3. Reload `/3d/`.
+3. Reload `/3d/virus/`.
 
 Images can be zoomed; models can be rotated with the mouse or a finger.
 
@@ -51,7 +51,7 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
 
 - `virus-illustration.jpg` — foot-and-mouth disease virus (FMDV) infographic supplied by the
   project team (2026-12-24). Kept only as the design reference for the site's dark theme (see
-  `frontend/README.md`); it is no longer listed in `catalog.json`, so `/3d/` does not show it.
+  `frontend/README.md`); it is no longer listed in `catalog.json`, so `/3d/virus/` does not show it.
   Author and licence are still unknown: do not publish it without them.
 
 Illustrations are educational. They must not be presented as a diagnosis of any animal.

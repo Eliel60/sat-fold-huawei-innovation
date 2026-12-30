@@ -521,3 +521,17 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .sign-photos figcaption { font-size: 0.82rem; color: var(--ink-primary); margin-top: 0.3rem; }
 .credit-line { display: block; font-size: 0.72rem; color: var(--ink-secondary); }
 .credit-line a { color: inherit; }
+
+/* Cow guide (/3d/): cows to check, then the 3D cow with the signs to look for per part */
+.guide-cows { list-style: none; margin: 0.4rem 0 0.6rem; padding: 0; display: grid; gap: 0.5rem; }
+.guide-cows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
+  padding: 0.6rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--surface-inset); }
+.guide-cows li > span { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.guide-signs { list-style: none; margin: 0; padding: 0 0.5rem 0.5rem; display: grid; gap: 0.4rem; }
+.guide-signs li { padding: 0.5rem 0.6rem; border-radius: 8px; background: var(--surface-inset); }
+.guide-signs li > p { margin: 0 0 0.3rem; }
+.guide-cows li { padding: 0.45rem 0.7rem; flex-wrap: nowrap; }
+.guide-cows li > span { min-width: 0; }
+.guide-why { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; min-width: 0; }
+.big-btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.9rem; flex: none; }
+@media (max-width: 640px) { .guide-cows li { flex-wrap: wrap; } .guide-why { white-space: normal; } }

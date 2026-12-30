@@ -228,3 +228,17 @@ def test_farmer_sees_example_photos_with_credit(client, alert, as_role):
     page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
     assert "Does it look like this?" in page and "/static/img/signs/foot_vesicles-1.jpg" in page
     assert "CC BY-SA 3.0" in page and "commons.wikimedia.org/wiki/File:FMD_Ki_6.JPG" in page
+
+
+# --- the cow guide for farmers (/3d/) ---
+
+def test_cow_guide_needs_login_and_shows_the_parts(client, alert, as_role):
+    assert client.get("/3d/").status_code == 302
+    as_role("farmer")
+    page = client.get("/3d/").content.decode()
+    assert "Where to look on a cow" in page and "Cows to check now" in page
+    assert f'href="/alerts/{alert.id}/exam/"' in page                 # link to her check
+    assert "Do you see blisters" in page and "call the vet now" in page
+    assert 'type="radio"' not in page                                   # a guide: nothing to answer
+    assert 'href="/3d/"' in page and "Cow guide" in page                # in the menu
+    assert client.get("/3d/virus/").status_code == 200                  # the virus view moved here

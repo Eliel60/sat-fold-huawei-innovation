@@ -30,7 +30,7 @@ def test_image_and_model_are_shown_without_code_change(client, assets):
         ],
         [("virus.png", PNG_1PX), ("models/cow.glb", b"glTF-fake")],
     )
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert "Virus illustration" in html and 'src="/3d/files/virus.png?v=' in html
     assert "zoom-open" in html
     assert "<model-viewer" in html and 'src="/3d/files/models/cow.glb?v=' in html
@@ -44,7 +44,7 @@ def test_image_and_model_are_shown_without_code_change(client, assets):
 
 def test_missing_file_is_reported_not_an_error(client, assets):
     assets([{"id": "virus-illustration", "title": "Virus", "type": "image", "file": "virus-illustration.png"}])
-    resp = client.get("/3d/")
+    resp = client.get("/3d/virus/")
     assert resp.status_code == 200
     assert "File missing" in resp.content.decode()
     assert client.get("/3d/files/virus-illustration.png").status_code == 404
@@ -69,7 +69,7 @@ def test_invalid_entries_are_listed_and_skipped(client, assets):
         ],
         [("a.png", PNG_1PX)],
     )
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert "Fine" in html
     assert html.count("<li>") >= 4  # four problems listed
     assert "catalog.json problems" in html
@@ -85,12 +85,12 @@ def test_svg_served_with_restrictive_policy(client, assets):
 def test_broken_catalog_json(client, settings, tmp_path):
     settings.ASSETS_3D_DIR = tmp_path
     (tmp_path / "catalog.json").write_text("{not json", encoding="utf-8")
-    resp = client.get("/3d/")
+    resp = client.get("/3d/virus/")
     assert resp.status_code == 200 and "not valid JSON" in resp.content.decode()
 
 
 def test_real_repository_catalog_shows_only_the_capsid(client):
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert "Foot-and-mouth disease virus" in html
     assert "Illustrations and other models" not in html  # no gallery below the viewer
     assert "virus-illustration.jpg" not in html
@@ -98,7 +98,7 @@ def test_real_repository_catalog_shows_only_the_capsid(client):
 
 
 def test_real_repository_catalog_serves_fmdv_capsid_model(client):
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert "/3d/files/fmdv-capsid.glb" in html
     response = client.get("/3d/files/fmdv-capsid.glb")
     assert response.status_code == 200
@@ -127,7 +127,7 @@ def test_featured_model_with_details_variants_and_labels(client, assets):
         [("cap.glb", b"glTF-full"), ("cap-cut.glb", b"glTF-cut"),
          ("cap.details.json", json.dumps(DETAILS).encode())],
     )
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert 'id="mv"' in html and "structure-viewer.js" in html
     assert 'data-src="/3d/files/cap-cut.glb?v=' in html  # view switch
     assert 'data-position="0.1m 0.2m 1.4m"' in html and "5-fold axis" in html
@@ -143,13 +143,13 @@ def test_bad_details_file_is_reported(client, assets):
           "details": "../secret.json"}],
         [("cap.glb", b"glTF-full")],
     )
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert "details must be a .json path inside assets/3d/" in html
     assert 'src="/3d/files/cap.glb?v=' in html  # still shown, in the gallery
 
 
 def test_real_capsid_details(client):
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert "fmdv-capsid-cutaway.glb" in html
     for label in ("5-fold axis", "3-fold axis", "2-fold axis", "VP1 G-H loop", "VP4"):
         assert label in html
@@ -161,7 +161,7 @@ def test_malformed_details_structure_and_single_variant_model(client, assets):
         [{"id": "bad", "title": "Bad", "type": "model", "file": "a.glb", "details": "bad.json"}],
         [("a.glb", b"glTF-a"), ("bad.json", b'["not-an-object"]')],
     )
-    resp = client.get("/3d/")
+    resp = client.get("/3d/virus/")
     assert resp.status_code == 200
     assert "must be a JSON object" in resp.content.decode()
 
@@ -174,6 +174,6 @@ def test_malformed_details_structure_and_single_variant_model(client, assets):
         [{"id": "solo", "title": "Solo", "type": "model", "file": "a.glb", "details": "solo.json"}],
         [("a.glb", b"glTF-a"), ("solo.json", json.dumps(single).encode())],
     )
-    html = client.get("/3d/").content.decode()
+    html = client.get("/3d/virus/").content.decode()
     assert 'data-model-id="solo"' in html and 'data-variant="main"' in html
     assert "--c: #888888" in html and "url(x)" not in html

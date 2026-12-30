@@ -1,7 +1,7 @@
 # frontend/ — templates, CSS, JavaScript
 
 > Status (2026-12-27): **implemented** — home page with "What to do now", phone view, help, animal
-> and alert pages, login, `/3d/` viewer. Farmer pages use plain words (see below).
+> and alert pages, login, `/3d/` cow guide, `/3d/virus/` viewer. Farmer pages use plain words (see below).
 
 Server-rendered by Django: the views are in [../backend/](../backend/README.md) (apps `dashboard`
 and `viewer3d`), which loads this folder through `FRONTEND_DIR` in `backend/config/settings.py`.
@@ -50,11 +50,12 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | `/herd-alerts/<id>/close/` | POST only: close a herd warning (farmer) | yes |
 | `/manifest.webmanifest`, `/sw.js` | PWA manifest and service worker | no |
 | `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
-| `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", the farmer check and the messages sent to the vet, plain buttons, **"The vet came: write what the vet found"** (closes the alert with the vet's words; when they name foot-and-mouth disease a "See the virus in 3D" link to `/3d/?alert=<id>` appears), technical details folded (score, raw reasons), history (opening, SMS, status changes) | yes |
+| `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", the farmer check and the messages sent to the vet, plain buttons, **"The vet came: write what the vet found"** (closes the alert with the vet's words; when they name foot-and-mouth disease a "See the virus in 3D" link to `/3d/virus/?alert=<id>` appears), technical details folded (score, raw reasons), history (opening, SMS, status changes) | yes |
 | `/alerts/<id>/exam/` | **Farmer check** (any logged-in user; the farmer role saves it, others can look): the 3D cow (`/exam/cow.glb`) with 7 zones to click (clicking a zone opens its questions, highlights it and zooms on it; "Whole cow" goes back), "What the collar's AI saw" in plain words, then questions part by part (how to look, Yes / No / Not sure; collar-measured answers filled in). Under 9 questions, **"Does it look like this?"** opens example photos of real cases (13 photos from Wikimedia Commons in `static/img/signs/`, author and licence under each, list in [CREDITS.md](static/img/signs/CREDITS.md)). Each answer refreshes **What to do**: "Call the vet now" (blisters, drooling with limping, several animals, young calves dying), "Call the vet today" or "Watch her", with the steps meanwhile (keep animals on the farm, hygiene) and a message for the vet with "Call the vet" and "Send this by SMS" buttons (`VET_PHONE`). Never a disease name as the answer. "Save my check" stores it, moves a new alert to "being checked" and, for "now" and "today", **tells the vet automatically by SMS and e-mail** (the page says so before saving; afterwards "The vet has been told…" or "Could not tell the vet…: call the vet yourself"); the alert page shows the check and each message sent | yes |
 | `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / the vet found an illness — the last one needs `finding`, what the vet found), recorded in `AlertEvent` | yes |
 | `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
-| `/3d/` | **3D structure viewer** for the first catalog model with details (FMDV capsid), lit by a studio light (`static/img/studio-env.hdr`, see [assets/3d/README.md](../assets/3d/README.md)): full / cut-away views, protein highlight, labels on symmetry axes and the VP1 G-H loop, auto-rotate, reset, image download, full screen; `?view=cutaway` and `?rotate=0` in the URL; `?alert=<id>` (logged in) adds a link back to that cow's alert. Any other catalog entry appears below as a gallery (images zoom with wheel, pinch, double-tap, + / −, drag); today the catalog holds only the capsid, so there is no gallery | no |
+| `/3d/` | **Cow guide** (menu "Cow guide", for farmers): the 3D cow with its 7 parts; clicking a part zooms on it and shows how to look, the signs to look for (those enough on their own marked "call the vet now") and example photos; below, the cows to check now (5 at most, the rest on Home) with a "Check her" button to their farmer check. Nothing is saved on this page | yes |
+| `/3d/virus/` | **3D structure viewer** for the first catalog model with details (FMDV capsid), lit by a studio light (`static/img/studio-env.hdr`, see [assets/3d/README.md](../assets/3d/README.md)): full / cut-away views, protein highlight, labels on symmetry axes and the VP1 G-H loop, auto-rotate, reset, image download, full screen; `?view=cutaway` and `?rotate=0` in the URL; `?alert=<id>` (logged in) adds a link back to that cow's alert. Any other catalog entry appears below as a gallery (images zoom with wheel, pinch, double-tap, + / −, drag); today the catalog holds only the capsid, so there is no gallery | no |
 | `/3d/files/<file>` | serves only files listed in the catalog (SVG with a sandbox policy) | no |
 | `/accounts/login/` | login (accounts created by an admin) | — |
 
@@ -77,7 +78,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 - Map tiles: CARTO Dark Matter basemap (OpenStreetMap data; free for non-commercial use), internet needed.
   The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
-  JavaScript syntax checked with Node. `/3d/` rendered in headless Chrome (software WebGL):
+  JavaScript syntax checked with Node. `/3d/virus/` rendered in headless Chrome (software WebGL):
   both views, labels and the side panel display correctly. 2026-12-27: new pages checked live
   over HTTP as the `demo` vet (herd warning, fence alert, battery low, outbreak data, manifest,
   service worker). Later that day: home, phone (412 px wide), help and alert pages rendered in

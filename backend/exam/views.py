@@ -67,6 +67,7 @@ def _questions(yes, unsure, measured, absent=()):
             continue
         how, qs = K.FARMER[zid]
         items = [{"code": c, "question": q, "measured": c in measured, "photos": _photos(c),
+                  "urgent": c in K.URGENT_ALONE,
                   "answer": "yes" if c in yes else "unsure" if c in unsure else "no" if c in absent else ""}
                  for c, q in qs]
         groups.append({"id": zid, "label": zlabel, "how": how, "questions": items})
@@ -154,6 +155,23 @@ def assess_view(request, alert_id):
     t = K.triage(*_answers(request.POST))
     html = render_to_string("exam/_triage.html", _triage_context(alert, t), request=request)
     return JsonResponse({**t, "html": html})
+
+
+@login_required
+@require_GET
+def cow_guide(request):
+    """/3d/: the cow guide for farmers. The 3D cow with the parts to look at; for each part how to
+    look, the signs to look for and example photos. Nothing is saved here: to check a cow that has
+    an alert, the page links to her farmer check."""
+    to_check = (Alert.objects.filter(status__in=Alert.OPEN_STATUSES).select_related("animal")
+                .order_by("status", "opened_at"))
+    return render(request, "exam/guide.html", {
+        "zones": [z for z in _zones() if z["id"] in K.FARMER],
+        "groups": _questions((), (), ()),
+        "to_check": [{"alert": a, "why": reasons_sentence(a.reasons)} for a in to_check],
+        "vet_phone": vet_phone(),
+        "simulated_data": any(a.simulated for a in to_check),
+    })
 
 
 @login_required

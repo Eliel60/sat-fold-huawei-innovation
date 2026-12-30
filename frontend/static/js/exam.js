@@ -1,12 +1,13 @@
 // Farmer check on the 3D cow: click a zone -> its questions open, the zone is highlighted and the
 // camera zooms on it; each answer refreshes "What to do" from the server (same code as the saved
-// result). Works without JS: the form still saves the check.
+// result). Works without JS: the form still saves the check. On the cow guide (/3d/) there is no
+// form: only the zones, the zoom and the highlight.
 (function () {
   "use strict";
   const form = document.getElementById("exam-form");
   const cow = document.getElementById("cow");
   const box = document.getElementById("assessment");
-  if (!form || !box) return;
+  if (!cow && !form) return;
 
   const DIM = [0.42, 0.44, 0.5, 1];
   const orig = new WeakMap();
@@ -86,6 +87,8 @@
       }
     });
   });
+
+  if (!form || !box) return;   // cow guide: nothing to answer
 
   // Number of ticked signs per zone, on the cow labels and the checklist headings.
   function counts() {

@@ -227,7 +227,7 @@ Recipients: `ALERT_SMS_RECIPIENTS` in `.env` (comma-separated, E.164 format).
 | `type` | yes | `image` (png, jpg, webp, svg — zoomable) or `model` (glb — rotatable) |
 | `file` | yes | path relative to `assets/3d/`, no `..` |
 | `description`, `credit` | no | |
-| `details` | no | models only: a `.json` file in `assets/3d/` (below). The first model with details is shown in the large viewer at the top of `/3d/`. |
+| `details` | no | models only: a `.json` file in `assets/3d/` (below). The first model with details is shown in the large viewer at the top of `/3d/virus/`. |
 
 ### Model details file
 
@@ -253,7 +253,7 @@ Recipients: `ALERT_SMS_RECIPIENTS` in `.env` (comma-separated, E.164 format).
   the gallery instead.
 - File URLs carry `?v=<modification time>`: an updated file is fetched again despite the cache.
 
-Adding a file and a catalog entry is enough to show it on `/3d/`; no code change. An entry whose
+Adding a file and a catalog entry is enough to show it on `/3d/virus/`; no code change. An entry whose
 file is missing is shown as "file missing", not as an error page.
 
 ## 8. Lab follow-up (removed)

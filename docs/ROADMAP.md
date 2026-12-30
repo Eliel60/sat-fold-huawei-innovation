@@ -45,6 +45,8 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] Farmer-only app (2026-12-30): the vet and the lab have no account; lab follow-up and the
       `vet` and `lab` roles removed; the farmer closes alerts ("she is fine now", "false alarm",
       "the vet found an illness" with the vet's words).
+- [x] Cow guide at `/3d/` (2026-12-30): the 3D cow with the parts to look at, signs and photos,
+      and the cows to check now; the virus viewer moved to `/3d/virus/`.
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**

@@ -5,7 +5,7 @@ Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovat
 > **Status (2026-12-27):** implemented and tested — backend ingestion (herd, telemetry, IoTDA
 > push), AI (Isolation Forest + autoencoder) and live scoring, alert & herd-warning rules with
 > console SMS, farmer check with the vet told by SMS and e-mail, geofence, roles, dashboard (incl. phone/PWA, outbreak map, AI
-> feedback), `/3d/` viewer, simulator. The end-to-end scenario ran locally on simulated data;
+> feedback), `/3d/` cow guide for farmers, `/3d/virus/` viewer, simulator. The end-to-end scenario ran locally on simulated data;
 > the AI was also measured on real cows from the public MmCows dataset (see `ai/README.md`).
 > Firmware compiles (not yet run on a board). `infra/docker-compose.yml` is written (untested
 > until Docker is installed; see `docs/ROADMAP.md`).
@@ -65,7 +65,7 @@ Phase 1 runs entirely on a Windows PC with no cloud account. IoTDA reception is 
 | `ai/` | Features, Isolation Forest, autoencoder interface | [ai/README.md](ai/README.md) |
 | `firmware/` | PlatformIO project for the T-Beam collar | [firmware/README.md](firmware/README.md) |
 | `infra/` | docker-compose (MySQL) | [infra/README.md](infra/README.md) |
-| `assets/3d/` | Illustrations and 3D models for `/3d/` | [assets/3d/README.md](assets/3d/README.md) |
+| `assets/3d/` | The 3D cow (`/3d/` cow guide, farmer check) and the models of `/3d/virus/` | [assets/3d/README.md](assets/3d/README.md) |
 
 The message format between all of them is defined in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 
@@ -96,7 +96,7 @@ the animal number and its position) and the home page lists the cow under
 "What to do now". `ALERT_SMS_RECIPIENTS` in `.env` must hold at least one (fictional)
 number for the console SMS to be printed.
 
-Home: http://127.0.0.1:8000/ — phone: http://127.0.0.1:8000/m/ — help: http://127.0.0.1:8000/help/ — 3D viewer: http://127.0.0.1:8000/3d/
+Home: http://127.0.0.1:8000/ — phone: http://127.0.0.1:8000/m/ — help: http://127.0.0.1:8000/help/ — cow guide: http://127.0.0.1:8000/3d/
 
 Tests: `pytest`
 
