@@ -14,24 +14,43 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
-    <a class="brand" href="{% url 'dashboard:index' %}">Livestock Monitor</a>
+    <a class="brand" href="{% url 'dashboard:index' %}" aria-label="Livestock Monitor, home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9c0-2 1-3 3-3h8l3-2v4l2 2v4h-2v5h-3v-4H9v4H6v-5H4z"/></svg></span>
+      <span class="brand-text"><span class="brand-name">Livestock Monitor</span><span class="brand-sub">Herd health</span></span>
+    </a>
+    {% if user.is_authenticated %}
     {% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
-    <nav aria-label="Main">
-      {% if user.is_authenticated %}
-        <a class="in-tabbar" href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' %} aria-current="page"{% endif %}>Home</a>
-        <a class="in-tabbar" href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' and url_name == 'index' %} aria-current="page"{% endif %}>Cow guide</a>
-        {% if user|can_see_analysis %}
-          <a href="{% url 'dashboard:outbreak' %}"{% if app_name == 'dashboard' and url_name == 'outbreak' %} aria-current="page"{% endif %}>Outbreak map</a>
-          <a href="{% url 'dashboard:feedback' %}"{% if app_name == 'dashboard' and url_name == 'feedback' %} aria-current="page"{% endif %}>AI feedback</a>
-        {% endif %}
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        <a class="in-tabbar" href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %}>Help</a>
-        <form method="post" action="{% url 'logout' %}" class="inline">
-          {% csrf_token %}<button type="submit" class="link" title="Signed in as {{ user.get_username }} ({{ user|roles }})">Log out {{ user.get_username }}</button>
-        </form>
+    <nav class="mainnav" aria-label="Main">
+      <a class="in-tabbar" href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' %} aria-current="page"{% endif %} title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a class="in-tabbar" href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' and url_name == 'index' or app_name == 'exam' %} aria-current="page"{% endif %} title="Cow guide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-2 1-3 3-3h8l3-2v4l2 2v4h-2v5h-3v-4H9v4H6v-5H4z"/></svg>Cow guide</a>
+      {% if user|can_see_analysis %}
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a href="{% url 'dashboard:outbreak' %}"{% if app_name == 'dashboard' and url_name == 'outbreak' %} aria-current="page"{% endif %} title="Outbreak map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15.5l6-2.5 6 2.5 6-2.5V3l-6 2.5zm0 2.2 6 2.5v11.1l-6-2.5zM5 6.8l2-.8v11.1l-2 .8zm12 11.4V7.1l2-.8v11.1z"/></svg>Outbreak map</a>
+      <a href="{% url 'dashboard:feedback' %}"{% if app_name == 'dashboard' and url_name == 'feedback' %} aria-current="page"{% endif %} title="AI feedback">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4zm1-4h3V9H5zm5.5 0h3V4h-3zM16 16h3v-5h-3z"/></svg>AI feedback</a>
       {% endif %}
+      {% if user.is_staff %}
+      <a href="{% url 'admin:index' %}" title="Admin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Admin</a>
+      {% endif %}
+      <a class="in-tabbar" href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %} title="Help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 16a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm1.4-5.3V14h-2.6v-2.2c0-1.3 2.6-1.8 2.6-3.3a1.4 1.4 0 0 0-2.8 0H8a4 4 0 0 1 8 0c0 2.4-2.6 2.9-2.6 4.2z"/></svg>Help</a>
     </nav>
     {% endwith %}
+    <div class="account">
+      <span class="account-who" title="Signed in as {{ user.get_username }} ({{ user|roles }})">
+        <span class="avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+        <span class="account-text"><span class="account-name">{{ user.get_username }}</span><span class="account-role">{{ user|roles|capfirst }}</span></span>
+      </span>
+      <form method="post" action="{% url 'logout' %}" class="inline">
+        {% csrf_token %}<button type="submit" class="logout-btn" aria-label="Log out {{ user.get_username }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5zm6.6 4.4-1.4 1.4 2.2 2.2H9v2h8.4l-2.2 2.2 1.4 1.4L21.2 12z"/></svg><span>Log out</span></button>
+      </form>
+    </div>
+    {% endif %}
   </header>
   {% if user.is_authenticated %}
   {% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
