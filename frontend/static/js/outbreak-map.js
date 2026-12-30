@@ -17,11 +17,7 @@
   const LABEL = { confirmed: "The vet found an illness", open: "Open alert",
     resolved: "Fine now", false_alarm: "False alarm" };
   const map = L.map(el, { scrollWheelZoom: false });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19, subdomains: "abcd", referrerPolicy: "strict-origin-when-cross-origin",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
-      '&copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map);
+  lmBasemap(map); // js/basemap.js: satellite or street map, no API key
   map.setView([0, 0], 2);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 

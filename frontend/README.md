@@ -87,8 +87,13 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   on the login page (after logout).
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
 - Every page ends with: "This system detects anomalies and helps the farmer check the animal and tell the vet; it never makes a diagnosis".
-- Map tiles: CARTO Dark Matter basemap (OpenStreetMap data; free for non-commercial use), internet needed.
-  The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
+- Map tiles (`static/js/basemap.js`, used by `/map/` and `/outbreak/`): Esri ArcGIS Online public tiles,
+  **no API key**: "Satellite" (World Imagery with place names, default) or "Map" (World Street Map),
+  switch in the top-right corner; attribution shown in the map corner. Internet needed; offline, the
+  markers show on a blank background. Since 2026-12-30 the CARTO basemap answers with "API KEY
+  REQUIRED" tiles, and the volunteer-run tile.openstreetmap.org servers answer "Access blocked", so
+  neither is used. Esri's terms apply: check them before commercial use (a Huawei Map Kit / Petal
+  Maps layer would need an API key from a Huawei account).
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
   JavaScript syntax checked with Node. `/3d/virus/` rendered in headless Chrome (software WebGL):
   both views, labels and the side panel display correctly. 2026-12-27: new pages checked live
