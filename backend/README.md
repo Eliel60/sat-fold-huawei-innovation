@@ -19,7 +19,7 @@ backend/
   telemetry/         Measurement, POST /api/telemetry/ (validation, dedup)
   scoring/           Score, scoring of each new measurement, `train_model` command
   alerts/            Alert, AlertEvent, Notification, consecutive-anomaly rule (rules.py)
-  dashboard/         "What to do now" list and plain words (plain.py), map, curves, help, status changes
+  dashboard/         home "My cows" rows, plain words (plain.py), map, curves, help, status changes, treatments
   viewer3d/          /3d/ cow guide (view in exam), /3d/virus/ page reading assets/3d/catalog.json
   exam/              ClinicalExam (farmer check), VetNotification; questions and urgency rules (knowledge.py), learning loop (learning.py)
 ```

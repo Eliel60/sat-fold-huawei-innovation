@@ -288,7 +288,7 @@ Computed on each dashboard request from each animal's latest measurement (no sto
 | `offline` | last measurement older than `COLLAR_OFFLINE_MINUTES` (default 30) |
 | `battery low` | last `battery_pct` below `COLLAR_BATTERY_LOW_PCT` (default 20) |
 
-Shown on the dashboard, the phone view, the map (gold marker) and in
+Shown on the home page (next to the cow's name), the map (gold marker) and in
 `/api/dashboard/animals/` as `collar_problems` (list of these words). No SMS. The message
 format has no radio signal field, so "signal" means "the collar stopped sending".
 

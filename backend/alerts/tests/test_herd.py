@@ -61,13 +61,16 @@ def test_close_then_new_warning_possible(django_user_model):
 
 
 @pytest.mark.django_db
-def test_dashboard_shows_herd_warning(client, django_user_model, give_role):
+def test_herd_warning_is_kept_and_each_cow_marked_on_home(client, django_user_model, give_role):
+    # The To do list (with "Close herd warning") was removed on 2026-12-30: the herd warning is
+    # sent by SMS and listed on the outbreak map; on Home each of the cows shows "Needs a check".
     for tag in ("0001", "0002", "0003"):
         a = alert_for(tag)
-    check_herd(a.pk)
+    herd = check_herd(a.pk)
+    assert herd is not None and herd.animal_count == 3
     client.force_login(give_role(django_user_model.objects.create_user("v", password="x"), "farmer"))
-    page = client.get("/m/").content.decode()
-    assert "3 cows are unwell at the same time" in page and "Close herd warning" in page
+    page = client.get("/").content.decode()
+    assert page.count("Needs a check →") == 3
 
 
 @pytest.mark.django_db

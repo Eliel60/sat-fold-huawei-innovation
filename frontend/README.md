@@ -1,6 +1,6 @@
 # frontend/ — templates, CSS, JavaScript
 
-> Status (2026-12-27): **implemented** — home page with "What to do now", phone view, help, animal
+> Status (2026-12-27): **implemented** — home page ("My cows"), help, animal
 > and alert pages, login, `/3d/` cow guide, `/3d/virus/` viewer. Farmer pages use plain words (see below).
 
 Server-rendered by Django: the views are in [../backend/](../backend/README.md) (apps `dashboard`
@@ -23,7 +23,7 @@ temperature/SIMULATED, slate plum for fence/alert markers).
 |---|---|
 | `templates/base.html` | page frame: SIMULATED banner, nav, disclaimer footer |
 | `templates/registration/login.html` | login |
-| `templates/dashboard/` | home (`index.html`), shared parts `_todo.html` ("What to do now" list), `_alert_actions.html` (plain buttons), `_welcome.html` (one-time welcome box), `_cow_rows.html` ("My cows" rows), `_health_history.html` and `_treatment_form.html` (treatments, also on the animal page), phone view `mobile.html`, `help.html`, animal page (`animal.html`), alert page (`alert.html`), `feedback.html`, `outbreak.html` |
+| `templates/dashboard/` | home (`index.html`), shared parts `_alert_actions.html` (plain buttons), `_welcome.html` (one-time welcome box), `_cow_rows.html` ("My cows" rows), `_health_history.html` and `_treatment_form.html` (treatments, also on the animal page), `help.html`, animal page (`animal.html`), alert page (`alert.html`), `feedback.html`, `outbreak.html` |
 | `templates/viewer3d/index.html` | illustrations and 3D models |
 | `static/css/app.css` | all styles |
 | `static/js/` | `dashboard-map.js` (Leaflet map with pastures), `outbreak-map.js`, `animal-charts.js` (Chart.js curves), `viewer3d.js` (image zoom), `structure-viewer.js` (main 3D viewer), `ui.js` (welcome box, "are you sure?" on closing buttons), `pwa.js` (service worker registration) |
@@ -43,7 +43,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | URL | Page | Login |
 |---|---|---|
 | `/` | **Home**: one-time welcome box, then **My cows**, one row per cow like a table: her tag and name (the farmer writes it: "Give her a name" / "Change name"), "Needs a check →" (opens her open alert) or "Fine", then four boxes: **temperature**, **heart rate**, **movement** (latest reading; a box turns orange with "Higher / Lower than her normal" when her open alert names that measure) and **"Where is she?"**, which scrolls to the map, centres it on her and opens her details. Under each row, **"See more"**: treated before or not, each treatment (day, what she had, what the vet gave, the vet's name) and what the vet found on closed alerts, "Write down a treatment", a link to her page. On a phone the name is on top and the four boxes in one row below. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) | yes |
-| `/m/` | **To do** (menu and tab "To do"): the **"What to do now"** list, one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty; since 2026-12-30 it is no longer on Home with large buttons, a "Call the vet" button when `VET_PHONE` is set; refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
+| `/m/` | Removed on 2026-12-30 (it was the "What to do now" list): redirects to Home so a phone app installed from it still opens. Each alert is opened from "Needs a check →" on Home | yes |
 | `/help/` | **Help**: what the system does, the list levels, each button, who does what, words you may see | yes |
 | `/outbreak/?days=7\|30\|90` | **Outbreak map**: alerts of the period by outcome (the vet found an illness, open, fine now, false alarm) and the herd warnings | yes |
 | `/feedback/` | **AI feedback**: closed alerts by outcome and by reason, the learning loop (cases, readiness of the symptom AI, rules against what the vet found); says when there are too few to judge | yes |
@@ -64,11 +64,11 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   to the others" left out unless it is the only one; statuses read "Not checked yet", "Being
   checked", "Done: she is fine", "False alarm", "The vet found an illness"; buttons read "I'm checking her",
   "She is fine now", "False alarm", and a folded form "The vet came: write what the vet found" (with "What the vet gave" and the vet's name, kept as a treatment in her records). Buttons that close an alert ask to confirm.
-- The menu shows Home, To do, Cow guide and Help to everyone; Outbreak map, and AI feedback only to staff
+- The menu shows Home, Cow guide and Help to everyone; Outbreak map, and AI feedback only to staff
   accounts (the pages stay reachable by URL for any logged-in user).
 - **On a phone** (screen 640 px wide or less): the header is one line (name and "Log out"); Home,
-  To do, Cow guide and Help move to a **tab bar at the bottom** of the screen ("My cows", "To do",
-  "Cow guide", "Help"), within reach of the thumb; the SIMULATED banner is one short line. On the farmer check
+  Cow guide and Help move to a **tab bar at the bottom** of the screen ("My cows", "Cow guide",
+  "Help"), within reach of the thumb; the SIMULATED banner is one short line. On the farmer check
   and the cow guide, a row of **part buttons** (Mouth, Nose, Eyes, Feet, Udder, Rear, Whole body;
   each shows how many signs were seen there) opens a part without aiming at the 3D cow; on the
   cow only the chosen part's label is shown, so labels do not cover each other. The questions
@@ -81,8 +81,8 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   write down a treatment; the vet and
   the lab have no account). The server checks the
   permission again on each POST. Every change records user, time and note.
-- Service worker: pages are network first, with the last copy shown offline (phone view, alert
-  pages, dashboard only); API calls are never cached; cached pages are deleted
+- Service worker: pages are network first, with the last copy shown offline (home and alert
+  pages only; cache `lm-pages-v3`); API calls are never cached; cached pages are deleted
   on the login page (after logout).
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
 - Every page ends with: "This system detects anomalies and helps the farmer check the animal and tell the vet; it never makes a diagnosis".

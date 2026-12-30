@@ -9,7 +9,7 @@
   <h1 id="herd-title">My cows <span class="count">{{ animals|length }}</span></h1>
   <p class="muted help-line">Latest reading of each cow. An orange box is a measure that is not her normal.
     "Where is she?" shows her on the map; "See more" shows her treatments.
-    "Needs a check" opens her alert; every alert is also in <a href="{% url 'dashboard:mobile' %}">To do</a>.</p>
+    "Needs a check" opens her alert and its buttons.</p>
   {% if animals %}
     {% include "dashboard/_cow_rows.html" with next_url=request.path %}
   {% else %}

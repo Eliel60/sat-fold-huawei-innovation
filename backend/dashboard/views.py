@@ -21,7 +21,7 @@ from telemetry.models import Measurement
 
 from .feedback import alert_feedback
 from .forms import AnimalNameForm, TreatmentForm
-from .plain import STATUS_PLAIN, reading_flags, todo_items, vet_phone
+from .plain import STATUS_PLAIN, reading_flags, vet_phone
 from .queries import animals_with_latest, any_simulated_data, with_collar_status
 
 SERIES_DAYS = (1, 3, 14)
@@ -39,13 +39,8 @@ def _iso(dt):
     return dt.isoformat().replace("+00:00", "Z") if dt else None
 
 
-def _todo_context():
-    """What the home page and the phone page share: the to-do list and its sources."""
-    open_alerts = list(
-        Alert.objects.filter(status__in=Alert.OPEN_STATUSES)
-        .select_related("animal")
-        .order_by("status", "opened_at")
-    )
+def _home_context():
+    """Home: every cow with her latest reading, open alert, treatments and what the vet found."""
     animals = with_collar_status(list(animals_with_latest().prefetch_related(
         "treatments",
         Prefetch("alerts", queryset=Alert.objects.filter(status=Alert.VET_FOUND), to_attr="vet_findings"),
@@ -55,20 +50,9 @@ def _todo_context():
     for a in animals:
         a.flags = reading_flags(r for al in a.open_alert_list for r in al.reasons)
         a.history = health_history(a.treatments.all(), a.vet_findings)
-    herd_alert = _open_herd_alert()
-    breaches = list(FenceBreach.objects.filter(closed_at__isnull=True).select_related("animal"))
-    collar_issues = [a for a in animals if a.collar_problems]
-    now = timezone.now()
     return {
-        "todo": todo_items(open_alerts, herd_alert, breaches, collar_issues, now),
-        "open_alerts": open_alerts,
-        "herd_alert": herd_alert,
-        "breaches": breaches,
         "animals": animals,
-        "collar_issues": collar_issues,
-        "vet_phone": vet_phone(),
         "simulated_data": any_simulated_data(),
-        "now": now,
         "today": timezone.localdate(),
     }
 
@@ -98,18 +82,13 @@ def _back(request, default):
 @login_required
 @require_GET
 def index(request):
-    return render(request, "dashboard/index.html", _todo_context())
+    return render(request, "dashboard/index.html", _home_context())
 
 
 @login_required
 @require_GET
 def help_page(request):
     return render(request, "dashboard/help.html", {"vet_phone": vet_phone()})
-
-
-def _open_herd_alert():
-    return (HerdAlert.objects.filter(status=HerdAlert.OPEN)
-            .prefetch_related("alerts__animal").first())
 
 
 @login_required
@@ -350,8 +329,9 @@ def api_outbreak(request):
 @login_required
 @require_GET
 def mobile(request):
-    """Phone view: only what needs action, large and quick to load. Installable (PWA)."""
-    return render(request, "dashboard/mobile.html", _todo_context())
+    """The old phone page (/m/, the "To do" list) was removed on 2026-12-30: phones use Home.
+    Kept as a redirect so an app installed on a phone still opens."""
+    return redirect("dashboard:index")
 
 
 @require_GET
@@ -359,7 +339,7 @@ def manifest(request):
     data = {
         "name": "Livestock Monitor", "short_name": "Livestock",
         "description": "Herd alerts from collar measurements. Anomaly detection, not diagnosis.",
-        "start_url": "/m/", "scope": "/", "display": "standalone",
+        "start_url": "/", "scope": "/", "display": "standalone",
         "background_color": "#0f1419", "theme_color": "#0f1419",
         "icons": [
             {"src": static("pwa/icon-192.png"), "sizes": "192x192", "type": "image/png"},

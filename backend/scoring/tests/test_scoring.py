@@ -126,8 +126,9 @@ def test_end_to_end_fever_creates_one_alert_and_one_sms(
     # The vet sees it on the dashboard and changes its status.
     vet = give_role(django_user_model.objects.create_user("vet", password="pw-for-tests"), "farmer")
     client.force_login(vet)
-    page = client.get("/m/").content.decode()
-    assert "#0007" in page and "temperature is higher than her normal" in page
+    assert "#0007" in client.get("/").content.decode()
+    page = client.get(f"/alerts/{alert.id}/").content.decode()
+    assert "temperature is higher than her normal" in page
     client.post(f"/alerts/{alert.id}/status/", {"status": "examining", "note": "on my way"})
     alert.refresh_from_db()
     assert alert.status == Alert.EXAMINING

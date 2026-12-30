@@ -92,11 +92,11 @@ python -m simulator trigger --animal 7 --type fever
 ```
 
 About a minute later the server window prints the alert SMS (with the `[SIMULATED]` prefix,
-the animal number and its position) and the home page lists the cow under
-"What to do now". `ALERT_SMS_RECIPIENTS` in `.env` must hold at least one (fictional)
+the animal number and its position) and on the home page her row shows
+"Needs a check". `ALERT_SMS_RECIPIENTS` in `.env` must hold at least one (fictional)
 number for the console SMS to be printed.
 
-Home: http://127.0.0.1:8000/ — phone: http://127.0.0.1:8000/m/ — help: http://127.0.0.1:8000/help/ — cow guide: http://127.0.0.1:8000/3d/
+Home: http://127.0.0.1:8000/ — help: http://127.0.0.1:8000/help/ — cow guide: http://127.0.0.1:8000/3d/
 
 Tests: `pytest`
 

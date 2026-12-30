@@ -23,8 +23,8 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] Herd warning (3 animals with an alert within 24 h), AI feedback page and label export
       (added 2026-12-27).
 - [x] Field features (added 2026-12-27): collar status (offline, battery low), geofence with
-      fence alerts, roles (since 2026-12-30 only farmer), outbreak map, installable phone view (PWA,
-      offline reading of the last pages).
+      fence alerts, roles (since 2026-12-30 only farmer), outbreak map, installable on a phone (PWA,
+      offline reading of the last pages; the separate phone page `/m/` was removed on 2026-12-30).
 - [x] First measurement on real cows (added 2026-12-29): public MmCows dataset, 10 dairy
       cows, 2 weeks. False alerts on real data 7.4 per 100 cow-days; illnesses added to real
       readings for detection; real sick animals still to be measured (`ai/README.md`).

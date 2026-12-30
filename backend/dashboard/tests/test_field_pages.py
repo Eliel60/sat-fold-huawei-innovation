@@ -41,8 +41,8 @@ def test_collar_status_offline_and_battery_low(client, user, collar):
                                   animal=Animal.objects.create(tag="0008", name="Rosa", simulated=True))
     measure(collar, 5, battery=12)      # online, battery low
     measure(other, 90)                  # offline (> 30 min)
-    page = client.get("/m/").content.decode()
-    assert "check the collar" in page and "battery is low" in page and "stopped sending" in page
+    page = client.get("/").content.decode()
+    assert "battery low" in page and "offline" in page               # next to her name on Home
     data = client.get("/api/dashboard/animals/").json()
     problems = {a["tag"]: a["collar_problems"] for a in data["animals"]}
     assert problems == {"0007": ["battery low"], "0008": ["offline"]}
@@ -90,15 +90,17 @@ def test_outbreak_api_outcomes(client, user, collar):
 
 
 @pytest.mark.django_db
-def test_mobile_page_and_pwa_files(client, user, collar):
+def test_old_to_do_page_goes_home_and_pwa_files(client, user, collar):
     measure(collar, 5)
-    page = client.get("/m/").content.decode()
-    assert "What to do now" in page and "All is well" in page  # collar reporting, nothing to do
+    resp = client.get("/m/")                      # removed page: an installed app still opens
+    assert resp.status_code == 302 and resp["Location"] == "/"
+    page = client.get("/").content.decode()
+    assert "What to do now" not in page and 'href="/m/"' not in page
     manifest = client.get("/manifest.webmanifest")
     assert manifest["Content-Type"] == "application/manifest+json"
-    assert manifest.json()["start_url"] == "/m/"
+    assert manifest.json()["start_url"] == "/"
     sw = client.get("/sw.js")
-    assert sw["Content-Type"].startswith("text/javascript") and b"lm-pages" in sw.content
+    assert sw["Content-Type"].startswith("text/javascript") and b"lm-pages-v3" in sw.content
 
 
 @pytest.mark.django_db

@@ -1,12 +1,11 @@
 """Plain-word pages: the to-do list, button labels, help page, menu by role."""
 from datetime import timedelta
-from types import SimpleNamespace
 
 import pytest
 from django.utils import timezone
 
 from alerts.models import Alert
-from dashboard.plain import duration, reasons_sentence, todo_items
+from dashboard.plain import reasons_sentence
 
 
 @pytest.fixture
@@ -52,32 +51,12 @@ def test_reasons_keep_one_per_measurement_and_skip_quiet_ones():
         "She is staying unusually close to the others.")  # the only reason: still said
 
 
-def test_duration_in_short_words():
-    now = timezone.now()
-    assert duration(now - timedelta(minutes=5), now) == "5 min"
-    assert duration(now - timedelta(minutes=130), now) == "2 h 10 min"
-    assert duration(now - timedelta(days=3), now) == "3 days"
-
-
-def test_todo_puts_urgent_first():
-    animal = SimpleNamespace(tag="0001", name="", collar_problems=["offline"], last_ts=None, simulated=True)
-    checking = SimpleNamespace(status="examining", animal=SimpleNamespace(tag="0002", name="Bella"),
-                               reasons=[], opened_at=timezone.now(), simulated=True)
-    new = SimpleNamespace(status="new", animal=SimpleNamespace(tag="0003", name=""),
-                          reasons=["temperature high"], opened_at=timezone.now(), simulated=False)
-    items = todo_items([checking, new], collar_issues=[animal])
-    assert [i["level"] for i in items] == ["urgent", "check", "info"]
-    assert items[0]["title"] == "Cow #0003: go and check her"
-    assert items[1]["title"] == "Cow #0002 (Bella): being checked"
-    assert "stopped sending" in items[2]["why"]
-
-
 @pytest.mark.django_db
 def test_farmer_sees_plain_buttons_and_short_menu(client, login, collar):
     login("farmer")
-    make_alert(collar.animal)
-    page = client.get("/m/").content.decode()  # the "What to do now" list
-    assert "Cow #0007 (Daisy): go and check her" in page
+    alert = make_alert(collar.animal)
+    assert "Needs a check" in client.get("/").content.decode()
+    page = client.get(f"/alerts/{alert.id}/").content.decode()
     assert "Her temperature is higher than her normal." in page
     assert "I&#x27;m checking her" in page and "False alarm" in page  # the farmer closes alerts too
     assert 'href="/help/"' in page and 'href="/feedback/"' not in page  # no analysis pages
