@@ -43,10 +43,13 @@ def test_login_required(client):
 def test_dashboard_lists_animal_to_examine_with_simulated_marker(client, vet, collar):
     measure(collar, 10)
     open_alert(collar.animal)
-    html = client.get("/").content.decode()
+    alert = collar.animal.alerts.get()
+    home = client.get("/").content.decode()
+    assert "What to do now" not in home and "My cows" in home    # the list lives on /m/ now
+    assert f'href="/alerts/{alert.id}/">Needs a check' in home     # her row opens her alert
+    assert "#0007" in home and "Daisy" in home and "SIMULATED" in home
+    html = client.get("/m/").content.decode()
     assert "What to do now" in html and "go and check her" in html
-    assert "#0007" in html and "Daisy" in html
-    assert "SIMULATED" in html
     assert "I&#x27;m checking her" in html  # allowed next status button, plain words
     assert "diagnosis" in html  # disclaimer
 

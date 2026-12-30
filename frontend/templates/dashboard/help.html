@@ -10,8 +10,9 @@
   <h2>What the system does</h2>
   <p>Each cow wears a collar that measures her <strong>temperature</strong>, <strong>how much she moves</strong>
     and <strong>where she is</strong>. The system learns what is normal for <em>each</em> cow, at each time of day.
-    When a cow stays different from her normal for about 30 minutes, you get an SMS and she appears in
-    <strong>What to do now</strong>.</p>
+    When a cow stays different from her normal for about 30 minutes, you get an SMS, she is marked
+    <strong>Needs a check</strong> under <strong>My cows</strong> (Home) and she appears in the
+    <a href="{% url 'dashboard:mobile' %}">To do</a> list (<strong>What to do now</strong>).</p>
   <p class="help-key"><strong>An alert is not a diagnosis.</strong> It means "go and look at her". The vet decides what it is.</p>
 
   <h2>Your list: "What to do now"</h2>
@@ -45,7 +46,7 @@
     and keep the animals where they are until the vet decides.</p>
 
   <h2>On your phone</h2>
-  <p>Open the <a href="{% url 'dashboard:mobile' %}">Phone</a> page and choose "Add to Home screen" in the
+  <p>Open the <a href="{% url 'dashboard:mobile' %}">To do</a> page and choose "Add to Home screen" in the
     browser menu. It refreshes every minute, and the last page stays readable without network.</p>
 
   <h2>Words you may see</h2>

@@ -66,7 +66,7 @@ def test_dashboard_shows_herd_warning(client, django_user_model, give_role):
         a = alert_for(tag)
     check_herd(a.pk)
     client.force_login(give_role(django_user_model.objects.create_user("v", password="x"), "farmer"))
-    page = client.get("/").content.decode()
+    page = client.get("/m/").content.decode()
     assert "3 cows are unwell at the same time" in page and "Close herd warning" in page
 
 

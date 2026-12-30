@@ -567,6 +567,8 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
 .cow-tag { font-weight: 700; font-size: 1.05rem; color: var(--ink-strong); }
 .cow-called { font-weight: 600; font-size: 1.05rem; }
 .cow-state { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.cow-state a.chip { text-decoration: none; }
+.cow-state a.chip:hover { filter: brightness(1.2); }
 .name-edit summary { cursor: pointer; color: var(--accent-primary-soft); font-size: 0.85rem; list-style: none; }
 .name-edit summary::-webkit-details-marker { display: none; }
 .name-edit[open] { flex-basis: 100%; }

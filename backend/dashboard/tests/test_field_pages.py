@@ -41,7 +41,7 @@ def test_collar_status_offline_and_battery_low(client, user, collar):
                                   animal=Animal.objects.create(tag="0008", name="Rosa", simulated=True))
     measure(collar, 5, battery=12)      # online, battery low
     measure(other, 90)                  # offline (> 30 min)
-    page = client.get("/").content.decode()
+    page = client.get("/m/").content.decode()
     assert "check the collar" in page and "battery is low" in page and "stopped sending" in page
     data = client.get("/api/dashboard/animals/").json()
     problems = {a["tag"]: a["collar_problems"] for a in data["animals"]}

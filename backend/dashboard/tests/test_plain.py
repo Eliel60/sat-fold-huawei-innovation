@@ -76,7 +76,7 @@ def test_todo_puts_urgent_first():
 def test_farmer_sees_plain_buttons_and_short_menu(client, login, collar):
     login("farmer")
     make_alert(collar.animal)
-    page = client.get("/").content.decode()
+    page = client.get("/m/").content.decode()  # the "What to do now" list
     assert "Cow #0007 (Daisy): go and check her" in page
     assert "Her temperature is higher than her normal." in page
     assert "I&#x27;m checking her" in page and "False alarm" in page  # the farmer closes alerts too

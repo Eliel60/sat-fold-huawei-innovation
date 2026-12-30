@@ -42,8 +42,8 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 
 | URL | Page | Login |
 |---|---|---|
-| `/` | **Home**: one-time welcome box; **What to do now**: one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty. Then **My cows**, one row per cow like a table: her tag and name (the farmer writes it: "Give her a name" / "Change name"), "Needs a check" or "Fine", then four boxes: **temperature**, **heart rate**, **movement** (latest reading; a box turns orange with "Higher / Lower than her normal" when her open alert names that measure) and **"Where is she?"**, which scrolls to the map, centres it on her and opens her details. Under each row, **"See more"**: treated before or not, each treatment (day, what she had, what the vet gave, the vet's name) and what the vet found on closed alerts, "Write down a treatment", a link to her page. On a phone the name is on top and the four boxes in one row below. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) | yes |
-| `/m/` | **Phone view**: the same "What to do now" list with large buttons, a "Call the vet" button when `VET_PHONE` is set; refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
+| `/` | **Home**: one-time welcome box, then **My cows**, one row per cow like a table: her tag and name (the farmer writes it: "Give her a name" / "Change name"), "Needs a check →" (opens her open alert) or "Fine", then four boxes: **temperature**, **heart rate**, **movement** (latest reading; a box turns orange with "Higher / Lower than her normal" when her open alert names that measure) and **"Where is she?"**, which scrolls to the map, centres it on her and opens her details. Under each row, **"See more"**: treated before or not, each treatment (day, what she had, what the vet gave, the vet's name) and what the vet found on closed alerts, "Write down a treatment", a link to her page. On a phone the name is on top and the four boxes in one row below. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) | yes |
+| `/m/` | **To do** (menu and tab "To do"): the **"What to do now"** list, one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty; since 2026-12-30 it is no longer on Home with large buttons, a "Call the vet" button when `VET_PHONE` is set; refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
 | `/help/` | **Help**: what the system does, the list levels, each button, who does what, words you may see | yes |
 | `/outbreak/?days=7\|30\|90` | **Outbreak map**: alerts of the period by outcome (the vet found an illness, open, fine now, false alarm) and the herd warnings | yes |
 | `/feedback/` | **AI feedback**: closed alerts by outcome and by reason, the learning loop (cases, readiness of the symptom AI, rules against what the vet found); says when there are too few to judge | yes |
@@ -64,11 +64,11 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   to the others" left out unless it is the only one; statuses read "Not checked yet", "Being
   checked", "Done: she is fine", "False alarm", "The vet found an illness"; buttons read "I'm checking her",
   "She is fine now", "False alarm", and a folded form "The vet came: write what the vet found" (with "What the vet gave" and the vet's name, kept as a treatment in her records). Buttons that close an alert ask to confirm.
-- The menu shows Home, Phone, Cow guide and Help to everyone; Outbreak map, and AI feedback only to staff
+- The menu shows Home, To do, Cow guide and Help to everyone; Outbreak map, and AI feedback only to staff
   accounts (the pages stay reachable by URL for any logged-in user).
 - **On a phone** (screen 640 px wide or less): the header is one line (name and "Log out"); Home,
-  Cow guide and Help move to a **tab bar at the bottom** of the screen ("To do", "Cow guide",
-  "Help"), within reach of the thumb; the SIMULATED banner is one short line. On the farmer check
+  To do, Cow guide and Help move to a **tab bar at the bottom** of the screen ("My cows", "To do",
+  "Cow guide", "Help"), within reach of the thumb; the SIMULATED banner is one short line. On the farmer check
   and the cow guide, a row of **part buttons** (Mouth, Nose, Eyes, Feet, Udder, Rear, Whole body;
   each shows how many signs were seen there) opens a part without aiming at the 3D cow; on the
   cow only the chosen part's label is shown, so labels do not cover each other. The questions

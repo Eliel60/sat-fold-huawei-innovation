@@ -23,7 +23,7 @@
       </details>
       {% endif %}
       <span class="cow-state">
-        {% if a.has_open_alert %}<span class="chip s-new">Needs a check</span>{% else %}<span class="chip ok">Fine</span>{% endif %}
+        {% if a.open_alert_list %}<a class="chip s-new" href="{% url 'dashboard:alert' a.open_alert_list.0.id %}">Needs a check →</a>{% else %}<span class="chip ok">Fine</span>{% endif %}
         {% if a.simulated %}<span class="chip sim">SIM</span>{% endif %}
         {% for p in a.collar_problems %}<span class="chip c-problem">{{ p }}</span>{% endfor %}
       </span>

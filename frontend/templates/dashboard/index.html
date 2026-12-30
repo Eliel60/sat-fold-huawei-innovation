@@ -5,16 +5,11 @@
 {% block content %}
 {% include "dashboard/_welcome.html" %}
 
-<section class="card" aria-labelledby="todo-title">
-  <h1 id="todo-title">What to do now {% if todo %}<span class="count">{{ todo|length }}</span>{% endif %}</h1>
-  <p class="muted help-line">Each cow is compared with her own normal. An alert means "go and look at her", not a diagnosis.</p>
-  {% include "dashboard/_todo.html" with next_url=request.get_full_path %}
-</section>
-
 <section class="card" aria-labelledby="herd-title">
-  <h2 id="herd-title">My cows <span class="count">{{ animals|length }}</span></h2>
+  <h1 id="herd-title">My cows <span class="count">{{ animals|length }}</span></h1>
   <p class="muted help-line">Latest reading of each cow. An orange box is a measure that is not her normal.
-    "Where is she?" shows her on the map; "See more" shows her treatments.</p>
+    "Where is she?" shows her on the map; "See more" shows her treatments.
+    "Needs a check" opens her alert; every alert is also in <a href="{% url 'dashboard:mobile' %}">To do</a>.</p>
   {% if animals %}
     {% include "dashboard/_cow_rows.html" with next_url=request.path %}
   {% else %}
