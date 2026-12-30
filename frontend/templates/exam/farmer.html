@@ -52,6 +52,10 @@
 
   <aside class="structure-panel exam-panel" aria-label="Questions">
     <h2 class="panel-h">Look and answer</h2>
+    <p class="muted small-note zone-chips-hint">Tap a part, look at her, then answer.</p>
+    <div class="zone-chips" role="group" aria-label="Parts of the cow">
+      {% for g in groups %}<button type="button" class="zone-chip" data-zone="{{ g.id }}">{{ g.short }}<span class="zone-count" data-count-for="{{ g.id }}"></span></button>{% endfor %}
+    </div>
     {% for g in groups %}
       <details class="zone-group" id="zone-{{ g.id }}" data-zone="{{ g.id }}"{% if forloop.first %} open{% endif %}>
         <summary>{{ g.label }} <span class="zone-count" data-count-for="{{ g.id }}"></span></summary>
@@ -93,11 +97,18 @@
     <label class="grow">Anything else you noticed (optional)
       <textarea name="notes" maxlength="1000" rows="2" placeholder="e.g. she stopped eating this morning">{{ last.notes|default:"" }}</textarea></label>
     <p><button type="submit" class="big-btn">Save my check</button>
-      <span class="muted">The vet sees your answers on the cow's page.</span></p>
+      <span class="muted">Your answers are kept on the cow's page.</span></p>
   {% else %}
     <p class="muted">Your role can look at the check but not save it.</p>
   {% endif %}
 </section>
+  {% if can_record %}
+  {# Phones: always within reach while answering #}
+  <div class="save-bar" aria-label="Save">
+    <span id="live-level" class="live-level{% if t.level %} triage-chip-{{ t.level }}{% endif %}">{% if t.level %}{{ t.title }}{% else %}Answer the questions{% endif %}</span>
+    <button type="submit" class="big-btn">Save my check</button>
+  </div>
+  {% endif %}
 </form>
 
 <details class="card tech-details">

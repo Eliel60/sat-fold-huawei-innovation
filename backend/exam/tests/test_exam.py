@@ -244,3 +244,16 @@ def test_cow_guide_needs_login_and_shows_the_parts(client, alert, as_role):
     assert client.get("/3d/virus/").status_code == 200                  # the virus view moved here
     assert "Stephengury" in page and "CC BY 4.0" in page                # the model's author (licence)
     assert 'src="/exam/cow.glb?v=' in page
+
+
+def test_phone_helpers_part_buttons_tab_bar_and_save_bar(client, alert, as_role, django_user_model):
+    as_role("farmer")
+    page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
+    assert 'class="zone-chip"' in page and 'data-zone="mouth"' in page and ">Nose<" in page
+    assert 'class="tabbar"' in page and 'class="save-bar"' in page and 'id="live-level"' in page
+    assert page.index('class="tabbar"') > page.index("</header>")     # fixed bar must not sit in the header
+    guide = client.get("/3d/").content.decode()
+    assert 'class="zone-chip"' in guide and 'class="save-bar"' not in guide
+    # no role: can look, cannot save, so no save bar
+    client.force_login(django_user_model.objects.create_user("nobody", password="pw-for-tests"))
+    assert 'class="save-bar"' not in client.get(f"/alerts/{alert.id}/exam/").content.decode()

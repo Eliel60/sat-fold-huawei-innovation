@@ -64,8 +64,18 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   to the others" left out unless it is the only one; statuses read "Not checked yet", "Being
   checked", "Done: she is fine", "False alarm", "The vet found an illness"; buttons read "I'm checking her",
   "She is fine now", "False alarm", and a folded form "The vet came: write what the vet found". Buttons that close an alert ask to confirm.
-- The menu shows Home, Phone and Help to everyone; Outbreak map, AI feedback and 3D only to staff
+- The menu shows Home, Phone, Cow guide and Help to everyone; Outbreak map, and AI feedback only to staff
   accounts (the pages stay reachable by URL for any logged-in user).
+- **On a phone** (screen 640 px wide or less): the header is one line (name and "Log out"); Home,
+  Cow guide and Help move to a **tab bar at the bottom** of the screen ("To do", "Cow guide",
+  "Help"), within reach of the thumb; the SIMULATED banner is one short line. On the farmer check
+  and the cow guide, a row of **part buttons** (Mouth, Nose, Eyes, Feet, Udder, Rear, Whole body;
+  each shows how many signs were seen there) opens a part without aiming at the 3D cow; on the
+  cow only the chosen part's label is shown, so labels do not cover each other. The questions
+  follow the page (no small scrolling box) and **"Save my check" stays at the bottom** of the
+  screen with the current answer ("Call the vet today"…) next to it. Answer buttons are at least
+  46 px high. The tab bar is placed outside the header: a fixed bar inside the header (which
+  has a blur filter) would stick to the header instead of the screen bottom.
 - Every logged-in user sees every page; buttons and forms appear only for the user's role
   (one role, farmer: check, close alerts and the herd warning, save the farmer check; the vet and
   the lab have no account). The server checks the
@@ -74,7 +84,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   pages, dashboard only); API calls are never cached; cached pages are deleted
   on the login page (after logout).
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
-- Every page ends with: "This system detects anomalies and helps the vet diagnose; it never decides in their place".
+- Every page ends with: "This system detects anomalies and helps the farmer check the animal and tell the vet; it never makes a diagnosis".
 - Map tiles: CARTO Dark Matter basemap (OpenStreetMap data; free for non-commercial use), internet needed.
   The volunteer-run tile.openstreetmap.org servers returned "Access blocked" in the browser. Offline, the markers show on a blank background.
 - Checked: pages, APIs and static files return 200 with real simulator data (2026-12-24);
@@ -82,6 +92,7 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
   both views, labels and the side panel display correctly. 2026-12-27: new pages checked live
   over HTTP as the `demo` vet (herd warning, fence alert, battery low, outbreak data, manifest,
   service worker). Later that day: home, phone (412 px wide), help and alert pages rendered in
-  headless Edge as a farmer and as the vet. **Not checked yet**: real clicks in a browser (the
+  headless Edge as a farmer and as the vet. 2026-12-30: farmer check, cow guide and home rendered 390 px wide in headless Edge (part button
+  clicked, one answer given). **Not checked yet**: real clicks in a browser (the
   welcome box and "are you sure?" prompts are only covered by reading the code), clicks on the 3D
   toolbar and legend, PWA install and offline mode on a phone.

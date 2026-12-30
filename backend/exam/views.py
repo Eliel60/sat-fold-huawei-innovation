@@ -68,6 +68,11 @@ def _photos(code):
              "source": K.commons_url(src)} for f, cap, who, lic, src in K.SIGN_PHOTOS.get(code, [])]
 
 
+# One or two words per zone, for the part buttons (phones).
+ZONE_SHORT = {"mouth": "Mouth", "muzzle": "Nose", "eyes": "Eyes", "feet": "Feet", "udder": "Udder",
+              "rear": "Rear", "general": "Whole body"}
+
+
 def _questions(yes, unsure, measured, absent=()):
     groups = []
     for zid, zlabel in K.ZONES.items():
@@ -78,7 +83,8 @@ def _questions(yes, unsure, measured, absent=()):
                   "urgent": c in K.URGENT_ALONE,
                   "answer": "yes" if c in yes else "unsure" if c in unsure else "no" if c in absent else ""}
                  for c, q in qs]
-        groups.append({"id": zid, "label": zlabel, "how": how, "questions": items})
+        groups.append({"id": zid, "label": zlabel, "short": ZONE_SHORT.get(zid, zlabel), "how": how,
+                       "questions": items})
     return groups
 
 

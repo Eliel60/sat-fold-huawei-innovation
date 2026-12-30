@@ -18,15 +18,15 @@
     {% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
     <nav aria-label="Main">
       {% if user.is_authenticated %}
-        <a href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' %} aria-current="page"{% endif %}>Home</a>
-        <a href="{% url 'dashboard:mobile' %}"{% if app_name == 'dashboard' and url_name == 'mobile' %} aria-current="page"{% endif %}>Phone</a>
-        <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' and url_name == 'index' %} aria-current="page"{% endif %}>Cow guide</a>
+        <a class="in-tabbar" href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' %} aria-current="page"{% endif %}>Home</a>
+        <a class="in-tabbar" href="{% url 'dashboard:mobile' %}"{% if app_name == 'dashboard' and url_name == 'mobile' %} aria-current="page"{% endif %}>Phone</a>
+        <a class="in-tabbar" href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' and url_name == 'index' %} aria-current="page"{% endif %}>Cow guide</a>
         {% if user|can_see_analysis %}
           <a href="{% url 'dashboard:outbreak' %}"{% if app_name == 'dashboard' and url_name == 'outbreak' %} aria-current="page"{% endif %}>Outbreak map</a>
           <a href="{% url 'dashboard:feedback' %}"{% if app_name == 'dashboard' and url_name == 'feedback' %} aria-current="page"{% endif %}>AI feedback</a>
         {% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        <a href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %}>Help</a>
+        <a class="in-tabbar" href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %}>Help</a>
         <form method="post" action="{% url 'logout' %}" class="inline">
           {% csrf_token %}<button type="submit" class="link" title="Signed in as {{ user.get_username }} ({{ user|roles }})">Log out {{ user.get_username }}</button>
         </form>
@@ -34,11 +34,24 @@
     </nav>
     {% endwith %}
   </header>
+  {% if user.is_authenticated %}
+  {% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
+    {# Phones: the main pages as tabs at the bottom of the screen, within reach of the thumb #}
+    <nav class="tabbar" aria-label="Main (phone)">
+      <a href="{% url 'dashboard:index' %}"{% if app_name == 'dashboard' and url_name == 'index' or app_name == 'dashboard' and url_name == 'mobile' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>To do</a>
+      <a href="{% url 'viewer3d:index' %}"{% if app_name == 'viewer3d' and url_name == 'index' or app_name == 'exam' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-2 1-3 3-3h8l3-2v4l2 2v4h-2v5h-3v-4H9v4H6v-5H4z"/></svg>Cow guide</a>
+      <a href="{% url 'dashboard:help' %}"{% if app_name == 'dashboard' and url_name == 'help' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 16a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm1.4-5.3V14h-2.6v-2.2c0-1.3 2.6-1.8 2.6-3.3a1.4 1.4 0 0 0-2.8 0H8a4 4 0 0 1 8 0c0 2.4-2.6 2.9-2.6 4.2z"/></svg>Help</a>
+    </nav>
+  {% endwith %}
+  {% endif %}
 
   {% if simulated_data %}
     <div class="banner-simulated" role="status">
-      <strong>SIMULATED</strong> — this page shows data from the simulator or the fake-data
-      collar, not from real animals.
+      <strong>SIMULATED</strong><span class="long"> — this page shows data from the simulator or the fake-data
+      collar, not from real animals.</span><span class="short"> data, not real animals</span>
     </div>
   {% endif %}
 

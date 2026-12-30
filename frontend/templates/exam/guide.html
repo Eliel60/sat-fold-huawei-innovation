@@ -42,6 +42,9 @@
 
   <aside class="structure-panel exam-panel" aria-label="What to look for">
     <h2 class="panel-h">What to look for</h2>
+    <div class="zone-chips" role="group" aria-label="Parts of the cow">
+      {% for g in groups %}<button type="button" class="zone-chip" data-zone="{{ g.id }}">{{ g.short }}</button>{% endfor %}
+    </div>
     {% for g in groups %}
       <details class="zone-group" id="zone-{{ g.id }}" data-zone="{{ g.id }}"{% if forloop.first %} open{% endif %}>
         <summary>{{ g.label }}</summary>

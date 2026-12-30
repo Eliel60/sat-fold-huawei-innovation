@@ -540,3 +540,57 @@ textarea:focus { border-color: var(--accent-primary); outline: none; box-shadow:
   text-align: right; font-size: 0.72rem; color: var(--ink-secondary); }
 .model-credit a { color: inherit; }
 @media (max-width: 640px) { .model-credit { position: static; max-width: none; text-align: left; padding: 0.3rem 0.8rem; } }
+
+/* ---- Easy on a phone -------------------------------------------------------------------- */
+/* Part buttons above the questions (all sizes): one tap opens the part's questions and zooms on it */
+.zone-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
+.zone-chip { min-height: 44px; padding: 0.4rem 0.85rem; border-radius: 999px; font: inherit; font-weight: 600;
+  font-size: 0.92rem; color: var(--ink-primary); background: var(--surface-inset); border: 1px solid var(--border-strong);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+.zone-chip[aria-pressed="true"] { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--ink-on-light, #0b0f14); }
+.zone-chip .zone-count { font-size: 0.75rem; font-weight: 700; color: var(--status-warn-text); }
+.zone-chip .zone-count:empty { display: none; }
+.zone-chip[aria-pressed="true"] .zone-count { color: inherit; }
+.zone-chips-hint { margin: -0.3rem 0 0.5rem; }
+
+/* Bottom tab bar and save bar: phones only */
+.tabbar, .save-bar { display: none; }
+.banner-simulated .short { display: none; }
+
+@media (max-width: 960px) {
+  /* questions follow the page: no small scrolling box inside the page */
+  .structure-panel { max-height: none; overflow: visible; }
+  .exam-stage { height: min(58vh, 480px); min-height: 320px; }
+  .save-bar { display: flex; position: sticky; bottom: var(--tabbar-h, 0px); z-index: 20; align-items: center;
+    gap: 0.6rem; justify-content: space-between; margin: 0 -0.75rem; padding: 0.55rem 0.75rem;
+    background: var(--surface-panel); border-top: 1px solid var(--border-strong); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.35); }
+  .save-bar .big-btn { flex: none; min-height: 46px; }
+  .live-level { font-weight: 700; font-size: 0.9rem; padding: 0.3rem 0.7rem; border-radius: 999px;
+    border: 1px solid var(--border-strong); color: var(--ink-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 640px) {
+  :root { --tabbar-h: 62px; }
+  body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+  /* header: one line, the main pages move to the tab bar */
+  .topbar { flex-wrap: nowrap; justify-content: space-between; padding-top: 0.55rem; padding-bottom: 0.55rem; }
+  .topbar nav .in-tabbar { display: none; }
+  .topbar nav { gap: 0.25rem 0.8rem; font-size: 0.9rem; justify-content: flex-end; }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1600; height: var(--tabbar-h);
+    padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--surface-panel);
+    border-top: 1px solid var(--border-strong); box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.35); }
+  .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--ink-secondary); text-decoration: none; font-size: 0.78rem; font-weight: 600; }
+  .tabbar svg { width: 24px; height: 24px; fill: currentColor; }
+  .tabbar a[aria-current="page"] { color: var(--accent-primary); }
+  .banner-simulated { padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+  .banner-simulated .long { display: none; }
+  .banner-simulated .short { display: inline; }
+  /* 3D cow: labels would cover each other, show only the chosen part's label; bigger dots */
+  .zone-spot .hotspot-label { display: none; }
+  .zone-spot.open .hotspot-label { display: block; }
+  .stage-toolbar .tool { min-height: 44px; }
+  .model-credit { font-size: 0.68rem; }
+  /* answer buttons: full width rows, easy to hit */
+  .answers label { min-height: 46px; font-size: 0.95rem; }
+}
