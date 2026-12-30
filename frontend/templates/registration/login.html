@@ -11,13 +11,11 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="primary">Log in</button>
   </form>
-  <p class="muted">Accounts are created by an administrator
-    (<code>python backend\manage.py createsuperuser</code>, then the admin page).</p>
 </section>
 {% endblock %}
 {% block scripts %}
 <script>
-  // Logged out: forget pages the phone view kept for offline use (they show herd data).
+  // Logged out: forget pages kept for offline use (they show herd data).
   if (window.caches) caches.keys().then((keys) => keys.filter((k) => k.startsWith("lm-pages")).forEach((k) => caches.delete(k)));
 </script>
 {% endblock %}
