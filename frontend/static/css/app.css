@@ -151,6 +151,7 @@ button.link { background: none; border: 0; padding: 0; font: inherit; cursor: po
 .card { background: var(--surface-panel); border: 1px solid var(--border-default); border-radius: var(--radius);
   padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
 .card.narrow { max-width: 420px; margin: 3rem auto; }
+.login-form .primary { display: block; margin: 0.4rem auto 0; min-width: 10rem; }
 .count { display: inline-block; min-width: 1.7em; padding: 0 0.45em; border-radius: 999px;
   background: var(--tint-primary); color: var(--accent-primary-soft); font-size: 0.8em; text-align: center; vertical-align: 0.15em; }
 
