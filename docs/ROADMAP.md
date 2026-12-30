@@ -18,13 +18,12 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] `firmware/`: PlatformIO project for the T-Beam, one module per sensor, fake-data mode
       (compiles; not yet run on a board).
 - [x] `infra/`: `docker-compose.yml` with MySQL 8 (written; untested until Docker is installed).
-- [x] Lab follow-up on each alert (added 2026-12-24): samples, results entered by the vet,
-      private upload of lab images and PDF reports, "Confirmed by lab" only after a positive
-      result. No automatic reading of lab images (no labelled data; see below).
+- [x] Lab follow-up on each alert (added 2026-12-24, removed 2026-12-30): the app became
+      farmer-only, so the farmer now closes the alert with what the vet found.
 - [x] Herd warning (3 animals with an alert within 24 h), AI feedback page and label export
       (added 2026-12-27).
 - [x] Field features (added 2026-12-27): collar status (offline, battery low), geofence with
-      fence alerts, roles (farmer, vet, lab), outbreak map, installable phone view (PWA,
+      fence alerts, roles (since 2026-12-30 only farmer), outbreak map, installable phone view (PWA,
       offline reading of the last pages).
 - [x] First measurement on real cows (added 2026-12-29): public MmCows dataset, 10 dairy
       cows, 2 weeks. False alerts on real data 7.4 per 100 cow-days; illnesses added to real
@@ -38,11 +37,14 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] Example photos for the farmer questions (added 2026-12-30): 13 real cases (Wikimedia
       Commons, credited) for 9 signs.
 - [x] Learning loop (added 2026-12-30): every checked alert is a case (collar, farmer answers,
-      lab result by disease); the AI feedback page and `learning_report` measure the
-      rules against the lab; `ai/symptoms.py` trains a symptom model only on enough real cases
+      what the vet found, by disease); the AI feedback page and `learning_report` measure the
+      rules against what the vet found; `ai/symptoms.py` trains a symptom model only on enough real cases
       (10 positive, 10 negative, 50 in all). Not trained yet: no real case.
 - [x] Vet told automatically after a farmer check (added 2026-12-30): SMS (console; Huawei SMN
       in Phase 3) and e-mail (console or SMTP), once per alert and level.
+- [x] Farmer-only app (2026-12-30): the vet and the lab have no account; lab follow-up and the
+      `vet` and `lab` roles removed; the farmer closes alerts ("she is fine now", "false alarm",
+      "the vet found an illness" with the vet's words).
 - [x] `/3d/` page showing the supplied virus illustration (FMDV infographic, added 2026-12-24; removed from the page 2026-12-27, kept only as the design reference).
 
 **Done when:**
@@ -81,11 +83,8 @@ animals had one isolated anomalous reading each and got no alert. Remaining in P
 - A small number of animals on a partner farm (to be found), with a vet recording outcomes.
 - Measure detection delay and false alerts per animal per month against the vet's records.
 
-- Lab outcomes as labels: alerts closed as "Confirmed by lab", "False alarm" or after a negative
-  result give the real false-alert rate and labelled examples to retrain the anomaly model.
-- Model reading lab images: only if real lab images with lab-confirmed results are collected
-  (with the lab's and owners' consent). Without such data no image model is trained, and any
-  such model would assist the vet, not replace the lab.
+- Outcomes as labels: alerts closed as "The vet found an illness" or "False alarm" give the
+  real false-alert rate and labelled examples to retrain the anomaly model.
 
 ## Phase 5 — MindSpore autoencoder
 - A scikit-learn autoencoder exists (`ai/autoencoder.py`, CPU) and is compared with the

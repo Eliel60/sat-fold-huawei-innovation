@@ -28,6 +28,5 @@ def plain_actions(alert, user):
 
 @register.filter
 def can_see_analysis(user):
-    """Vet, lab and staff see the analysis pages (outbreak map, AI feedback); farmers do not need them."""
-    return bool(user.is_staff or user.has_perm("alerts.close_alert")
-                or user.has_perm("lab.record_lab_result"))
+    """Staff see the analysis pages (outbreak map, AI feedback); farmers do not need them."""
+    return bool(user.is_staff or user.is_superuser)

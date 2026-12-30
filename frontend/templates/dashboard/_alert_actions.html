@@ -6,10 +6,10 @@
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next_url }}">
   <div class="action-buttons">
-    {% for a in actions %}
+    {% for a in actions %}{% if a.value != "vet_found" %}
       <button type="submit" name="status" value="{{ a.value }}" class="big-btn s-{{ a.value }}"
               title="{{ a.hint }}"{% if a.confirm %} data-confirm="{{ a.label }}? {{ a.hint }}"{% endif %}>{{ a.label }}</button>
-    {% endfor %}
+    {% endif %}{% endfor %}
   </div>
   <details class="add-note">
     <summary>Add a note</summary>
@@ -17,6 +17,21 @@
     <input id="note-{{ alert.id }}" name="note" maxlength="500" placeholder="What you saw or did (optional)">
   </details>
 </form>
+{% for a in actions %}{% if a.value == "vet_found" %}
+<details class="vet-found-form">
+  <summary>The vet came: write what the vet found</summary>
+  <form method="post" action="{% url 'dashboard:alert-status' alert.id %}" class="inline-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label class="grow">What the vet said she has
+      <input name="finding" maxlength="200" required placeholder="e.g. foot-and-mouth disease, BVD, foot rot"></label>
+    <label class="grow">Note <input name="note" maxlength="500" placeholder="Treatment, what the vet did (optional)"></label>
+    <button type="submit" name="status" value="vet_found" class="big-btn s-vet_found"
+            data-confirm="{{ a.label }}? {{ a.hint }}">Save and close the alert</button>
+  </form>
+  <p class="muted small-note">This closes the alert. It also teaches the symptom AI which signs went with which illness.</p>
+</details>
+{% endif %}{% endfor %}
 {% else %}
 <p class="muted small-note">Your role ({{ user|roles }}) can view this alert but not change it.</p>
 {% endif %}

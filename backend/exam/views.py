@@ -1,6 +1,6 @@
 """Farmer check on a 3D cow: plain questions zone by zone, starting from what the collar's AI saw,
-and how urgent it is to call the vet; the vet is told automatically. Never a disease name as an
-answer: the vet decides, the lab confirms."""
+and how urgent it is to call the vet; the vet is told automatically by SMS and e-mail. Never a
+disease name as an answer: the vet decides."""
 import json
 
 from django.conf import settings
@@ -106,7 +106,7 @@ def _farmer_page(request, alert, measured):
     can_record = request.user.has_perm(FARMER_RECORD)
     if request.method == "POST":
         if not can_record:
-            messages.error(request, "Your role cannot record a check.")
+            messages.error(request, "Your account cannot record a check.")
             return redirect("exam:page", alert_id=alert.id)
         yes, unsure, absent = _answers(request.POST, with_no=True)
         t = K.triage(yes, unsure)
@@ -121,9 +121,8 @@ def _farmer_page(request, alert, measured):
             except TransitionError:
                 pass
         notices = notify_vet(check)
-        messages.success(request, f"Your check of cow #{alert.animal.tag} is saved. "
-                         + (f"{t['title']}." if t["level"] else "")
-                         + " The vet will see it on this page.")
+        messages.success(request, f"Your check of cow #{alert.animal.tag} is saved."
+                         + (f" {t['title']}." if t["level"] else ""))
         told = [n.get_channel_display() for n in notices if n.sent_at]
         failed = [n for n in notices if not n.sent_at]
         if told:

@@ -2,11 +2,23 @@
 
 Created by the consecutive-anomaly rule in `alerts/rules.py`, called after scoring.
 """
+import re
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
 from herd.models import Animal
+
+# Text that names foot-and-mouth disease (English or French, the usual abbreviations, and
+# common misspellings such as "foot and moth"). Used to sort what the vet found and to offer the
+# 3D view of that virus, never to decide anything.
+FMD_RE = re.compile(r"\bfoot[\s-]*(and|&|n)?[\s-]*m[ou]{1,2}th?\b|\bfmdv?\b|aph?th?euse",
+                    re.IGNORECASE)
+
+
+def mentions_fmd(text):
+    return bool(FMD_RE.search(text or ""))
 
 
 class Alert(models.Model):
@@ -14,23 +26,24 @@ class Alert(models.Model):
     EXAMINING = "examining"
     RESOLVED = "resolved"
     FALSE_ALARM = "false_alarm"
-    LAB_CONFIRMED = "lab_confirmed"
+    VET_FOUND = "vet_found"
     STATUSES = [
         (NEW, "New"),
         (EXAMINING, "Being examined"),
         (RESOLVED, "Resolved"),
         (FALSE_ALARM, "False alarm"),
-        (LAB_CONFIRMED, "Confirmed by lab"),
+        (VET_FOUND, "The vet found an illness"),
     ]
     OPEN_STATUSES = (NEW, EXAMINING)
-    # Allowed transitions; resolved, false_alarm and lab_confirmed are final.
-    # lab_confirmed also needs a positive lab result (alerts/services.py): the lab decides.
+    # Allowed transitions; resolved, false_alarm and vet_found are final.
+    # vet_found also needs what the vet found (`vet_finding`, written by the farmer from what the
+    # vet said): the vet decides, the system only records it.
     TRANSITIONS = {
-        NEW: (EXAMINING, RESOLVED, FALSE_ALARM),
-        EXAMINING: (RESOLVED, FALSE_ALARM, LAB_CONFIRMED),
+        NEW: (EXAMINING, RESOLVED, FALSE_ALARM, VET_FOUND),
+        EXAMINING: (RESOLVED, FALSE_ALARM, VET_FOUND),
         RESOLVED: (),
         FALSE_ALARM: (),
-        LAB_CONFIRMED: (),
+        VET_FOUND: (),
     }
 
     animal = models.ForeignKey(Animal, on_delete=models.PROTECT, related_name="alerts")
@@ -44,12 +57,14 @@ class Alert(models.Model):
     reasons = models.JSONField(default=list, blank=True)  # e.g. ["temperature high"]; not a diagnosis
     simulated = models.BooleanField()
     closed_at = models.DateTimeField(null=True, blank=True)
+    # What the vet said she has, as the farmer wrote it ("foot-and-mouth disease", "BVD").
+    vet_finding = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["-opened_at"]
         permissions = [
             ("examine_alert", "Can start examining an alert"),
-            ("close_alert", "Can close an alert (resolved, false alarm, confirmed by lab)"),
+            ("close_alert", "Can close an alert (fine, false alarm, the vet found an illness)"),
         ]
         constraints = [
             # At most one open alert per animal.
@@ -68,18 +83,12 @@ class Alert(models.Model):
         return self.status in self.OPEN_STATUSES
 
     @property
-    def latest_lab_sample(self):
-        samples = list(self.lab_samples.all())  # uses prefetched rows when available
-        return samples[-1] if samples else None
-
-    def has_positive_lab_result(self):
-        return self.lab_samples.filter(result="positive").exists()
+    def vet_found_fmd(self):
+        return self.status == self.VET_FOUND and mentions_fmd(self.vet_finding)
 
     def allowed_next(self, user=None):
         """Next statuses (value, label); with `user`, only those this user may choose."""
         allowed = [(s, label) for s, label in self.STATUSES if s in self.TRANSITIONS[self.status]]
-        if any(s == self.LAB_CONFIRMED for s, _ in allowed) and not self.has_positive_lab_result():
-            allowed = [(s, label) for s, label in allowed if s != self.LAB_CONFIRMED]
         if user is not None:
             from accounts.roles import status_permission
 

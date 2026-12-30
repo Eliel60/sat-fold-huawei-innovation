@@ -19,8 +19,12 @@ def login(client, django_user_model, give_role):
 
 
 @pytest.fixture
-def vet(login):
-    return login("vet")
+def vet(client, django_user_model, give_role):
+    """Not a vet any more: the farm manager (a staff account with the farmer role)."""
+    user = django_user_model.objects.create_user("boss", password="pw-for-tests", is_staff=True)
+    user = give_role(user, "farmer")
+    client.force_login(user)
+    return user
 
 
 def make_alert(animal, status=Alert.NEW, reasons=("temperature high",)):
@@ -75,7 +79,7 @@ def test_farmer_sees_plain_buttons_and_short_menu(client, login, collar):
     page = client.get("/").content.decode()
     assert "Cow #0007 (Daisy): go and check her" in page
     assert "Her temperature is higher than her normal." in page
-    assert "I&#x27;m checking her" in page and "False alarm" not in page  # farmer may not close
+    assert "I&#x27;m checking her" in page and "False alarm" in page  # the farmer closes alerts too
     assert 'href="/help/"' in page and 'href="/feedback/"' not in page  # no analysis pages
 
 
@@ -84,7 +88,7 @@ def test_vet_closing_buttons_ask_to_confirm(client, vet, collar):
     alert = make_alert(collar.animal, status=Alert.EXAMINING)
     page = client.get(f"/alerts/{alert.id}/").content.decode()
     assert 'value="false_alarm"' in page and 'data-confirm="False alarm?' in page
-    assert 'href="/feedback/"' in page  # vet sees the analysis pages
+    assert 'href="/feedback/"' in page  # staff see the analysis pages
 
 
 @pytest.mark.django_db

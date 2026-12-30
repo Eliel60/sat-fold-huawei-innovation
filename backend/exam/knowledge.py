@@ -1,7 +1,7 @@
 """What the farmer check knows: signs to look for, by body zone, and how urgent it is to call the vet.
 
 DECISION SUPPORT, NOT A DIAGNOSIS. The check says WHEN to call the vet, never what the disease is;
-the vet decides and the lab confirms. It is written for cattle.
+the vet decides. It is written for cattle.
 
 Sources
 - [WOAH-card] WOAH technical disease card, Foot and mouth disease (last updated April 2013):
@@ -163,7 +163,7 @@ def triage(yes, unsure=()):
     why = []
     if y & set(VESICLE_SIGNS):
         why.append("Blisters can be foot-and-mouth disease: it spreads very fast and must be "
-                   "reported to the veterinary authorities. Only the vet and the lab can say what it is.")
+                   "reported to the veterinary authorities. Only the vet can say what it is.")
     if "young_deaths" in y:
         why.append("Sudden deaths of young calves can come with a disease that spreads fast.")
     if "horses_affected" in y:

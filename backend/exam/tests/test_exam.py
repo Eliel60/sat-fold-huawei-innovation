@@ -87,18 +87,18 @@ def test_farmer_saves_a_check_the_vet_sees(client, alert, as_role, django_user_m
     assert check.result["level"] == "now"
     alert.refresh_from_db()
     assert alert.status == Alert.EXAMINING       # the farmer looked at her
-    vet = give_role(django_user_model.objects.create_user("vet2", password="pw-for-tests"), "vet")
-    client.force_login(vet)
+    other = give_role(django_user_model.objects.create_user("farmer2", password="pw-for-tests"), "farmer")
+    client.force_login(other)
     page = client.get(f"/alerts/{alert.id}/").content.decode()
     assert "Farmer check" in page and "Call the vet now" in page and "limps since this morning" in page
-    # the vet opens the same check, with the farmer's answers filled in (no separate vet guide)
+    # another farmer opens the same check, with the answers filled in
     guide = client.get(f"/alerts/{alert.id}/exam/").content.decode()
     assert 'name="q_foot_vesicles" value="yes" checked' in guide and "Look and answer" in guide
     assert 'name="q_drooling" value="no" checked' in guide and check.absent == ["drooling"]
 
 
-def test_lab_role_can_look_but_not_save(client, alert, as_role):
-    as_role("lab")
+def test_user_without_role_can_look_but_not_save(client, alert, django_user_model):
+    client.force_login(django_user_model.objects.create_user("visitor", password="pw-for-tests"))
     page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
     assert "can look at the check but not save it" in page
     client.post(f"/alerts/{alert.id}/exam/", {"q_fever": "yes"})
@@ -106,7 +106,7 @@ def test_lab_role_can_look_but_not_save(client, alert, as_role):
 
 
 def test_vet_guide_is_gone(client, alert, as_role):
-    as_role("vet")
+    as_role("farmer")
     page = client.get(f"/alerts/{alert.id}/exam/").content.decode()
     assert "Look and answer" in page and "What fits these signs" not in page
     assert "Examination guide" not in client.get(f"/alerts/{alert.id}/").content.decode()
@@ -114,7 +114,7 @@ def test_vet_guide_is_gone(client, alert, as_role):
 
 def test_cow_model_is_served_to_logged_in_users(client, as_role, settings, tmp_path):
     assert client.get("/exam/cow.glb").status_code == 302
-    as_role("vet")
+    as_role("farmer")
     settings.ASSETS_3D_DIR = tmp_path
     assert client.get("/exam/cow.glb").status_code == 404
     (tmp_path / "cow-exam.glb").write_bytes(b"glTF....")
@@ -129,7 +129,6 @@ def vet_contacts(settings):
     settings.VET_SMS_RECIPIENTS = ["+10000000002"]
     settings.VET_EMAIL_RECIPIENTS = ["vet@example.org"]
     settings.VET_NOTIFY_LEVELS = ["now", "today"]
-    settings.SITE_URL = "https://farm.example.org"
     settings.EMAIL_MODE = "console"
 
 
@@ -155,7 +154,7 @@ def test_urgent_check_tells_the_vet_by_sms_and_email(client, alert, as_role, vet
     assert len(mailoutbox) == 1
     mail = mailoutbox[0]
     assert mail.to == ["vet@example.org"] and "Cow #0007 (Daisy): farmer check — Call the vet now" in mail.subject
-    assert "Vesicles (blisters)" in mail.body and "https://farm.example.org/alerts/" in mail.body
+    assert "Vesicles (blisters)" in mail.body and "/alerts/" not in mail.body   # the vet has no account
     assert "not a diagnosis" in mail.body and "temperature" in mail.body
     assert "Vet told by SMS" in client.get(f"/alerts/{alert.id}/").content.decode()
 

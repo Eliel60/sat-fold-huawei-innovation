@@ -48,7 +48,6 @@ INSTALLED_APPS = [
     "telemetry",
     "scoring",
     "alerts",
-    "lab",
     "geofence",
     "exam",
     "accounts",
@@ -119,13 +118,6 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard:index"
 LOGOUT_REDIRECT_URL = "login"
 
-# Lab files uploaded by vets (images, PDF reports). Private: served only through a login-required
-# view, never as public static files. Not in Git.
-MEDIA_ROOT = REPO_ROOT / env("MEDIA_DIR", "media")
-MEDIA_URL = "/media-not-public/"  # never routed; lab files go through lab:file
-LAB_MAX_UPLOAD_MB = int(env("LAB_MAX_UPLOAD_MB", "10"))
-DATA_UPLOAD_MAX_NUMBER_FILES = 10
-
 # Images and .glb models shown on /3d/, listed in catalog.json.
 ASSETS_3D_DIR = REPO_ROOT / "assets" / "3d"
 
@@ -179,8 +171,6 @@ VET_PHONE = env("VET_PHONE", "")
 VET_SMS_RECIPIENTS = env_list("VET_SMS_RECIPIENTS", VET_PHONE)
 VET_EMAIL_RECIPIENTS = env_list("VET_EMAIL_RECIPIENTS", "")
 VET_NOTIFY_LEVELS = env_list("VET_NOTIFY_LEVELS", "now,today")   # farmer-check levels that notify
-# Address of this site in e-mails (link to the alert), e.g. https://farm.example.org; empty = no link
-SITE_URL = env("SITE_URL", "").rstrip("/")
 # console: e-mails printed in the server window (nothing sent) | smtp: sent by an SMTP server
 EMAIL_MODE = env("EMAIL_MODE", "console")
 EMAIL_BACKEND = ("django.core.mail.backends.smtp.EmailBackend" if EMAIL_MODE == "smtp"

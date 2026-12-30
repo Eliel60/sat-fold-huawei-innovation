@@ -2,17 +2,17 @@
 {% block title %}AI feedback — Livestock Monitor{% endblock %}
 {% block content %}
 <section class="card">
-  <h1>AI feedback: what the vets decided</h1>
-  <p class="muted">Every closed alert is a label: a false alarm, an animal the vet handled, or a
-    case confirmed by the lab. These numbers help a person judge the alert threshold. Nothing on
+  <h1>AI feedback: how the alerts ended</h1>
+  <p class="muted">Every closed alert is a label the farmer gave: a false alarm, a cow that is fine
+    now, or a cow the vet found ill. These numbers help a person judge the alert threshold. Nothing on
     this page changes the model.</p>
 
   <div class="stat-row">
     <div class="stat"><span class="stat-v">{{ stats.total }}</span><span class="stat-l">alerts</span></div>
     <div class="stat"><span class="stat-v">{{ stats.open }}</span><span class="stat-l">open</span></div>
     <div class="stat"><span class="stat-v">{{ stats.false_alarm }}</span><span class="stat-l">false alarms</span></div>
-    <div class="stat"><span class="stat-v">{{ stats.resolved }}</span><span class="stat-l">handled by the vet</span></div>
-    <div class="stat"><span class="stat-v">{{ stats.lab_confirmed }}</span><span class="stat-l">confirmed by lab</span></div>
+    <div class="stat"><span class="stat-v">{{ stats.resolved }}</span><span class="stat-l">fine now</span></div>
+    <div class="stat"><span class="stat-v">{{ stats.vet_found }}</span><span class="stat-l">the vet found an illness</span></div>
   </div>
 
   {% if stats.closed %}
@@ -30,42 +30,35 @@
   <h2>By reason</h2>
   {% if stats.reasons %}
   <div class="table-wrap"><table>
-    <thead><tr><th>What differed from normal</th><th>Closed alerts</th><th>False alarms</th><th>Confirmed by lab</th></tr></thead>
+    <thead><tr><th>What differed from normal</th><th>Closed alerts</th><th>False alarms</th><th>The vet found an illness</th></tr></thead>
     <tbody>
       {% for r in stats.reasons %}
         <tr><td>{{ r.reason }}</td><td>{{ r.closed }}</td>
-            <td>{{ r.false_alarm }} ({% widthratio r.false_alarm r.closed 100 %} %)</td><td>{{ r.lab_confirmed }}</td></tr>
+            <td>{{ r.false_alarm }} ({% widthratio r.false_alarm r.closed 100 %} %)</td><td>{{ r.vet_found }}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>
   <p class="muted small-note">An alert can have several reasons, so rows overlap.</p>
   {% else %}<p class="muted">No closed alert yet.</p>{% endif %}
-</section>
-
-<section class="card">
-  <h2>Lab results</h2>
-  <ul class="plain-list inline">
-    {% for label, n in stats.lab_results.items %}<li><strong>{{ n }}</strong> {{ label|lower }}</li>{% endfor %}
-  </ul>
   <p class="muted small-note">Export the labels for model work:
     <code>python backend\manage.py export_labels --out labels.csv</code></p>
 </section>
 
 {% with L=learning %}
 <section class="card">
-  <h2>Learning from examinations</h2>
+  <h2>Learning from farmer checks</h2>
   <p class="muted">Each checked cow becomes a case: what the collar measured, what the farmer
-    answered, and what the lab found. Today the farmer check uses
-    <strong>rules</strong> (WOAH and veterinary practice). The symptom AI is trained only on real
-    cases with a lab result, once there are enough of them.</p>
+    answered, and what the vet found (written by the farmer when closing the alert). Today the
+    farmer check uses <strong>rules</strong> (WOAH and veterinary practice). The symptom AI is
+    trained only on real cases the vet named, once there are enough of them.</p>
   <ul class="plain-list inline">
     <li><strong>{{ L.real }}</strong> real case{{ L.real|pluralize }}</li>
     <li><strong>{{ L.with_farmer_check }}</strong> with a farmer check</li>
-    <li><strong>{{ L.with_lab_result }}</strong> with a lab result</li>
+    <li><strong>{{ L.with_vet_finding }}</strong> with what the vet found</li>
     {% if L.simulated %}<li class="muted">{{ L.simulated }} simulated, not counted</li>{% endif %}
   </ul>
   <div class="table-wrap"><table>
-    <thead><tr><th>Disease</th><th>Lab results</th><th>Positive</th><th>Negative</th><th>Symptom AI</th></tr></thead>
+    <thead><tr><th>Disease</th><th>Labelled cases</th><th>Positive</th><th>Negative</th><th>Symptom AI</th></tr></thead>
     <tbody>
     {% for r in L.readiness %}{% if r.labelled or r.disease == "fmd" %}
       <tr><td>{{ r.name }}</td><td>{{ r.labelled }}</td><td>{{ r.positive }}</td><td>{{ r.negative }}</td>
@@ -74,14 +67,14 @@
     </tbody>
   </table></div>
   {% with f=L.rules.farmer %}
-  <h3>How the rules did against the lab</h3>
+  <h3>How the rules did against what the vet found</h3>
   {% if f.positives or f.negatives %}
     <ul>
-      {% if f.positives %}<li>Foot-and-mouth disease found by the lab: the farmer check said "Call the vet now" for <strong>{{ f.tp }} of {{ f.positives }}</strong>.</li>{% endif %}
-      {% if f.negatives %}<li>Lab negative for foot-and-mouth disease: the farmer check did not say "now" for <strong>{{ f.tn }} of {{ f.negatives }}</strong>.</li>{% endif %}
+      {% if f.positives %}<li>The vet found foot-and-mouth disease: the farmer check said "Call the vet now" for <strong>{{ f.tp }} of {{ f.positives }}</strong>.</li>{% endif %}
+      {% if f.negatives %}<li>Not foot-and-mouth disease: the farmer check did not say "now" for <strong>{{ f.tn }} of {{ f.negatives }}</strong>.</li>{% endif %}
     </ul>
   {% else %}
-    <p class="muted">No real case has both a farmer check and a lab result yet.</p>
+    <p class="muted">No real case has both a farmer check and what the vet found yet.</p>
   {% endif %}
   {% endwith %}
   <p class="muted small-note">Export the cases and train when ready:

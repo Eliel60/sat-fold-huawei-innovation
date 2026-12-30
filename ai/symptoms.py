@@ -1,9 +1,9 @@
-"""Symptom AI: learn, from REAL checked cases with a lab result, which signs point to a disease.
+"""Symptom AI: learn, from REAL checked cases the vet named, which signs point to a disease.
 
 Input: the cases exported by `python backend\\manage.py export_cases --out cases.csv` (one row per
-checked alert: collar_* and farmer_* sign columns, lab_<disease> labels). No Django import.
+checked alert: collar_* and farmer_* sign columns, vet_<disease> labels: what the vet found). No Django import.
 
-The model is trained only when there are enough real lab results (MIN_POSITIVE positives AND
+The model is trained only when there are enough real labelled cases (MIN_POSITIVE positives AND
 MIN_NEGATIVE negatives, MIN_CASES labelled cases; a rule of thumb for a small logistic model).
 Below that, `train` refuses: the guide keeps using its rules (backend/exam/knowledge.py). A trained
 model is a REPORT for a vet to read (which signs weigh, how it compares with the rules, measured
@@ -31,7 +31,7 @@ MIN_CASES = 50
 
 
 class NotEnoughData(Exception):
-    """Too few real lab-confirmed cases to train anything honest."""
+    """Too few real cases the vet named to train anything honest."""
 
 
 def load_cases(path):
@@ -64,9 +64,9 @@ def features(rows):
 
 
 def labelled(rows, label, allow_simulated=False):
-    out = [r for r in rows if _num(r.get(f"lab_{label}")) is not None
+    out = [r for r in rows if _num(r.get(f"vet_{label}")) is not None
            and (allow_simulated or _num(r.get("simulated")) != 1.0)]
-    y = np.array([int(_num(r[f"lab_{label}"])) for r in out])
+    y = np.array([int(_num(r[f"vet_{label}"])) for r in out])
     return out, y
 
 
@@ -76,7 +76,7 @@ def check_ready(y):
         raise NotEnoughData(
             f"{len(y)} labelled case(s): {pos} positive, {neg} negative. Need at least "
             f"{MIN_POSITIVE} positive, {MIN_NEGATIVE} negative and {MIN_CASES} in all "
-            "(real cases only). Keep using the guide's rules and keep recording exams and lab results.")
+            "(real cases only). Keep using the guide's rules, and close each alert with what the vet found.")
     return pos, neg
 
 

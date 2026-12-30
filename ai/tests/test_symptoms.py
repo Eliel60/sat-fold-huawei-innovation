@@ -22,7 +22,7 @@ def synthetic(n_pos, n_neg, simulated=False, seed=1):
                 r[f"farmer_{c}"] = ""
             r["farmer_mouth_vesicles"] = "1.0" if (label and rng.random() < 0.9) or (not label and rng.random() < 0.1) else "0.0"
             r["collar_fever"] = str(int(rng.random() < 0.5))
-            r["lab_fmd"] = str(label)
+            r["vet_fmd"] = str(label)
             rows.append(r)
     return rows
 

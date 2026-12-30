@@ -11,13 +11,13 @@ from alerts.models import Alert
 from dashboard.feedback import alert_feedback
 from geofence.models import Pasture
 from herd.models import Animal, Collar
-from lab.models import LabSample
 from telemetry.models import Measurement
 
 
 @pytest.fixture
 def user(client, django_user_model, give_role):
-    u = give_role(django_user_model.objects.create_user("vet", password="pw-for-tests"), "vet")
+    u = django_user_model.objects.create_user("boss", password="pw-for-tests", is_staff=True)
+    u = give_role(u, "farmer")
     client.force_login(u)
     return u
 
@@ -53,14 +53,12 @@ def test_feedback_counts_and_page(client, user, collar):
     a = collar.animal
     closed_alert(a, Alert.FALSE_ALARM, ["temperature high"])
     closed_alert(a, Alert.RESOLVED, ["activity low"])
-    confirmed = closed_alert(a, Alert.LAB_CONFIRMED, ["temperature high", "heart rate high"])
-    LabSample.objects.create(alert=confirmed, test="pcr", taken_at=timezone.now(), result="positive",
-                             simulated=True)
+    closed_alert(a, Alert.VET_FOUND, ["temperature high", "heart rate high"])
     s = alert_feedback()
-    assert (s["closed"], s["false_alarm"], s["resolved"], s["lab_confirmed"]) == (3, 1, 1, 1)
+    assert (s["closed"], s["false_alarm"], s["resolved"], s["vet_found"]) == (3, 1, 1, 1)
     temp = next(r for r in s["reasons"] if r["reason"] == "temperature high")
-    assert temp["closed"] == 2 and temp["false_alarm"] == 1 and temp["lab_confirmed"] == 1
-    assert s["lab_results"]["Positive"] == 1 and not s["enough_for_tuning"]
+    assert temp["closed"] == 2 and temp["false_alarm"] == 1 and temp["vet_found"] == 1
+    assert not s["enough_for_tuning"]
     page = client.get("/feedback/").content.decode()
     assert "AI feedback" in page and "at least" in page and "33 %" in page
 
@@ -72,21 +70,21 @@ def test_export_labels_csv(collar, tmp_path):
     call_command("export_labels", "--out", str(out), stdout=io.StringIO())
     rows = list(csv.DictReader(out.open(encoding="utf-8")))
     assert len(rows) == 1 and rows[0]["outcome"] == "false_alarm" and rows[0]["simulated"] == "True"
+    assert "vet_finding" in rows[0] and "lab_results" not in rows[0]
 
 
 @pytest.mark.django_db
 def test_outbreak_api_outcomes(client, user, collar):
     a = collar.animal
     closed_alert(a, Alert.FALSE_ALARM, [])
-    confirmed = closed_alert(a, Alert.LAB_CONFIRMED, [])
+    confirmed = closed_alert(a, Alert.VET_FOUND, [])
     t = timezone.now()
     open_alert = Alert.objects.create(animal=a, opened_at=t, last_anomaly_at=t, lat=46.0, lon=2.0,
                                       simulated=True)
-    LabSample.objects.create(alert=open_alert, test="elisa", taken_at=t, result="positive", simulated=True)
     Pasture.objects.create(name="North", polygon=[[46, 2], [46, 2.01], [46.01, 2.01]])
     data = client.get("/api/dashboard/outbreak/?days=7").json()
     outcomes = {x["id"]: x["outcome"] for x in data["alerts"]}
-    assert outcomes[confirmed.id] == "confirmed" and outcomes[open_alert.id] == "positive"
+    assert outcomes[confirmed.id] == "confirmed" and outcomes[open_alert.id] == "open"
     assert "false_alarm" in outcomes.values() and data["pastures"][0]["name"] == "North"
     assert "Outbreak map" in client.get("/outbreak/?days=30").content.decode()
 

@@ -1,4 +1,4 @@
-"""Plain words for farmers and vets: what is wrong, what to do, in that order.
+"""Plain words for farmers: what is wrong, what to do, in that order.
 
 Everything here turns stored facts (alerts, fence breaches, collar problems) into short
 sentences. It never adds a diagnosis: an alert always means "go and look at this animal".
@@ -24,7 +24,7 @@ STATUS_PLAIN = {
     "examining": "Being checked",
     "resolved": "Done: she is fine",
     "false_alarm": "False alarm",
-    "lab_confirmed": "Confirmed by lab",
+    "vet_found": "The vet found an illness",
 }
 
 # Status button -> (label, short hint, needs confirmation). Same actions as before, plainer words.
@@ -32,7 +32,7 @@ ACTION_PLAIN = {
     "examining": ("I'm checking her", "Tells the others someone is on the way.", False),
     "resolved": ("She is fine now", "Closes the alert: she was checked and is OK or treated.", True),
     "false_alarm": ("False alarm", "Closes the alert: nothing was wrong with her.", True),
-    "lab_confirmed": ("Lab confirmed it", "Closes the alert with the positive lab result.", True),
+    "vet_found": ("The vet found an illness", "Closes the alert with what the vet said she has.", True),
 }
 
 COLLAR_PLAIN = {

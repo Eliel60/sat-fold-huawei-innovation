@@ -16,8 +16,6 @@ from alerts.models import Alert, HerdAlert
 from alerts.services import TransitionError, change_status
 from geofence.models import FenceBreach, Pasture
 from herd.models import Animal
-from lab.forms import ResultForm, SampleForm
-from lab.models import LabSample, mentions_fmd
 from telemetry.models import Measurement
 
 from .feedback import alert_feedback
@@ -44,7 +42,6 @@ def _todo_context():
     open_alerts = list(
         Alert.objects.filter(status__in=Alert.OPEN_STATUSES)
         .select_related("animal")
-        .prefetch_related("lab_samples")
         .order_by("status", "opened_at")
     )
     animals = with_collar_status(list(animals_with_latest()))
@@ -104,27 +101,17 @@ def animal_detail(request, tag):
 @login_required
 @require_GET
 def alert_detail(request, alert_id):
-    """One alert: status, history and lab follow-up (samples, results, images, reports)."""
+    """One alert: what the collar saw, the farmer's check, the messages to the vet, history."""
     alert = get_object_or_404(
-        Alert.objects.select_related("animal").prefetch_related(
-            "events__user", "notifications", "lab_samples__files__uploaded_by",
-            "lab_samples__taken_by", "lab_samples__result_by"),
+        Alert.objects.select_related("animal").prefetch_related("events__user", "notifications"),
         pk=alert_id,
     )
-    samples = alert.lab_samples.all()
     return render(request, "dashboard/alert.html", {
         "alert": alert,
-        "samples": samples,
-        # a positive lab result for foot-and-mouth disease -> offer the 3D view of that virus
-        "fmd_positive": any(s.result == LabSample.POSITIVE and mentions_fmd(s.tested_for)
-                            for s in samples),
         # the farmer's last check (exam app) and the messages sent to the vet
         "last_check": alert.exams.filter(kind="farmer").select_related("examined_by").first(),
         "vet_notices": alert.vet_notifications.all(),
-        "sample_form": SampleForm(initial={"taken_at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")}),
-        "result_form": ResultForm,
         "simulated_data": alert.simulated,
-        "max_mb": settings.LAB_MAX_UPLOAD_MB,
     })
 
 
@@ -134,12 +121,11 @@ def alert_status(request, alert_id):
     get_object_or_404(Alert, pk=alert_id)
     to_status = request.POST.get("status", "")
     if not request.user.has_perm(status_permission(to_status)):
-        messages.error(request, "Your role cannot do this. Ask the vet.")
+        messages.error(request, "Your account cannot do this. Ask the farm manager.")
         return redirect("dashboard:alert", alert_id=alert_id)
     try:
-        alert = change_status(
-            alert_id, to_status, request.user, request.POST.get("note", "")
-        )
+        alert = change_status(alert_id, to_status, request.user, request.POST.get("note", ""),
+                              request.POST.get("finding", ""))
         messages.success(
             request, f"Cow #{alert.animal.tag}: {STATUS_PLAIN.get(alert.status, alert.status).lower()}."
         )
@@ -214,7 +200,7 @@ def api_series(request, tag):
 def herd_alert_close(request, herd_id):
     herd = get_object_or_404(HerdAlert, pk=herd_id)
     if not request.user.has_perm(CLOSE_HERD):
-        messages.error(request, "Only the vet can close the herd warning.")
+        messages.error(request, "Your account cannot close the herd warning.")
     else:
         close_herd_alert(herd.pk, request.user, request.POST.get("note", ""))
         messages.success(request, "Herd warning closed.")
@@ -227,7 +213,7 @@ def herd_alert_close(request, herd_id):
 @login_required
 @require_GET
 def feedback(request):
-    """What the vets' decisions say about the alerts. For people; changes nothing."""
+    """What the closed alerts say about the collar's AI. For people; changes nothing."""
     from exam.learning import learning_summary
 
     stats = alert_feedback()
@@ -255,11 +241,9 @@ def outbreak(request):
 
 
 def _outcome(alert):
-    """Map category of one alert: lab-confirmed > positive lab result > open > closed."""
-    if alert.status == Alert.LAB_CONFIRMED:
+    """Map category of one alert: the vet found an illness > open > closed."""
+    if alert.status == Alert.VET_FOUND:
         return "confirmed"
-    if any(s.result == "positive" for s in alert.lab_samples.all()):
-        return "positive"
     if alert.is_open:
         return "open"
     return "false_alarm" if alert.status == Alert.FALSE_ALARM else "resolved"
@@ -275,7 +259,7 @@ def api_outbreak(request):
     days = days if days in OUTBREAK_DAYS else 30
     since = timezone.now() - timedelta(days=days)
     alerts = (Alert.objects.filter(opened_at__gte=since, lat__isnull=False)
-              .select_related("animal").prefetch_related("lab_samples").order_by("opened_at"))
+              .select_related("animal").order_by("opened_at"))
     return JsonResponse({
         "days": days,
         "alerts": [{

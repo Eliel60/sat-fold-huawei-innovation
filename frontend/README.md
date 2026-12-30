@@ -45,15 +45,14 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 | `/` | **Home**: one-time welcome box; **What to do now**: one list, most urgent first ("Act now": herd warning, cows nobody has checked; "To do": cows being checked, cows outside the pasture; "When you can": collar problems), each in a plain sentence with its buttons; "All is well" when empty. Then the map (pastures dashed; red = needs a check, violet = outside, gold = collar problem) and, folded, the table of all cows | yes |
 | `/m/` | **Phone view**: the same "What to do now" list with large buttons, a "Call the vet" button when `VET_PHONE` is set; refreshes every minute. Installable ("Add to Home screen"); the last loaded pages stay readable offline | yes |
 | `/help/` | **Help**: what the system does, the list levels, each button, who does what, words you may see | yes |
-| `/outbreak/?days=7\|30\|90` | **Outbreak map**: alerts of the period by outcome (confirmed by lab, positive result, open, handled, false alarm) and the herd warnings | yes |
-| `/feedback/` | **AI feedback**: closed alerts by outcome and by reason, lab results; says when there are too few to judge | yes |
-| `/herd-alerts/<id>/close/` | POST only: close a herd warning (vet) | yes |
+| `/outbreak/?days=7\|30\|90` | **Outbreak map**: alerts of the period by outcome (the vet found an illness, open, fine now, false alarm) and the herd warnings | yes |
+| `/feedback/` | **AI feedback**: closed alerts by outcome and by reason, the learning loop (cases, readiness of the symptom AI, rules against what the vet found); says when there are too few to judge | yes |
+| `/herd-alerts/<id>/close/` | POST only: close a herd warning (farmer) | yes |
 | `/manifest.webmanifest`, `/sw.js` | PWA manifest and service worker | no |
 | `/animals/<tag>/?days=1\|3\|14` | **Animal**: temperature, activity, heart-rate curves (Chart.js), alert openings as dashed lines, alert history with who changed what | yes |
-| `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", after a positive lab result for foot-and-mouth disease a "See the virus in 3D" link to `/3d/?alert=<id>`, plain buttons, technical details folded (score, raw reasons), history (opening, SMS, status changes) and **lab follow-up**: record a sample, enter the lab result, upload lab images / PDF reports (images open in the zoom viewer) | yes |
-| `/alerts/<id>/exam/` | **Farmer check** (any logged-in user; farmers and vets save it, lab can look): the 3D cow (`/exam/cow.glb`) with 7 zones to click (clicking a zone opens its questions, highlights it and zooms on it; "Whole cow" goes back), "What the collar's AI saw" in plain words, then questions part by part (how to look, Yes / No / Not sure; collar-measured answers filled in). Under 9 questions, **"Does it look like this?"** opens example photos of real cases (13 photos from Wikimedia Commons in `static/img/signs/`, author and licence under each, list in [CREDITS.md](static/img/signs/CREDITS.md)). Each answer refreshes **What to do**: "Call the vet now" (blisters, drooling with limping, several animals, young calves dying), "Call the vet today" or "Watch her", with the steps meanwhile (keep animals on the farm, hygiene) and a message for the vet with "Call the vet" and "Send this by SMS" buttons (`VET_PHONE`). Never a disease name as the answer. "Save my check" stores it, moves a new alert to "being checked" and, for "now" and "today", **tells the vet automatically by SMS and e-mail** (the page says so before saving; afterwards "The vet has been told…" or "Could not tell the vet…: call the vet yourself"); the alert page shows the check and each message sent | yes |
-| `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / confirmed by lab — the last one only after a positive lab result), recorded in `AlertEvent` | yes |
-| `/lab/files/<id>/` | a lab file, for logged-in users only (`?download=1` to download) | yes |
+| `/alerts/<id>/` | **Alert page**: the reasons as a sentence, how long, "Show where she was", the farmer check and the messages sent to the vet, plain buttons, **"The vet came: write what the vet found"** (closes the alert with the vet's words; when they name foot-and-mouth disease a "See the virus in 3D" link to `/3d/?alert=<id>` appears), technical details folded (score, raw reasons), history (opening, SMS, status changes) | yes |
+| `/alerts/<id>/exam/` | **Farmer check** (any logged-in user; the farmer role saves it, others can look): the 3D cow (`/exam/cow.glb`) with 7 zones to click (clicking a zone opens its questions, highlights it and zooms on it; "Whole cow" goes back), "What the collar's AI saw" in plain words, then questions part by part (how to look, Yes / No / Not sure; collar-measured answers filled in). Under 9 questions, **"Does it look like this?"** opens example photos of real cases (13 photos from Wikimedia Commons in `static/img/signs/`, author and licence under each, list in [CREDITS.md](static/img/signs/CREDITS.md)). Each answer refreshes **What to do**: "Call the vet now" (blisters, drooling with limping, several animals, young calves dying), "Call the vet today" or "Watch her", with the steps meanwhile (keep animals on the farm, hygiene) and a message for the vet with "Call the vet" and "Send this by SMS" buttons (`VET_PHONE`). Never a disease name as the answer. "Save my check" stores it, moves a new alert to "being checked" and, for "now" and "today", **tells the vet automatically by SMS and e-mail** (the page says so before saving; afterwards "The vet has been told…" or "Could not tell the vet…: call the vet yourself"); the alert page shows the check and each message sent | yes |
+| `/alerts/<id>/status/` | POST only: status change (new → examining → resolved / false alarm / the vet found an illness — the last one needs `finding`, what the vet found), recorded in `AlertEvent` | yes |
 | `/api/dashboard/animals/`, `/api/dashboard/animals/<tag>/series/` | JSON for the map (refreshed every 30 s) and the curves | yes |
 | `/3d/` | **3D structure viewer** for the first catalog model with details (FMDV capsid), lit by a studio light (`static/img/studio-env.hdr`, see [assets/3d/README.md](../assets/3d/README.md)): full / cut-away views, protein highlight, labels on symmetry axes and the VP1 G-H loop, auto-rotate, reset, image download, full screen; `?view=cutaway` and `?rotate=0` in the URL; `?alert=<id>` (logged in) adds a link back to that cow's alert. Any other catalog entry appears below as a gallery (images zoom with wheel, pinch, double-tap, + / −, drag); today the catalog holds only the capsid, so there is no gallery | no |
 | `/3d/files/<file>` | serves only files listed in the catalog (SVG with a sandbox policy) | no |
@@ -62,15 +61,16 @@ time. Libraries are vendored in `static/vendor/` (versions, licences, checksums 
 - Plain words for farmers (`backend/dashboard/plain.py`): reasons become a sentence ("Her
   temperature is higher than her normal."), one reason per measurement, at most 3, "staying close
   to the others" left out unless it is the only one; statuses read "Not checked yet", "Being
-  checked", "Done: she is fine", "False alarm", "Confirmed by lab"; buttons read "I'm checking her",
-  "She is fine now", "False alarm", "Lab confirmed it". Buttons that close an alert ask to confirm.
-- The menu shows Home, Phone and Help to everyone; Outbreak map, AI feedback and 3D only to vet,
-  lab and staff (the pages stay reachable by URL for any logged-in user).
+  checked", "Done: she is fine", "False alarm", "The vet found an illness"; buttons read "I'm checking her",
+  "She is fine now", "False alarm", and a folded form "The vet came: write what the vet found". Buttons that close an alert ask to confirm.
+- The menu shows Home, Phone and Help to everyone; Outbreak map, AI feedback and 3D only to staff
+  accounts (the pages stay reachable by URL for any logged-in user).
 - Every logged-in user sees every page; buttons and forms appear only for the user's role
-  (farmer: start examining; vet: everything; lab: results and files). The server checks the
+  (one role, farmer: check, close alerts and the herd warning, save the farmer check; the vet and
+  the lab have no account). The server checks the
   permission again on each POST. Every change records user, time and note.
 - Service worker: pages are network first, with the last copy shown offline (phone view, alert
-  pages, dashboard only); API calls and lab files are never cached; cached pages are deleted
+  pages, dashboard only); API calls are never cached; cached pages are deleted
   on the login page (after logout).
 - A **SIMULATED** banner (and SIM chips) appear whenever displayed data is simulated.
 - Every page ends with: "This system detects anomalies and helps the vet diagnose; it never decides in their place".

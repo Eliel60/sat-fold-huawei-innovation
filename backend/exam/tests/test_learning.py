@@ -1,4 +1,4 @@
-"""Learning loop: cases from examined alerts, readiness, rules measured against the lab."""
+"""Learning loop: cases from checked alerts, readiness, rules measured against what the vet found."""
 import csv
 
 import pytest
@@ -9,7 +9,6 @@ from alerts.models import Alert
 from exam import learning as L
 from exam.models import ClinicalExam
 from herd.models import Animal
-from lab.models import LabSample
 
 
 def make_alert(tag, simulated=False, reasons=("temperature high",)):
@@ -19,9 +18,9 @@ def make_alert(tag, simulated=False, reasons=("temperature high",)):
                                 reasons=list(reasons), simulated=simulated)
 
 
-def lab(alert, tested_for, result):
-    return LabSample.objects.create(alert=alert, test="pcr", tested_for=tested_for, result=result,
-                                    taken_at=timezone.now(), simulated=alert.simulated)
+def close(alert, status, finding=""):
+    alert.status, alert.vet_finding = status, finding
+    alert.save()
 
 
 def farmer(alert, yes=(), unsure=(), absent=(), level="now"):
@@ -31,14 +30,16 @@ def farmer(alert, yes=(), unsure=(), absent=(), level="now"):
 
 
 @pytest.mark.django_db
-def test_lab_labels_by_disease():
+def test_labels_from_what_the_vet_found():
     a = make_alert("0001")
-    lab(a, "foot and moth desease", "negative")
-    lab(a, "FMD", "positive")
-    lab(a, "BVD antigen", "negative")
-    lab(a, "bluetongue", "pending")
-    labels = L.lab_labels(a.lab_samples.all())
-    assert labels["fmd"] == 1 and labels["bvd"] == 0 and labels["bt"] is None and labels["ibr"] is None
+    assert set(L.vet_labels(a).values()) == {None}            # still open: not known
+    close(a, Alert.VET_FOUND, "foot and moth desease")        # misspelt, as farmers write it
+    labels = L.vet_labels(a)
+    assert labels["fmd"] == 1 and labels["bvd"] == 0 and labels["bt"] == 0
+    close(a, Alert.FALSE_ALARM)
+    assert set(L.vet_labels(a).values()) == {0}               # nothing was wrong
+    close(a, Alert.RESOLVED)
+    assert set(L.vet_labels(a).values()) == {None}            # fine now, but nobody named it
 
 
 @pytest.mark.django_db
@@ -49,19 +50,19 @@ def test_case_keeps_yes_unsure_no_and_unanswered_apart():
     c = L.case_of(a)
     assert c["farmer_foot_vesicles"] == 1.0 and c["farmer_drooling"] == 0.5
     assert c["farmer_lameness"] == 0.0 and c["farmer_mouth_vesicles"] is None
-    assert c["collar_fever"] == 1 and c["lab_fmd"] is None and "vet_fever" not in c
+    assert c["collar_fever"] == 1 and c["vet_fmd"] is None and "lab_fmd" not in c
 
 
 @pytest.mark.django_db
 def test_simulated_cases_never_count_and_rules_are_measured():
-    for i, (lvl, res) in enumerate([("now", "positive"), ("today", "positive"), ("now", "negative"),
-                                    ("watch", "negative")]):
+    for i, (lvl, finding) in enumerate([("now", "foot-and-mouth disease"), ("today", "FMD"),
+                                        ("now", "BVD"), ("watch", "")]):
         a = make_alert(f"10{i}")
         farmer(a, level=lvl)
-        lab(a, "foot-and-mouth disease", res)
+        close(a, Alert.VET_FOUND if finding else Alert.FALSE_ALARM, finding)
     s = make_alert("999", simulated=True)
     farmer(s, level="now")
-    lab(s, "FMD", "positive")
+    close(s, Alert.VET_FOUND, "FMD")
     cases = L.build_cases()
     fmd = next(r for r in L.readiness(cases) if r["disease"] == "fmd")
     assert fmd["labelled"] == 4 and fmd["positive"] == 2 and not fmd["ready"]
@@ -74,16 +75,16 @@ def test_simulated_cases_never_count_and_rules_are_measured():
 def test_export_cases_command(tmp_path):
     a = make_alert("0003")
     farmer(a, yes=["mouth_vesicles"])
-    lab(a, "FMD", "positive")
+    close(a, Alert.VET_FOUND, "FMD")
     out = tmp_path / "cases.csv"
     call_command("export_cases", out=str(out))
     rows = list(csv.DictReader(out.open(encoding="utf-8")))
-    assert len(rows) == 1 and rows[0]["farmer_mouth_vesicles"] == "1.0" and rows[0]["lab_fmd"] == "1"
+    assert len(rows) == 1 and rows[0]["farmer_mouth_vesicles"] == "1.0" and rows[0]["vet_fmd"] == "1"
     assert rows[0]["farmer_drooling"] == ""          # not answered stays empty
 
 
 def test_feedback_page_shows_learning(client, django_user_model, give_role):
-    vet = give_role(django_user_model.objects.create_user("v", password="pw-for-tests"), "vet")
-    client.force_login(vet)
+    boss = django_user_model.objects.create_user("boss", password="pw-for-tests", is_staff=True)
+    client.force_login(boss)
     page = client.get("/feedback/").content.decode()
-    assert "Learning from examinations" in page and "not yet: needs 10 +" in page
+    assert "Learning from farmer checks" in page and "not yet: needs 10 +" in page

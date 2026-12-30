@@ -11,15 +11,14 @@
     </nav>
   </div>
   <p class="muted">Where alerts were raised over the last {{ days }} days and what came of them. For
-    vets and animal-health services to see clusters. A red point is a lab-confirmed case; every
-    other point is an alert only, not a disease.</p>
+    seeing clusters. A red point is a cow the vet found ill; every other point is an alert only,
+    not a disease.</p>
   <div id="outbreak-map" class="map tall" data-api="{% url 'dashboard:api-outbreak' %}?days={{ days }}"
        data-alert-url="{% url 'dashboard:alert' 0 %}" role="region" aria-label="Map of alerts"></div>
   <p class="legend">
-    <span class="dot confirmed"></span> confirmed by lab
-    <span class="dot positive"></span> positive lab result
+    <span class="dot confirmed"></span> the vet found an illness
     <span class="dot open"></span> open alert
-    <span class="dot resolved"></span> handled by vet
+    <span class="dot resolved"></span> fine now
     <span class="dot false"></span> false alarm
     <span class="muted" id="outbreak-status"></span></p>
 </section>

@@ -8,7 +8,6 @@ import logging
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.urls import reverse
 from django.utils import timezone
 
 from dashboard.plain import reasons_sentence
@@ -68,9 +67,6 @@ def email_text(alert, check, t):
     if _where(alert):
         lines += ["", f"Position: {_where(alert)} "
                   f"(https://www.openstreetmap.org/?mlat={alert.lat}&mlon={alert.lon}#map=17/{alert.lat}/{alert.lon})"]
-    if settings.SITE_URL:
-        lines += ["", "Open the alert: "
-                  + settings.SITE_URL + reverse("dashboard:alert", args=[alert.id])]
     lines += ["", "These are the farmer's observations, not a diagnosis: the vet decides."]
     if alert.simulated:
         lines += ["SIMULATED data (simulator or fake-data collar), not a real animal."]

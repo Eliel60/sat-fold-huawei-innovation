@@ -14,8 +14,6 @@ PUSH_TOKEN = "testpushtoken01"
 def _project_settings(settings, tmp_path):
     settings.INGEST_TOKEN = INGEST_TOKEN
     settings.AI_MODEL_DIR = tmp_path / "models"  # empty: no model unless a test trains one
-    settings.MEDIA_ROOT = tmp_path / "media"  # uploaded lab files never touch the real folder
-    settings.LAB_MAX_UPLOAD_MB = 10
     settings.SCORING_BACKEND = "local"
     settings.NOTIFY_BACKEND = "console"
     settings.ALERT_CONSECUTIVE = 3
@@ -62,7 +60,7 @@ def make_message():
 
 @pytest.fixture
 def give_role(db):
-    """give_role(user, "vet"): put a user in a role group (accounts/roles.py)."""
+    """give_role(user, "farmer"): put a user in a role group (accounts/roles.py)."""
     from django.contrib.auth.models import Group
 
     from accounts.roles import create_groups

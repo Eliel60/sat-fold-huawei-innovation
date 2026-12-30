@@ -1,23 +1,25 @@
-"""Learning loop: every examined alert becomes a case the symptom AI can learn from later.
+"""Learning loop: every checked alert becomes a case the symptom AI can learn from later.
 
-A case = what the collar measured + what the farmer answered (the features), and what the lab
-found + how the vet closed the alert (the labels). Today the farmer check uses rules
-(knowledge.py); a model is trained only on REAL lab-confirmed cases, and only once there are
-enough of them (`readiness`). Until then this module measures how well the rules do against the
-lab, which is itself the first useful result.
+A case = what the collar measured + what the farmer answered (the features), and what the vet
+found, as the farmer wrote it when closing the alert (the labels). Today the farmer check uses
+rules (knowledge.py); a model is trained only on REAL cases the vet named, and only once there
+are enough of them (`readiness`). Until then this module measures how well the rules do against
+what the vet found, which is itself the first useful result.
+
+Labels per disease: 1 = the vet found it; 0 = the vet found another illness, or the farmer closed
+the alert as a false alarm; None = not known (still open, or "she is fine now" without a vet).
 
 Nothing here changes the guide automatically: a trained model is a report for a person to read
 (ai/symptoms.py). DATA_CONTRACT §14.
 """
 import re
 
-from alerts.models import Alert
-from lab.models import FMD_RE, LabSample
+from alerts.models import FMD_RE, Alert
 
 from . import knowledge as K
 from .models import ClinicalExam
 
-# Diseases the lab results are sorted by (the cattle diseases WOAH lists as looking like
+# Diseases what the vet found is sorted by (the cattle diseases WOAH lists as looking like
 # foot-and-mouth disease, plus IBR, BVD and malignant catarrhal fever).
 DISEASE_NAMES = {
     "fmd": "Foot-and-mouth disease", "vs": "Vesicular stomatitis",
@@ -25,7 +27,7 @@ DISEASE_NAMES = {
     "bt": "Bluetongue", "ehd": "Epizootic haemorrhagic disease", "mammillitis": "Bovine mammillitis",
     "bps": "Bovine papular stomatitis", "mcf": "Malignant catarrhal fever",
 }
-# What the lab looked for (LabSample.tested_for, free text) -> disease id.
+# What the vet found (Alert.vet_finding, free text) -> disease id.
 DISEASE_RE = {
     "fmd": FMD_RE,
     "vs": re.compile(r"vesicular\s+stomatitis|\bvsv?\b", re.I),
@@ -39,27 +41,23 @@ DISEASE_RE = {
 }
 LABELS = list(DISEASE_RE)
 
-# Before training anything: at least this many positive AND negative lab results for a disease,
+# Before training anything: at least this many positive AND negative cases for a disease,
 # and this many labelled cases in all (a rule of thumb; real cases only). Same numbers as ai/.
 from ai.symptoms import MIN_CASES, MIN_NEGATIVE, MIN_POSITIVE  # noqa: E402
 
 
-def diseases_tested(text):
+def diseases_named(text):
     return [d for d, rx in DISEASE_RE.items() if rx.search(text or "")]
 
 
-def lab_labels(samples):
-    """{disease: 1 (a positive result), 0 (only negative results), None (not tested / pending)}."""
-    out = {}
-    for s in samples:
-        if s.result not in (LabSample.POSITIVE, LabSample.NEGATIVE):
-            continue
-        for d in diseases_tested(s.tested_for):
-            if s.result == LabSample.POSITIVE:
-                out[d] = 1
-            else:
-                out.setdefault(d, 0)
-    return {d: out.get(d) for d in LABELS}
+def vet_labels(alert):
+    """{disease: 1 (the vet found it), 0 (not it), None (not known)}."""
+    if alert.status == Alert.VET_FOUND:
+        found = set(diseases_named(alert.vet_finding))
+        return {d: int(d in found) for d in LABELS}
+    if alert.status == Alert.FALSE_ALARM:
+        return {d: 0 for d in LABELS}
+    return {d: None for d in LABELS}
 
 
 def _farmer_value(check, code):
@@ -83,20 +81,20 @@ def case_of(alert):
     measured = set(K.measured_signs(alert))
     row = {
         "alert_id": alert.pk, "animal": alert.animal.tag, "opened_at": alert.opened_at.isoformat(),
-        "outcome": alert.status, "simulated": alert.simulated,
+        "outcome": alert.status, "vet_finding": alert.vet_finding, "simulated": alert.simulated,
         "farmer_level": (check.result or {}).get("level"),
     }
     for code in K.SIGNS:
         row[f"collar_{code}"] = 1 if code in measured else 0
         row[f"farmer_{code}"] = _farmer_value(check, code)
-    for d, v in lab_labels(alert.lab_samples.all()).items():
-        row[f"lab_{d}"] = v
+    for d, v in vet_labels(alert).items():
+        row[f"vet_{d}"] = v
     return row
 
 
 def build_cases(alerts=None):
     qs = alerts if alerts is not None else Alert.objects.all()
-    qs = qs.select_related("animal").prefetch_related("exams", "lab_samples").order_by("opened_at")
+    qs = qs.select_related("animal").prefetch_related("exams").order_by("opened_at")
     return [c for c in (case_of(a) for a in qs) if c is not None]
 
 
@@ -106,7 +104,7 @@ def readiness(cases):
     real = [c for c in cases if not c["simulated"]]
     out = []
     for d in LABELS:
-        vals = [c[f"lab_{d}"] for c in real if c[f"lab_{d}"] is not None]
+        vals = [c[f"vet_{d}"] for c in real if c[f"vet_{d}"] is not None]
         pos, neg = sum(v == 1 for v in vals), sum(v == 0 for v in vals)
         out.append({"disease": d, "name": DISEASE_NAMES[d], "labelled": len(vals),
                     "positive": pos, "negative": neg,
@@ -115,15 +113,15 @@ def readiness(cases):
 
 
 def rule_check(cases, include_simulated=False):
-    """How the farmer check's RULES did against the lab, on cases with an FMD result: was "Call
-    the vet now" given when the lab found foot-and-mouth disease, and not given otherwise?"""
+    """How the farmer check's RULES did against the vet, on cases with an FMD label: was "Call
+    the vet now" given when the vet found foot-and-mouth disease, and not given otherwise?"""
     pool = [c for c in cases if include_simulated or not c["simulated"]]
     farmer = {"tp": 0, "fn": 0, "fp": 0, "tn": 0}
     for c in pool:
-        if c["lab_fmd"] is None or not c["farmer_level"]:
+        if c["vet_fmd"] is None or not c["farmer_level"]:
             continue
         now = c["farmer_level"] == "now"
-        key = ("tp" if now else "fn") if c["lab_fmd"] == 1 else ("fp" if now else "tn")
+        key = ("tp" if now else "fn") if c["vet_fmd"] == 1 else ("fp" if now else "tn")
         farmer[key] += 1
     pos, neg = farmer["tp"] + farmer["fn"], farmer["fp"] + farmer["tn"]
     return {
@@ -140,7 +138,7 @@ def learning_summary():
     return {
         "cases": len(cases), "real": len(real), "simulated": len(cases) - len(real),
         "with_farmer_check": len(real),
-        "with_lab_result": sum(any(c[f"lab_{d}"] is not None for d in LABELS) for c in real),
+        "with_vet_finding": sum(any(c[f"vet_{d}"] is not None for d in LABELS) for c in real),
         "readiness": readiness(cases),
         "rules": rule_check(cases),
         "min": {"positive": MIN_POSITIVE, "negative": MIN_NEGATIVE, "cases": MIN_CASES},

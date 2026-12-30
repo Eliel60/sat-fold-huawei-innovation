@@ -2,7 +2,7 @@
 
 > Status (2026-12-27): **implemented** — apps `herd`, `telemetry` (local ingestion, IoTDA push),
 > `scoring` (Score, live scoring, `train_model`), `alerts` (consecutive-anomaly rule, herd
-> warnings, console SMS, status changes; one open alert per animal), `lab`, `geofence`,
+> warnings, console SMS, status changes; one open alert per animal; the farmer closes them), `geofence`,
 > `accounts` (roles), `dashboard` (incl. phone/PWA, outbreak map, AI feedback), `viewer3d`,
 > `exam` (farmer check on a 3D cow, vet told by SMS and e-mail, learning loop), admin. Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
 
@@ -19,7 +19,6 @@ backend/
   telemetry/         Measurement, POST /api/telemetry/ (validation, dedup)
   scoring/           Score, scoring of each new measurement, `train_model` command
   alerts/            Alert, AlertEvent, Notification, consecutive-anomaly rule (rules.py)
-  lab/               LabSample, LabFile: lab follow-up of an alert, private file uploads
   dashboard/         "What to do now" list and plain words (plain.py), map, curves, help, status changes
   viewer3d/          /3d/ page reading assets/3d/catalog.json
   exam/              ClinicalExam (farmer check), VetNotification; questions and urgency rules (knowledge.py), learning loop (learning.py)
@@ -33,16 +32,15 @@ backend/
 | `Collar` | `device_id` (unique), `animal` (OneToOne, nullable) |
 | `Measurement` | `message_id` (**unique**), `collar`, `animal`, `ts`, `lat`, `lon`, `temp_c`, `activity`, `heart_rate`, `battery_pct`, `simulated`, `received_at` |
 | `Score` | `measurement` (1-1), `score`, `threshold`, `is_anomaly`, `model_version`, `features` (JSON), `simulated` |
-| `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/lab_confirmed), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |
-| `LabSample`, `LabFile` | lab follow-up: see DATA_CONTRACT §8 |
+| `Alert` | `animal`, `status` (new/examining/resolved/false_alarm/vet_found), `vet_finding` (what the vet found, written by the farmer), `opened_at`, `last_anomaly_at`, `anomaly_count`, `lat`, `lon`, `score`, `reasons`, `simulated` |
 | `ClinicalExam` | `alert`, `examined_by`, `examined_at`, `signs`, `measured`, `notes`, `result` (the list the guide showed), `simulated`: DATA_CONTRACT §13 |
 | `VetNotification` | SMS or e-mail sent to the vet after a farmer check: `alert`, `exam`, `channel`, `level`, `backend`, `recipients`, `subject`, `text`, `sent_at`, `error`, `simulated`; once per alert, channel and level |
 | `AlertEvent` | `alert`, `from_status`, `to_status`, `user`, `at`, `note` |
 | `HerdAlert` | several animals abnormal within 24 h: DATA_CONTRACT §9 |
 | `Pasture`, `FenceBreach` | geofence (`geofence` app): DATA_CONTRACT §11 |
 
-Roles (farmer, vet, lab) are Django groups made by the `accounts` app after `migrate`:
-DATA_CONTRACT §12. Collar status is computed, not stored: §10.
+One role, `farmer`, is a Django group made by the `accounts` app after `migrate` (the old `vet`
+and `lab` groups are removed): DATA_CONTRACT §12. Staff accounts also see the analysis pages. Collar status is computed, not stored: §10.
 
 ## Flow of one message
 
@@ -76,10 +74,10 @@ python backend\manage.py migrate
 python backend\manage.py createsuperuser
 python backend\manage.py runserver
 python backend\manage.py train_model     # last 14 days; the running server picks it up
-python backend\manage.py assign_role demo vet     # roles: farmer | vet | lab
+python backend\manage.py assign_role demo farmer  # the only role
 python backend\manage.py create_demo_pasture      # 900 m square around the simulator farm
 python backend\manage.py export_labels --out labels.csv   # closed alerts = labels
-python backend\manage.py learning_report                   # examined cases, readiness of the symptom AI
+python backend\manage.py learning_report                   # checked cases, readiness of the symptom AI
 python backend\manage.py export_cases --out cases.csv      # examined alerts as cases (ai/symptoms.py)
 pytest backend
 ```
@@ -97,8 +95,8 @@ See `.env.example`. Database: `DB_ENGINE=sqlite` (default, file `backend\db.sqli
 `DB_ENGINE=mysql` with `MYSQL_*` variables (see `infra/`).
 
 Vet told automatically after a farmer check (DATA_CONTRACT §13): `VET_SMS_RECIPIENTS` (empty =
-`VET_PHONE`), `VET_EMAIL_RECIPIENTS`, `VET_NOTIFY_LEVELS` (default `now,today`), `SITE_URL` (link in
-the e-mail). SMS go through `NOTIFY_BACKEND`; e-mails through `EMAIL_MODE=console` (printed in the
+`VET_PHONE`), `VET_EMAIL_RECIPIENTS`, `VET_NOTIFY_LEVELS` (default `now,today`). The vet has no account, so the
+e-mail carries everything (no link to the site). SMS go through `NOTIFY_BACKEND`; e-mails through `EMAIL_MODE=console` (printed in the
 server window, nothing sent) or `EMAIL_MODE=smtp` with `EMAIL_HOST`, `EMAIL_PORT`,
 `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` (secret: `.env` only), `EMAIL_USE_TLS`,
 `DEFAULT_FROM_EMAIL`. Every message is stored (`VetNotification`, visible in the admin and on the

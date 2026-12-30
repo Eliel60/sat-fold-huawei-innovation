@@ -1,32 +1,30 @@
 """Roles: what each kind of user may do. Each role is a Django group, created after `migrate`.
 
+The app is for farmers: it helps them notice a sick animal, check her, and tell the vet (by SMS
+and e-mail). The vet and the lab do not use it, so there is one role.
+
 Every logged-in user can SEE the dashboard. Actions need a permission:
 
-| Role    | Start examining | Close an alert | Record samples, upload files | Enter lab results | Close a herd alert | Record a farmer check |
-|---------|-----------------|----------------|------------------------------|-------------------|--------------------|-----------------------|
-| farmer  | yes             | no             | no                           | no                | no                 | yes                   |
-| vet     | yes             | yes            | yes                          | yes (from report) | yes                | yes                   |
-| lab     | no              | no             | upload files only            | yes               | no                 | no                    |
+| Role    | Start checking | Close an alert | Close a herd alert | Record a farmer check |
+|---------|----------------|----------------|--------------------|-----------------------|
+| farmer  | yes            | yes            | yes                | yes                   |
 
-A superuser has every permission. Assign roles in the admin (Users > Groups) or with
-`python backend\\manage.py assign_role <username> <role>`.
+Staff accounts also see the analysis pages (outbreak map, AI feedback). A superuser has every
+permission. Assign roles in the admin (Users > Groups) or with
+`python backend\\manage.py assign_role <username> farmer`.
 """
 from django.contrib.auth.models import Group, Permission
 
 ROLES = {
-    "farmer": ["alerts.examine_alert", "exam.record_farmer_check"],
-    "vet": ["alerts.examine_alert", "alerts.close_alert", "alerts.close_herdalert",
-            "lab.add_labsample", "lab.add_labfile", "lab.record_lab_result",
-            "exam.record_farmer_check"],
-    "lab": ["lab.add_labfile", "lab.record_lab_result"],
+    "farmer": ["alerts.examine_alert", "alerts.close_alert", "alerts.close_herdalert",
+               "exam.record_farmer_check"],
 }
+# Roles that existed before the app became farmer-only: their groups are removed.
+RETIRED_ROLES = ("vet", "lab")
 
 EXAMINE = "alerts.examine_alert"
 CLOSE = "alerts.close_alert"
 CLOSE_HERD = "alerts.close_herdalert"
-ADD_SAMPLE = "lab.add_labsample"
-ADD_FILE = "lab.add_labfile"
-RECORD_RESULT = "lab.record_lab_result"
 
 
 def status_permission(to_status):
@@ -40,7 +38,8 @@ def _permission(dotted):
 
 
 def create_groups():
-    """Create or update the role groups. Safe to run again."""
+    """Create or update the role groups, remove retired ones. Safe to run again."""
+    Group.objects.filter(name__in=RETIRED_ROLES).delete()
     for role, perms in ROLES.items():
         group, _ = Group.objects.get_or_create(name=role)
         found = [p for p in (_permission(d) for d in perms) if p]

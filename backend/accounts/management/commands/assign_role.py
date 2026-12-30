@@ -6,7 +6,7 @@ from accounts.roles import ROLES, create_groups
 
 
 class Command(BaseCommand):
-    help = "Give a user a role (farmer, vet or lab). --remove takes it away."
+    help = "Give a user a role (farmer). --remove takes it away."
 
     def add_arguments(self, parser):
         parser.add_argument("username")

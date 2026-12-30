@@ -9,14 +9,13 @@
   const PASTURE_COLOR = token("--map-pasture");
   const COLORS = {
     confirmed: [token("--map-confirmed-ring"), token("--map-confirmed-fill"), 11],
-    positive: [token("--map-positive-ring"), token("--map-positive-fill"), 9],
     open: [token("--map-open-ring"), token("--map-open-fill"), 9],
     resolved: [token("--map-resolved-ring"), token("--map-resolved-fill"), 7],
     false_alarm: [token("--map-false-ring"), token("--map-false-fill"), 6],
   };
   const FALLBACK_COLOR = [token("--map-false-ring"), token("--map-false-fill"), 7];
-  const LABEL = { confirmed: "Confirmed by lab", positive: "Positive lab result", open: "Open alert",
-    resolved: "Handled by vet", false_alarm: "False alarm" };
+  const LABEL = { confirmed: "The vet found an illness", open: "Open alert",
+    resolved: "Fine now", false_alarm: "False alarm" };
   const map = L.map(el, { scrollWheelZoom: false });
   L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
     maxZoom: 19, subdomains: "abcd", referrerPolicy: "strict-origin-when-cross-origin",
@@ -41,7 +40,7 @@
         p.polygon.forEach((c) => pts.push(c));
       }
       // Draw the least important first, so confirmed cases stay on top.
-      const order = ["false_alarm", "resolved", "open", "positive", "confirmed"];
+      const order = ["false_alarm", "resolved", "open", "confirmed"];
       data.alerts.sort((a, b) => order.indexOf(a.outcome) - order.indexOf(b.outcome));
       for (const a of data.alerts) {
         const [ring, fill, r] = COLORS[a.outcome] || FALLBACK_COLOR;

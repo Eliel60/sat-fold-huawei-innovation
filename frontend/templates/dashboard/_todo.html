@@ -10,9 +10,6 @@
         {% if item.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
       </p>
       <p class="todo-why">{{ item.why }}{% if item.since %} <span class="muted">· for {{ item.since }}</span>{% endif %}</p>
-      {% if item.kind == "alert" %}{% with sample=item.alert.latest_lab_sample %}{% if sample %}
-        <p class="todo-why"><span class="chip r-{{ sample.result }}">Lab: {{ sample.get_result_display|lower }}</span></p>
-      {% endif %}{% endwith %}{% endif %}
       {% if item.kind == "herd" %}
         <p class="herd-animals">{% for a in item.herd.alerts.all %}<a class="chip s-{{ a.status }}" href="{% url 'dashboard:alert' a.id %}">#{{ a.animal.tag }}</a> {% endfor %}</p>
       {% endif %}
@@ -28,7 +25,7 @@
           <form method="post" action="{% url 'dashboard:herd-alert-close' item.herd.id %}" class="alert-actions">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ next_url }}">
-            <input name="note" maxlength="500" placeholder="Vet's note (optional)" aria-label="Vet's note">
+            <input name="note" maxlength="500" placeholder="What the vet said (optional)" aria-label="What the vet said">
             <button type="submit" class="big-btn" data-confirm="Close the herd warning? Do it only when the vet has decided.">Close herd warning</button>
           </form>
         {% endif %}

@@ -184,9 +184,11 @@ false-alert rate on real animals are **to be measured**.
 - The notification (SMS) is sent **once**, when the alert is created, and recorded in
   `Notification` (unique per alert). If `ALERT_SMS_RECIPIENTS` is empty or sending fails, the
   error is recorded and the alert stays on the dashboard.
-- Statuses: `new` → `examining` → `resolved` | `false_alarm` | `lab_confirmed` (`new` can also close directly as `resolved` or `false_alarm`). Every change is
-  recorded with user and time. `lab_confirmed` ("Confirmed by lab") is accepted only when a
-  positive lab result is recorded for the alert (§8): the lab decides, not the system. After closing, a new sequence of consecutive anomalies (all later than the closed
+- Statuses: `new` → `examining` → `resolved` | `false_alarm` | `vet_found` (`new` can also close
+  directly). The farmer closes the alert. Every change is recorded with user and time.
+  `vet_found` ("The vet found an illness") needs `vet_finding`: what the vet said she has, written
+  by the farmer (≤ 200 characters, free text, e.g. "foot-and-mouth disease"). The vet decides, the
+  system only records it. After closing, a new sequence of consecutive anomalies (all later than the closed
   alert's last anomaly) can create a new alert.
 - The alert keeps the union of its scores' `reasons`, shown on the dashboard.
 
@@ -254,23 +256,11 @@ Recipients: `ALERT_SMS_RECIPIENTS` in `.env` (comma-separated, E.164 format).
 Adding a file and a catalog entry is enough to show it on `/3d/`; no code change. An entry whose
 file is missing is shown as "file missing", not as an error page.
 
-## 8. Lab follow-up
+## 8. Lab follow-up (removed)
 
-When the vet suspects a disease, they record on the alert page (`/alerts/<id>/`):
-
-| Record | Fields |
-|---|---|
-| `LabSample` | `sample_type` (blood, serum, swab, tissue, other), `test` (ELISA, PCR / RT-PCR, microscopy, culture, other), `tested_for` (free text, e.g. foot-and-mouth disease), `lab_name`, `taken_at`, `taken_by`, `note`, `result` (pending, positive, negative, inconclusive), `result_at`, `result_by`, `result_note`, `simulated` (copied from the alert) |
-| `LabFile` | `sample`, `kind` (image, pdf), `content_type`, `original_name`, `size`, `caption`, `uploaded_by`, `uploaded_at` |
-
-- Accepted files: JPEG, PNG, WebP images and PDF reports, up to `LAB_MAX_UPLOAD_MB` (default
-  10) each, 10 per upload. The type is read from the file's first bytes; a file whose content
-  does not match is refused, and an upload with one bad file stores none.
-- Files are stored under `MEDIA_DIR` (default `media\`, not in Git) with random names, and are
-  served only to logged-in users (`/lab/files/<id>/`), never as public static files.
-- The result is **entered by a person** from the lab's report. The system does not read or
-  interpret lab images and makes no diagnosis. Notifiable diseases (such as foot-and-mouth
-  disease) must be reported to the veterinary authorities by the vet, outside this system.
+Removed on 2026-12-30: the app is for farmers, and the vet and the lab do not use it. What the
+vet found is recorded by the farmer when closing the alert (`vet_finding`, §6). Lab tables were
+dropped (migration `lab.0003`, applied before the app was deleted).
 
 ## 9. Herd warning
 
@@ -316,31 +306,29 @@ format has no radio signal field, so "signal" means "the collar stopped sending"
 - The same number of readings in a row back inside closes it automatically.
 - Pastures are drawn in the admin, or `python backend\manage.py create_demo_pasture` makes a
   900 m square around the simulator's farm.
-- About location only: separate from health alerts, no lab follow-up.
+- About location only: separate from health alerts.
 
 ## 12. Roles and feedback
 
-Roles are Django groups created after `migrate` (`backend/accounts/roles.py`). Every logged-in
-user can view every page; actions need a permission:
+The app is for farmers: the vet is told by SMS and e-mail (§13) and has no account. Roles are
+Django groups created after `migrate` (`backend/accounts/roles.py`); the old `vet` and `lab`
+groups are removed. Every logged-in user can view every page; actions need a permission:
 
-| Action | Permission | farmer | vet | lab |
-|---|---|---|---|---|
-| alert → being examined | `alerts.examine_alert` | ✓ | ✓ | |
-| alert → resolved / false alarm / confirmed by lab | `alerts.close_alert` | | ✓ | |
-| close a herd warning | `alerts.close_herdalert` | | ✓ | |
-| record a lab sample | `lab.add_labsample` | | ✓ | |
-| upload lab files | `lab.add_labfile` | | ✓ | ✓ |
-| enter a lab result | `lab.record_lab_result` | | ✓ | ✓ |
-| record a farmer check | `exam.record_farmer_check` | ✓ | ✓ | |
+| Action | Permission | farmer |
+|---|---|---|
+| alert → being checked | `alerts.examine_alert` | ✓ |
+| alert → fine now / false alarm / the vet found an illness | `alerts.close_alert` | ✓ |
+| close a herd warning | `alerts.close_herdalert` | ✓ |
+| record a farmer check | `exam.record_farmer_check` | ✓ |
 
-`python backend\manage.py assign_role <username> farmer|vet|lab [--remove]`. Superusers have
-every permission.
+`python backend\manage.py assign_role <username> farmer [--remove]`. Superusers have every
+permission. Staff accounts also see the analysis pages (outbreak map, AI feedback) in the menu.
 
-Feedback (`/feedback/`, `dashboard/feedback.py`): closed alerts by outcome, per reason, and
-lab results; below 30 closed alerts the page says the proportions are not reliable yet. It
+Feedback (`/feedback/`, `dashboard/feedback.py`): closed alerts by outcome and per reason;
+below 30 closed alerts the page says the proportions are not reliable yet. It
 changes nothing. `python backend\manage.py export_labels --out labels.csv` writes one row per
 closed alert: `alert_id, animal, opened_at, last_anomaly_at, outcome, score, reasons,
-lab_results, simulated`.
+vet_finding, simulated`.
 
 ## 13. Farmer check
 
@@ -384,7 +372,7 @@ diseases existed from 2026-12-29 to 2026-12-30; it was removed.)
     `[SIMULATED] Farmer check, cow #0007 (Daisy): CALL THE VET NOW. Seen: Vesicles (blisters)... At 46.01000,2.00000. Not a diagnosis.`
   - E-mail: subject `Cow #0007 (Daisy): farmer check — Call the vet now`; body: the guide's
     advice and why, what the collar measured, what the farmer saw and was not sure about, the
-    farmer's note, the position with a map link, the alert link (`SITE_URL`), "not a diagnosis".
+    farmer's note, the position with a map link, "not a diagnosis". No link to the site: the vet has no account.
   - Sending never blocks the farmer: an error is stored with the message; the farmer is told
     "Could not tell the vet by …: call the vet yourself", and the alert page shows it.
   - Huawei (Phase 3): SMN sends both SMS and e-mail to the subscribers of a topic.
@@ -400,14 +388,14 @@ Each checked alert becomes a case for the symptom AI (`backend/exam/learning.py`
 - **Features**, one column per sign code (§13): `collar_<code>` (1 measured by the collar, else
   0), `farmer_<code>` (1 yes, 0.5 not sure, 0 no, empty = not asked or not answered). Plus
   `farmer_level`, to measure the rules.
-- **Labels**: `lab_<disease>` from the lab results, by what the lab looked for (`tested_for`, free
-  text matched per disease, e.g. "FMD", "foot and moth desease", "BVD", "bluetongue"): 1 a
-  positive result, 0 only negative results, empty = not tested or pending. `outcome` = how the
-  alert was closed.
+- **Labels**: `vet_<disease>` from what the vet found (`vet_finding`, §6, free text matched per
+  disease, e.g. "FMD", "foot and moth desease", "BVD", "bluetongue"): 1 the vet named it, 0 the
+  vet named another illness or the alert was a false alarm, empty = still open or "fine now"
+  (nobody named it). `outcome` = how the alert was closed.
 - **Training rule**: only real cases (`simulated` false); at least 10 positive, 10 negative and
   50 labelled cases for the disease. Below that, `python -m ai.symptoms` refuses.
-- **Rules measured against the lab** (`learning_report`, AI feedback page): for foot-and-mouth
-  disease, how many lab-positive cases the farmer check sent "Call the vet now" (sensitivity)
-  and how many lab-negative cases it did not (specificity).
+- **Rules measured against what the vet found** (`learning_report`, AI feedback page): for
+  foot-and-mouth disease, how many cases the vet named FMD the farmer check sent "Call the vet
+  now" (sensitivity) and how many other cases it did not (specificity).
 - `python backend\manage.py export_cases --out cases.csv [--real-only]`, then
   `python -m ai.symptoms cases.csv --label fmd`.

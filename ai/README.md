@@ -29,7 +29,7 @@ ai/
   mmcows_download.py  downloads only the MmCows files needed (about 80 MB, not the 18 GB zip)
   evaluate_mmcows.py  false alerts on real cows, detection of illnesses added to real readings
   symptoms.py      symptom AI (learning loop): which signs point to a disease, learned from real
-                   examined cases with a lab result; refuses to train while there are too few
+                   checked cases the vet named; refuses to train while there are too few
   tests/           tests on simulated data and on small made-up MmCows files
 ```
 
@@ -168,23 +168,25 @@ pytest ai
 
 The farmer check (backend `exam` app) uses rules today. Every checked alert is kept as a
 case: what the collar measured, the farmer's answers (yes / not sure / no, unanswered kept
-apart), and the lab results by disease. `symptoms.py` learns from those cases
+apart), and what the vet found (written by the farmer when closing the alert "the vet found an
+illness"), sorted by disease. `symptoms.py` learns from those cases
 which signs point to a disease: logistic regression (its weights can be read sign by sign),
 classes balanced, measured by stratified cross-validation (AUC, sensitivity, specificity) and
 compared with the farmer rule "Call the vet now" for foot-and-mouth disease.
 
-- **It trains only on real cases**, and only with at least 10 positive and 10 negative lab results
-  for the disease and 50 labelled cases (a rule of thumb for a small model). Below that it
+- **It trains only on real cases**, and only with at least 10 positive and 10 negative cases
+  for the disease (positive: the vet named it; negative: the vet named another illness, or a
+  false alarm) and 50 labelled cases (a rule of thumb for a small model). Below that it
   refuses ("Not trained: …") and the guide keeps its rules. Simulated cases are left out unless
   `--allow-simulated` (pipeline test only: the numbers then mean nothing).
-- **Status (2026-12-30): not trained.** No real examined case with a lab result yet. No
+- **Status (2026-12-30): not trained.** No real checked case with what the vet found yet. No
   performance figure exists: to be measured on real cases.
-- A trained model is a report for a vet (`models/symptoms/symptoms-<label>-<time>/report.json`
+- A trained model is a report for a person to read (`models/symptoms/symptoms-<label>-<time>/report.json`
   and `model.joblib`); it does not replace the guide's rules automatically.
 
 ```powershell
-python backend\manage.py learning_report                    # cases, readiness, rules vs lab
-python backend\manage.py export_cases --out cases.csv       # one row per examined alert
+python backend\manage.py learning_report                    # cases, readiness, rules vs what the vet found
+python backend\manage.py export_cases --out cases.csv       # one row per checked alert
 python -m ai.symptoms cases.csv --label fmd                  # trains only when there are enough
 ```
 

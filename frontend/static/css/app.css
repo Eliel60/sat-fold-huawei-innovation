@@ -83,8 +83,6 @@
   --map-collar-ring: var(--status-warn-text);
   --map-confirmed-fill: var(--status-confirmed);
   --map-confirmed-ring: var(--status-danger-text);
-  --map-positive-fill: var(--status-danger);
-  --map-positive-ring: var(--status-danger-text);
   --map-open-fill: var(--status-warn);
   --map-open-ring: var(--status-warn-text);
   --map-resolved-fill: var(--accent-primary);
@@ -193,39 +191,13 @@ button { font: inherit; cursor: pointer; }
 .open-link { margin-left: auto; font-size: 0.88rem; font-weight: 600; text-decoration: none; }
 .inline-h { display: inline; margin: 0 0.4rem 0 0; font-size: 1.3rem; }
 .small-note { font-size: 0.82rem; margin: 0.4rem 0 0; }
-.s-lab_confirmed { background: var(--tint-fence); color: var(--status-fence-text); border-color: var(--ring-fence); }
-.r-pending { background: var(--tint-neutral); color: var(--status-neutral-text); border-color: var(--ring-neutral); }
-.r-positive { background: var(--tint-danger); color: var(--status-danger-text); border-color: var(--ring-danger); }
-.r-negative { background: var(--tint-ok); color: var(--status-ok-text); border-color: var(--ring-ok); }
-.r-inconclusive { background: var(--tint-warn); color: var(--status-warn-text); border-color: var(--ring-warn); }
+.s-vet_found { background: var(--tint-fence); color: var(--status-fence-text); border-color: var(--ring-fence); }
 
-/* Lab follow-up */
-.sample { border: 1px solid var(--border-default); border-radius: 12px; padding: 0.9rem 1rem; margin: 0.9rem 0;
-  background: var(--surface-inset); }
-.sample-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.sample-meta { color: var(--ink-secondary); font-size: 0.9rem; margin: 0.35rem 0 0.7rem; }
-.lab-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 0.8rem; }
-.lab-file { margin: 0; padding: 0; border: 0; background: none; }
-.lab-thumb { display: grid; place-items: center; aspect-ratio: 4 / 3; width: 100%; border-radius: 10px; overflow: hidden;
-  background: var(--surface-canvas); border: 1px solid var(--border-default); cursor: zoom-in; }
-.lab-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.lab-thumb.pdf { cursor: pointer; color: var(--status-warn); font-weight: 700; text-decoration: none; letter-spacing: 0.1em; }
-.lab-file figcaption { display: grid; gap: 0.1rem; font-size: 0.8rem; margin-top: 0.35rem; font-weight: 400; color: var(--ink-primary); }
-.file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sample-forms { border-top: 1px solid var(--border-subtle); padding-top: 0.7rem; }
+/* Small forms in a row (what the vet found) */
 .inline-form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; margin-bottom: 0.6rem; }
 .inline-form label { margin: 0; font-size: 0.85rem; }
 .inline-form label.grow { flex: 1 1 220px; }
 .inline-form .primary { min-height: 42px; }
-select { display: block; margin-top: 0.3rem; padding: 0.55rem 0.6rem; font: inherit; color: var(--ink-primary);
-  background: var(--surface-inset); border: 1px solid var(--border-strong); border-radius: 8px; }
-input[type="file"] { padding: 0.45rem; }
-.new-sample { margin-top: 1rem; }
-.new-sample summary { cursor: pointer; font-weight: 600; color: var(--accent-primary-soft); padding: 0.4rem 0; }
-.sample-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.4rem 0.9rem;
-  align-items: end; margin-top: 0.6rem; }
-.sample-form label { font-size: 0.85rem; }
-.sample-form .primary { justify-self: start; }
 
 .events { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; color: var(--ink-secondary); font-size: 0.92rem; }
 
@@ -388,7 +360,6 @@ footer { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 2rem; color: var(
 .dot.fence { background: var(--map-fence-fill); }
 .dot.collar { background: var(--map-collar-fill); }
 .dot.confirmed { background: var(--map-confirmed-fill); }
-.dot.positive { background: var(--map-positive-fill); }
 .dot.open { background: var(--map-open-fill); }
 .dot.resolved { background: var(--map-resolved-fill); }
 .dot.false { background: var(--map-false-fill); }
@@ -435,7 +406,7 @@ footer { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 2rem; color: var(
 .big-btn.s-examining { background: var(--status-warn); color: var(--ink-on-light); border-color: var(--status-warn); }
 .big-btn.s-resolved { background: var(--status-ok); color: var(--ink-on-light); border-color: var(--status-ok); }
 .big-btn.s-false_alarm { background: var(--status-neutral); color: var(--ink-on-accent); border-color: var(--status-neutral); }
-.big-btn.s-lab_confirmed { background: var(--status-fence); color: var(--ink-on-light); border-color: var(--status-fence); }
+.big-btn.s-vet_found { background: var(--status-fence); color: var(--ink-on-light); border-color: var(--status-fence); }
 .big-btn.s-urgent { background: var(--status-danger-solid); color: var(--ink-on-accent); border-color: var(--status-danger-solid); }
 .add-note summary, .tech-details summary { cursor: pointer; color: var(--ink-secondary); font-size: 0.9rem; }
 .add-note input { margin-top: 0.4rem; }
@@ -472,7 +443,10 @@ footer { max-width: 1140px; margin: 0 auto; padding: 1rem 1rem 2rem; color: var(
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* Alert page: link to the 3D virus after a positive foot-and-mouth lab result */
+/* Alert page: what the vet found, and the 3D virus when it was foot-and-mouth disease */
+.vet-finding { margin: 0.6rem 0; }
+.vet-found-form { margin-top: 0.6rem; }
+.vet-found-form summary { cursor: pointer; font-weight: 600; color: var(--accent-primary-soft); padding: 0.4rem 0; }
 .virus-link { margin: 0.9rem 0; padding: 0.9rem 1rem; border-radius: 10px;
   background: var(--tint-primary); border: 1px solid var(--border-default); }
 .virus-link p { margin: 0 0 0.6rem; }

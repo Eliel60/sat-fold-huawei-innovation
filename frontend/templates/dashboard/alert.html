@@ -17,9 +17,12 @@
   {% if alert.lat is not None and alert.lon is not None %}
     <p><a class="big-btn ghost" href="https://www.openstreetmap.org/?mlat={{ alert.lat }}&amp;mlon={{ alert.lon }}#map=17/{{ alert.lat }}/{{ alert.lon }}" target="_blank" rel="noopener">Show where she was</a></p>
   {% endif %}
-  {% if fmd_positive %}
+  {% if alert.vet_finding %}
+    <p class="vet-finding"><strong>The vet found:</strong> {{ alert.vet_finding }}</p>
+  {% endif %}
+  {% if alert.vet_found_fmd %}
     <div class="virus-link">
-      <p><strong>The lab found foot-and-mouth disease.</strong> See how this virus is built, where
+      <p><strong>The vet found foot-and-mouth disease.</strong> See how this virus is built, where
         antibodies attach, and why a vaccine must match the virus type.</p>
       <a class="big-btn ghost" href="{% url 'viewer3d:index' %}?alert={{ alert.id }}">See the virus in 3D</a>
     </div>
@@ -40,9 +43,6 @@
   </div>
   {% if alert.is_open %}
     {% include "dashboard/_alert_actions.html" with next_url=request.get_full_path %}
-    {% if alert.status == "examining" and not alert.has_positive_lab_result and perms.alerts.close_alert %}
-      <p class="muted small-note">"Lab confirmed it" appears once a positive lab result is recorded below.</p>
-    {% endif %}
   {% endif %}
   <details class="tech-details">
     <summary>Technical details</summary>
@@ -58,104 +58,6 @@
   </details>
 </section>
 
-<section class="card" aria-labelledby="lab-title">
-  <h2 id="lab-title">Lab follow-up</h2>
-  <p class="muted">Record each sample sent to the lab, then its result and the lab's images or report.
-    Results are entered by the vet from the lab's report: the system does not read or interpret
-    the images, and it makes no diagnosis.</p>
-
-  {% for s in samples %}
-    <article class="sample" id="sample-{{ s.id }}">
-      <header class="sample-head">
-        <strong>{{ s.get_test_display }}</strong> on {{ s.get_sample_type_display|lower }}
-        {% if s.tested_for %}· for {{ s.tested_for }}{% endif %}
-        <span class="chip r-{{ s.result }}">{{ s.get_result_display }}</span>
-        {% if s.simulated %}<span class="chip sim">SIMULATED</span>{% endif %}
-      </header>
-      <p class="sample-meta">
-        Taken {{ s.taken_at|date:"Y-m-d H:i" }} by {{ s.taken_by.get_username|default:"?" }}
-        {% if s.lab_name %}· lab: {{ s.lab_name }}{% endif %}
-        {% if s.note %}· “{{ s.note }}”{% endif %}
-        {% if s.result_at %}<br>Result {{ s.result_at|date:"Y-m-d H:i" }}, entered by {{ s.result_by.get_username|default:"?" }}
-          {% if s.result_note %}· “{{ s.result_note }}”{% endif %}{% endif %}
-      </p>
-
-      {% if s.files.all %}
-        <div class="lab-files">
-          {% for f in s.files.all %}
-            <figure class="lab-file">
-              {% if f.kind == "image" %}
-                <button type="button" class="zoom-open lab-thumb" data-src="{% url 'lab:file' f.id %}"
-                        data-title="{{ f.original_name }}{% if f.caption %} — {{ f.caption }}{% endif %}"
-                        aria-label="Enlarge {{ f.original_name }}">
-                  <img src="{% url 'lab:file' f.id %}" alt="{{ f.caption|default:f.original_name }}" loading="lazy">
-                </button>
-              {% else %}
-                <a class="lab-thumb pdf" href="{% url 'lab:file' f.id %}" target="_blank" rel="noopener">PDF</a>
-              {% endif %}
-              <figcaption>
-                <span class="file-name">{{ f.original_name }}</span>
-                {% if f.caption %}<span>{{ f.caption }}</span>{% endif %}
-                <span class="muted">{{ f.size|filesizeformat }} · {{ f.uploaded_by.get_username|default:"?" }} ·
-                  <a href="{% url 'lab:file' f.id %}?download=1">download</a></span>
-              </figcaption>
-            </figure>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <div class="sample-forms">
-        {% if perms.lab.record_lab_result %}
-        <form method="post" action="{% url 'lab:sample-result' s.id %}" class="inline-form">
-          {% csrf_token %}
-          <label>Result
-            <select name="result">
-              {% for value, label in result_form.base_fields.result.choices %}
-                <option value="{{ value }}"{% if value == s.result %} selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
-          </label>
-          <label>Result date <input type="datetime-local" name="result_at"></label>
-          <label class="grow">Lab comment <input name="note" maxlength="500" value="{{ s.result_note }}"></label>
-          <button type="submit" class="primary">Save result</button>
-        </form>
-        {% endif %}
-        {% if perms.lab.add_labfile %}
-
-        <form method="post" action="{% url 'lab:files-upload' s.id %}" enctype="multipart/form-data" class="inline-form upload">
-          {% csrf_token %}
-          <label class="grow">Lab images or report
-            <input type="file" name="files" multiple required accept="image/jpeg,image/png,image/webp,application/pdf">
-          </label>
-          <label class="grow">Caption <input name="caption" maxlength="200" placeholder="e.g. ELISA plate, blood smear ×100"></label>
-          <button type="submit" class="primary">Upload</button>
-        </form>
-        <p class="muted small-note">JPEG, PNG, WebP or PDF, up to {{ max_mb }} MB each, 10 files at a time.
-          Files are private: only logged-in users can open them.</p>
-        {% endif %}
-        {% if not perms.lab.record_lab_result and not perms.lab.add_labfile %}
-          <p class="muted small-note">Your role can view lab records but not change them.</p>
-        {% endif %}
-      </div>
-    </article>
-  {% empty %}
-    <p class="muted">No sample recorded yet.</p>
-  {% endfor %}
-
-  {% if perms.lab.add_labsample %}
-  <details class="new-sample"{% if not samples %} open{% endif %}>
-    <summary>Record a sample sent to the lab</summary>
-    <form method="post" action="{% url 'lab:sample-create' alert.id %}" class="sample-form">
-      {% csrf_token %}
-      {% for field in sample_form %}
-        <label>{{ field.label }} {{ field }}</label>
-      {% endfor %}
-      <button type="submit" class="primary">Record sample</button>
-    </form>
-  </details>
-  {% endif %}
-</section>
-
 <section class="card">
   <h2>History</h2>
   <ul class="events">
@@ -168,25 +70,6 @@
         {{ e.from_status|plain_status }} → {{ e.to_status|plain_status }}{% if e.note %} — “{{ e.note }}”{% endif %}</li>
     {% endfor %}
   </ul>
-  {% if alert.status == "lab_confirmed" %}
-    <p class="muted">To understand a confirmed disease, the <a href="{% url 'viewer3d:index' %}">3D structures</a>
-      page shows the virus structure (educational).</p>
-  {% endif %}
 </section>
 
-<div id="zoom" class="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zoom-title">
-  <div class="zoom-bar">
-    <span id="zoom-title"></span>
-    <span>
-      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
-      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
-      <button type="button" data-zoom="reset">Reset</button>
-      <button type="button" data-zoom="close" aria-label="Close">✕</button>
-    </span>
-  </div>
-  <div class="zoom-stage"><img id="zoom-img" alt=""></div>
-</div>
-{% endblock %}
-{% block scripts %}
-<script src="{% asset 'js/viewer3d.js' %}"></script>
 {% endblock %}

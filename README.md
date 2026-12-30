@@ -4,7 +4,7 @@ Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovat
 
 > **Status (2026-12-27):** implemented and tested — backend ingestion (herd, telemetry, IoTDA
 > push), AI (Isolation Forest + autoencoder) and live scoring, alert & herd-warning rules with
-> console SMS, lab follow-up, geofence, roles, dashboard (incl. phone/PWA, outbreak map, AI
+> console SMS, farmer check with the vet told by SMS and e-mail, geofence, roles, dashboard (incl. phone/PWA, outbreak map, AI
 > feedback), `/3d/` viewer, simulator. The end-to-end scenario ran locally on simulated data;
 > the AI was also measured on real cows from the public MmCows dataset (see `ai/README.md`).
 > Firmware compiles (not yet run on a board). `infra/docker-compose.yml` is written (untested
@@ -15,17 +15,20 @@ Early livestock anomaly monitoring — Huawei ICT Competition 2026-2027, Innovat
 A collar on each animal measures body temperature, activity, heart rate and GPS position.
 The measurements reach a Django backend, an AI model compares each animal with its own normal
 behaviour and returns an anomaly score, and when an anomaly persists the farmer receives an SMS
-with the animal's number and position. A vet or the farmer then examines the animal and records
-the outcome in the dashboard. At the cow, the **farmer check** (a 3D cow with the zones to
+with the animal's number and position. **The app is for the farmer**: the vet and the lab do not
+use it. At the cow, the **farmer check** (a 3D cow with the zones to
 examine) helps the farmer even without the vet: it starts from what the collar's AI saw, the
 farmer answers simple questions part by part (with example photos), and the page says **when to
 call the vet** (now, today, or watch her) and what to do meanwhile. For "now" and "today" the
-vet is **told automatically by SMS and e-mail**. The check is saved on the alert. Every checked cow with a lab
-result becomes a case for a **learning loop**: the rules are measured against the lab, and a
-symptom AI (`ai/symptoms.py`) is trained only once there are enough real confirmed cases.
+vet is **told automatically by SMS and e-mail**. The check is saved on the alert. The farmer
+closes the alert: "she is fine now", "false alarm", or "the vet found an illness" with what the
+vet said. Every checked cow closed that way becomes a case for a **learning loop**: the rules are
+measured against what the vet found, and a symptom AI (`ai/symptoms.py`) is trained only once
+there are enough real cases.
 
-**The system helps the vet diagnose; it never decides in their place.** An alert is not a
-diagnosis, the farmer check says when to call the vet (never a disease), and the lab confirms.
+**The system helps the farmer spot a sick animal and tell the vet; it never makes a diagnosis.**
+An alert is not a diagnosis, the farmer check says when to call the vet (never a disease), and
+the vet decides what she has.
 
 ## Architecture
 

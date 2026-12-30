@@ -13,7 +13,6 @@ urlpatterns = [
     path("api/telemetry/", TelemetryIngestView.as_view(), name="telemetry-ingest"),
     path("api/iotda/push/", IotdaPushView.as_view(), name="iotda-push"),
     path("3d/", include("viewer3d.urls")),
-    path("", include("lab.urls")),
     path("", include("exam.urls")),
     path("", include("dashboard.urls")),
 ]

@@ -26,23 +26,18 @@
     <dt><span class="big-btn s-examining">I'm checking her</span></dt>
     <dd>Press it when you go to the cow. The others see that someone is on the way.</dd>
     <dt><span class="big-btn s-resolved">She is fine now</span></dt>
-    <dd>She was checked and is OK, or she was treated. This closes the alert. (Vet only.)</dd>
+    <dd>She was checked and is OK, or she was treated. This closes the alert.</dd>
     <dt><span class="big-btn s-false_alarm">False alarm</span></dt>
-    <dd>Nothing was wrong with her. This closes the alert and helps the system make fewer mistakes. (Vet only.)</dd>
-    <dt><span class="big-btn s-lab_confirmed">Lab confirmed it</span></dt>
-    <dd>Appears after a positive lab result is recorded on the alert. (Vet only.)</dd>
+    <dd>Nothing was wrong with her. This closes the alert and helps the system make fewer mistakes.</dd>
+    <dt><span class="big-btn s-vet_found">The vet found an illness</span></dt>
+    <dd>The vet came and said what she has. Write it in ("foot-and-mouth disease", "BVD"…): this
+      closes the alert and teaches the symptom AI which signs went with which illness.</dd>
   </dl>
   <p class="muted">Buttons that close an alert ask you to confirm first. You only see the buttons your role may use.</p>
 
   <h2>Who does what</h2>
-  <table class="help-roles">
-    <thead><tr><th>Role</th><th>Can do</th></tr></thead>
-    <tbody>
-      <tr><td>Farmer</td><td>Sees every cow, presses "I'm checking her".</td></tr>
-      <tr><td>Vet</td><td>Everything: closes alerts, records lab samples, closes the herd warning.</td></tr>
-      <tr><td>Lab</td><td>Enters lab results and uploads the lab's images and reports.</td></tr>
-    </tbody>
-  </table>
+  <p>The app is for the farmer: it shows which cow to look at, helps you check her on the 3D cow,
+    and tells the vet by SMS and e-mail when needed. The vet does not need an account.</p>
 
   <h2>When several cows are unwell</h2>
   <p>If 3 cows get an alert within 24 hours, a red <strong>herd warning</strong> appears and one SMS is sent.
