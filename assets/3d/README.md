@@ -38,7 +38,7 @@ Images can be zoomed; models can be rotated with the mouse or a finger.
   python assets\3d\tools\make_studio_env.py                      # lighting, numpy only
   ```
 
-- `cow-exam.glb` and `cow-exam.zones.json` — **cow for the examination guide** (`/alerts/<id>/exam/`),
+- `cow-exam.glb` and `cow-exam.zones.json` — **cow for the farmer check** (`/alerts/<id>/exam/`),
   written by `tools/build_cow.py` (2026-12-29). A Holstein-like dairy cow modelled from simple
   shapes (signed distance fields blended together, marching cubes, Taubin smoothing), about
   90 000 triangles, 2.4 MB. One mesh and one material per examination zone (Body, Head, Eyes,

@@ -14,8 +14,7 @@ class Command(BaseCommand):
         s = learning_summary()
         w = self.stdout.write
         w(f"Cases: {s['cases']} examined alerts ({s['real']} real, {s['simulated']} simulated: not counted)")
-        w(f"Real cases: {s['with_farmer_check']} with a farmer check, {s['with_vet_exam']} with a vet "
-          f"exam, {s['with_lab_result']} with a lab result")
+        w(f"Real cases: {s['with_farmer_check']} with a farmer check, {s['with_lab_result']} with a lab result")
         m = s["min"]
         w(f"\nTraining needs, per disease: {m['positive']} positive and {m['negative']} negative lab "
           f"results, {m['cases']} labelled cases (real only)")
@@ -29,6 +28,3 @@ class Command(BaseCommand):
         w(f"  Farmer check 'Call the vet now' for foot-and-mouth disease: {f['tp']} of {f['positives']} "
           f"positive cases (sensitivity {pct(f['sensitivity'])}); not sent 'now' for {f['tn']} of "
           f"{f['negatives']} negative cases (specificity {pct(f['specificity'])})")
-        v = s["rules"]["vet_top3"]
-        w(f"  Vet guide: the disease the lab found was in the first 3 for {v['hits']} of {v['cases']} "
-          f"cases ({pct(v['share'])})")

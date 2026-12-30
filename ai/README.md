@@ -166,9 +166,9 @@ pytest ai
 
 ## Symptom AI (learning loop)
 
-The examination guide (backend `exam` app) uses rules today. Every examined alert is kept as a
+The farmer check (backend `exam` app) uses rules today. Every checked alert is kept as a
 case: what the collar measured, the farmer's answers (yes / not sure / no, unanswered kept
-apart), the vet's ticks, and the lab results by disease. `symptoms.py` learns from those cases
+apart), and the lab results by disease. `symptoms.py` learns from those cases
 which signs point to a disease: logistic regression (its weights can be read sign by sign),
 classes balanced, measured by stratified cross-validation (AUC, sensitivity, specificity) and
 compared with the farmer rule "Call the vet now" for foot-and-mouth disease.

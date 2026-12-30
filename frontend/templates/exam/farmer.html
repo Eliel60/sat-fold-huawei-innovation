@@ -23,7 +23,6 @@
 
 <form method="post" id="exam-form" data-assess="{% url 'exam:assess' alert.id %}">
 {% csrf_token %}
-<input type="hidden" name="mode" value="farmer">
 <section class="structure exam-layout" aria-label="3D cow and questions">
   <div class="structure-stage exam-stage" id="stage">
     <model-viewer id="cow" src="{% url 'exam:cow-model' %}" alt="3D cow with the parts to check"

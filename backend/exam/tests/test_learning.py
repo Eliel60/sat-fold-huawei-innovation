@@ -49,11 +49,7 @@ def test_case_keeps_yes_unsure_no_and_unanswered_apart():
     c = L.case_of(a)
     assert c["farmer_foot_vesicles"] == 1.0 and c["farmer_drooling"] == 0.5
     assert c["farmer_lameness"] == 0.0 and c["farmer_mouth_vesicles"] is None
-    assert c["collar_fever"] == 1 and c["vet_fever"] is None and c["lab_fmd"] is None
-    ClinicalExam.objects.create(alert=a, kind=ClinicalExam.VET, signs=["mouth_vesicles"],
-                                result={"diseases": [{"id": "fmd"}, {"id": "vs"}]})
-    c = L.case_of(a)
-    assert c["vet_mouth_vesicles"] == 1 and c["vet_fever"] == 0 and c["vet_top"] == "fmd;vs"
+    assert c["collar_fever"] == 1 and c["lab_fmd"] is None and "vet_fever" not in c
 
 
 @pytest.mark.django_db

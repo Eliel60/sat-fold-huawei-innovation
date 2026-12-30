@@ -4,7 +4,7 @@
 > `scoring` (Score, live scoring, `train_model`), `alerts` (consecutive-anomaly rule, herd
 > warnings, console SMS, status changes; one open alert per animal), `lab`, `geofence`,
 > `accounts` (roles), `dashboard` (incl. phone/PWA, outbreak map, AI feedback), `viewer3d`,
-> `exam` (clinical examination guide), admin. Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
+> `exam` (farmer check on a 3D cow, vet told by SMS and e-mail, learning loop), admin. Huawei backends (ModelArts scoring, SMN SMS) raise `NotImplementedError` (Phase 3).
 
 ## Layout
 
@@ -22,7 +22,7 @@ backend/
   lab/               LabSample, LabFile: lab follow-up of an alert, private file uploads
   dashboard/         "What to do now" list and plain words (plain.py), map, curves, help, status changes
   viewer3d/          /3d/ page reading assets/3d/catalog.json
-  exam/              ClinicalExam; examination guide: signs by zone and compatible diseases (knowledge.py)
+  exam/              ClinicalExam (farmer check), VetNotification; questions and urgency rules (knowledge.py), learning loop (learning.py)
 ```
 
 ## Models (summary)

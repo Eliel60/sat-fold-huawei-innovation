@@ -7,8 +7,8 @@ from exam.learning import build_cases
 
 
 class Command(BaseCommand):
-    help = ("Write every examined alert as a case for the symptom AI (DATA_CONTRACT §14): what the "
-            "collar measured, what the farmer answered, what the vet ticked, and the lab results. "
+    help = ("Write every checked alert as a case for the symptom AI (DATA_CONTRACT §14): what the "
+            "collar measured, what the farmer answered, and the lab results. "
             "Then: python -m ai.symptoms cases.csv --label fmd")
 
     def add_arguments(self, parser):

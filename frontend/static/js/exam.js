@@ -1,7 +1,6 @@
-// Examination guide on the 3D cow (vet guide and farmer check): click a zone -> its checklist
-// opens, the zone is highlighted and the camera zooms on it; ticking a sign (vet) or answering a
-// question (farmer) refreshes the result from the server (same code as the recorded result).
-// Works without JS: the form still records the examination.
+// Farmer check on the 3D cow: click a zone -> its questions open, the zone is highlighted and the
+// camera zooms on it; each answer refreshes "What to do" from the server (same code as the saved
+// result). Works without JS: the form still saves the check.
 (function () {
   "use strict";
   const form = document.getElementById("exam-form");
@@ -92,8 +91,7 @@
   function counts() {
     const n = {};
     form.querySelectorAll(".zone-group").forEach((g) => {
-      // vet: ticked signs; farmer: questions answered "yes"
-      n[g.dataset.zone] = g.querySelectorAll("input[name=signs]:checked, input[type=radio][value=yes]:checked").length;
+      n[g.dataset.zone] = g.querySelectorAll("input[type=radio][value=yes]:checked").length;   // answered "yes"
     });
     document.querySelectorAll("[data-count-for]").forEach((el) => {
       const k = n[el.dataset.countFor] || 0;
@@ -122,7 +120,7 @@
     }, 150);
   }
   form.addEventListener("change", (e) => {
-    if (e.target.name === "signs" || e.target.name.startsWith("q_")) refresh();
+    if (e.target.name.startsWith("q_")) refresh();
   });
   counts();
 })();

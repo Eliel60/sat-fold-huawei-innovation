@@ -29,18 +29,16 @@ Runs on a Windows PC, no Huawei Cloud account, SQLite by default.
 - [x] First measurement on real cows (added 2026-12-29): public MmCows dataset, 10 dairy
       cows, 2 weeks. False alerts on real data 7.4 per 100 cow-days; illnesses added to real
       readings for detection; real sick animals still to be measured (`ai/README.md`).
-- [x] Clinical examination guide (added 2026-12-29): 3D cow with the zones to examine,
-      checklist of signs, compatible diseases (decision support, not probabilities), WOAH
-      steps when a blister is seen, exam saved on the alert. The signs of the diseases other
-      than foot-and-mouth disease and the order of the list are to be validated by a vet.
+- [x] 3D cow with the zones to examine (added 2026-12-29). A vet guide on it (checklist of
+      signs, compatible diseases) was removed on 2026-12-30: the 3D cow now serves the farmer check.
 - [x] Farmer check (added 2026-12-30): the farmer, without the vet, starts from what the
       collar's AI saw, answers plain questions on the 3D cow and gets when to call the vet
       (now / today / watch), what to do meanwhile and a message for the vet. Urgency rules
       beyond WOAH's "call now" signs are to be validated by a vet.
 - [x] Example photos for the farmer questions (added 2026-12-30): 13 real cases (Wikimedia
       Commons, credited) for 9 signs.
-- [x] Learning loop (added 2026-12-30): every examined alert is a case (collar, farmer answers,
-      vet ticks, lab result by disease); the AI feedback page and `learning_report` measure the
+- [x] Learning loop (added 2026-12-30): every checked alert is a case (collar, farmer answers,
+      lab result by disease); the AI feedback page and `learning_report` measure the
       rules against the lab; `ai/symptoms.py` trains a symptom model only on enough real cases
       (10 positive, 10 negative, 50 in all). Not trained yet: no real case.
 - [x] Vet told automatically after a farmer check (added 2026-12-30): SMS (console; Huawei SMN

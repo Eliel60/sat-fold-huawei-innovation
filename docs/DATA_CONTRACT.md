@@ -331,7 +331,6 @@ user can view every page; actions need a permission:
 | record a lab sample | `lab.add_labsample` | | ✓ | |
 | upload lab files | `lab.add_labfile` | | ✓ | ✓ |
 | enter a lab result | `lab.record_lab_result` | | ✓ | ✓ |
-| record a clinical examination | `exam.add_clinicalexam` | | ✓ | |
 | record a farmer check | `exam.record_farmer_check` | ✓ | ✓ | |
 
 `python backend\manage.py assign_role <username> farmer|vet|lab [--remove]`. Superusers have
@@ -343,27 +342,20 @@ changes nothing. `python backend\manage.py export_labels --out labels.csv` write
 closed alert: `alert_id, animal, opened_at, last_anomaly_at, outcome, score, reasons,
 lab_results, simulated`.
 
-## 13. Clinical examination guide
+## 13. Farmer check
 
-Decision support for the vet at the cow (`backend/exam/`). **The system helps the vet
-diagnose; it never decides in their place.**
+Decision support at the cow, for the farmer before the vet comes (`backend/exam/`). **The system
+helps the vet diagnose; it never decides in their place.** (A vet guide listing compatible
+diseases existed from 2026-12-29 to 2026-12-30; it was removed.)
 
-- Signs by zone and diseases: `backend/exam/knowledge.py`. 7 zones, 29 signs, 9 diseases
-  ranked (foot-and-mouth disease, vesicular stomatitis, BVD/mucosal disease, IBR, bluetongue,
-  EHD, bovine mammillitis, bovine papular stomatitis, malignant catarrhal fever).
-- Order: the sum of the weights of the matching signs (1 fits, 2 typical, 3 hallmark), minus 2
-  for each sign that does not fit; a disease is listed from 2. **The order is not a
-  probability.**
-- Sources: foot-and-mouth disease signs, lesion sites, the list of similar diseases, samples and
-  lab tests come from WOAH (technical disease card 2013, leaflets 2023). The other diseases'
-  distinguishing signs and the weights are general veterinary knowledge, marked `*` on the
-  page: **to be validated by a veterinarian before real use.**
-- A blister (vesicle) anywhere means "vesicular disease suspected": foot-and-mouth disease
-  cannot be told apart from vesicular stomatitis by examination, so the page shows the WOAH
-  steps (report to the veterinary authorities, stop movements, samples, transport, lab tests).
+- Zones and signs: `backend/exam/knowledge.py`, 7 zones (mouth, muzzle, eyes, feet, udder,
+  rear, general state), 29 signs. Sources: the foot-and-mouth disease signs and lesion sites, and
+  what to do, come from WOAH (technical disease card 2013, leaflets 2023); the other signs and
+  the levels other than "now" are general veterinary practice: **to be validated by a
+  veterinarian before real use.**
 - Signs the collar measured (`reasons` "temperature high" → fever, "activity low" → moves
-  less; an open herd warning → several animals) start ticked; the vet can untick them.
-- **Farmer check** (farmers; `knowledge.FARMER`, `knowledge.triage`): one or more plain
+  less; an open herd warning → several animals) start at "yes"; the farmer can change them.
+- **Questions** (`knowledge.FARMER`, `knowledge.triage`): one or more plain
   questions per zone (25 in all), answered yes / no / not sure; collar-measured signs start at
   "yes". The answer is how urgent it is to call the vet, never a disease:
   - **now**: any blister, young calves dying, horses with the same sores, or drooling with
@@ -396,20 +388,18 @@ diagnose; it never decides in their place.**
   - Sending never blocks the farmer: an error is stored with the message; the farmer is told
     "Could not tell the vet by …: call the vet yourself", and the alert page shows it.
   - Huawei (Phase 3): SMN sends both SMS and e-mail to the subscribers of a topic.
-- `ClinicalExam`: `alert`, `kind` (vet / farmer), `examined_by`, `examined_at`, `signs` (codes ticked or answered yes), `unsure` (farmer: codes answered "not sure"), `measured`
-  (codes the collar measured), `notes` (≤ 1000 characters), `result` (vet: the list shown, kept
-  to compare later with the lab result; farmer: the urgency level and why), `simulated`
-  (copied from the alert).
+- `ClinicalExam`: `alert`, `kind` (farmer), `examined_by`, `examined_at`, `signs` (codes answered yes), `unsure` (codes answered "not sure"), `absent` (codes answered "no"), `measured`
+  (codes the collar measured), `notes` (≤ 1000 characters), `result` (the urgency level and
+  why), `simulated` (copied from the alert).
 
 ## 14. Learning loop (symptom AI)
 
-Each examined alert becomes a case for the symptom AI (`backend/exam/learning.py`,
+Each checked alert becomes a case for the symptom AI (`backend/exam/learning.py`,
 `ai/symptoms.py`). Nothing here changes the guide automatically.
 
 - **Features**, one column per sign code (§13): `collar_<code>` (1 measured by the collar, else
-  0), `farmer_<code>` (1 yes, 0.5 not sure, 0 no, empty = not asked or not answered),
-  `vet_<code>` (1 ticked, 0 not ticked, empty = no vet exam). Plus `farmer_level` and `vet_top`
-  (the guide's first 3 diseases), to measure the rules.
+  0), `farmer_<code>` (1 yes, 0.5 not sure, 0 no, empty = not asked or not answered). Plus
+  `farmer_level`, to measure the rules.
 - **Labels**: `lab_<disease>` from the lab results, by what the lab looked for (`tested_for`, free
   text matched per disease, e.g. "FMD", "foot and moth desease", "BVD", "bluetongue"): 1 a
   positive result, 0 only negative results, empty = not tested or pending. `outcome` = how the
@@ -418,7 +408,6 @@ Each examined alert becomes a case for the symptom AI (`backend/exam/learning.py
   50 labelled cases for the disease. Below that, `python -m ai.symptoms` refuses.
 - **Rules measured against the lab** (`learning_report`, AI feedback page): for foot-and-mouth
   disease, how many lab-positive cases the farmer check sent "Call the vet now" (sensitivity)
-  and how many lab-negative cases it did not (specificity); for the vet guide, how often the
-  disease the lab found was among the first 3.
+  and how many lab-negative cases it did not (specificity).
 - `python backend\manage.py export_cases --out cases.csv [--real-only]`, then
   `python -m ai.symptoms cases.csv --label fmd`.

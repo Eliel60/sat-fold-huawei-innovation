@@ -118,8 +118,7 @@ def alert_detail(request, alert_id):
         # a positive lab result for foot-and-mouth disease -> offer the 3D view of that virus
         "fmd_positive": any(s.result == LabSample.POSITIVE and mentions_fmd(s.tested_for)
                             for s in samples),
-        # the vet's last clinical examination and the farmer's last check (exam app)
-        "last_exam": alert.exams.filter(kind="vet").select_related("examined_by").first(),
+        # the farmer's last check (exam app) and the messages sent to the vet
         "last_check": alert.exams.filter(kind="farmer").select_related("examined_by").first(),
         "vet_notices": alert.vet_notifications.all(),
         "sample_form": SampleForm(initial={"taken_at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")}),

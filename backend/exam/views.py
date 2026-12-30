@@ -1,9 +1,6 @@
-"""Clinical examination guide on a 3D cow, in two modes.
-
-- Farmer check (farmers): plain questions zone by zone, starting from what the collar's AI saw,
-  and how urgent it is to call the vet. Never a disease name as an answer.
-- Vet guide (vet, lab, staff): checklist of signs and the diseases compatible with them.
-Decision support: the vet decides, the lab confirms."""
+"""Farmer check on a 3D cow: plain questions zone by zone, starting from what the collar's AI saw,
+and how urgent it is to call the vet; the vet is told automatically. Never a disease name as an
+answer: the vet decides, the lab confirms."""
 import json
 
 from django.conf import settings
@@ -19,13 +16,11 @@ from accounts.roles import status_permission
 from alerts.models import Alert, HerdAlert
 from alerts.services import TransitionError, change_status
 from dashboard.plain import reasons_sentence, vet_phone
-from dashboard.templatetags.plain import can_see_analysis
 
 from . import knowledge as K
 from .models import ClinicalExam
 from .notify import notify_vet
 
-RECORD = "exam.add_clinicalexam"
 FARMER_RECORD = "exam.record_farmer_check"
 MODEL_FILE = "cow-exam.glb"
 ZONES_FILE = "cow-exam.zones.json"
@@ -53,20 +48,6 @@ def _zones():
     return out
 
 
-def _checklist(ticked, measured):
-    groups = []
-    for zid, zlabel in K.ZONES.items():
-        items = [{"code": code, "label": label, "source": src,
-                  "checked": code in ticked, "measured": code in measured}
-                 for code, (zone, label, src) in K.SIGNS.items() if zone == zid]
-        groups.append({"id": zid, "label": zlabel, "signs": items})
-    return groups
-
-
-def _ticked(post):
-    return [s for s in post.getlist("signs") if s in K.SIGNS]
-
-
 def _answers(post, with_no=False):
     """Farmer answers: radio q_<code> = yes / no / unsure (unanswered questions are none of them)."""
     order = list(K.SIGNS)
@@ -92,14 +73,6 @@ def _questions(yes, unsure, measured, absent=()):
     return groups
 
 
-def _mode(request):
-    """Vets, lab and staff get the vet guide (diseases); farmers the farmer check (when to call
-    the vet). ?mode=farmer shows a vet what the farmer sees."""
-    if can_see_analysis(request.user) and (request.POST or request.GET).get("mode") != "farmer":
-        return "vet"
-    return "farmer"
-
-
 def _vet_message(alert, t):
     """Text the farmer can send to the vet from their own phone."""
     parts = [f"Cow #{alert.animal.tag}" + (f" ({alert.animal.name})" if alert.animal.name else "")
@@ -123,39 +96,7 @@ def _triage_context(alert, t):
 @login_required
 def exam_page(request, alert_id):
     alert = get_object_or_404(Alert.objects.select_related("animal"), pk=alert_id)
-    measured = K.measured_signs(alert, _herd_warning(alert))
-    if _mode(request) == "farmer":
-        return _farmer_page(request, alert, measured)
-    last = alert.exams.filter(kind=ClinicalExam.VET).first()
-    check = alert.exams.filter(kind=ClinicalExam.FARMER).select_related("examined_by").first()
-    # the vet's ticks decide; to start with: the last vet exam, else what the farmer saw and
-    # the signs the collar measured
-    if last:
-        ticked = list(last.signs)
-    else:
-        ticked = list(dict.fromkeys([*measured, *(check.signs if check else [])]))
-    if request.method == "POST":
-        if not request.user.has_perm(RECORD):
-            messages.error(request, "Your role cannot record an examination. Ask the vet.")
-            return redirect("exam:page", alert_id=alert.id)
-        ticked = _ticked(request.POST)
-        ClinicalExam.objects.create(
-            alert=alert, kind=ClinicalExam.VET, examined_by=request.user, signs=ticked,
-            measured=measured, notes=request.POST.get("notes", "")[:1000],
-            result=K.assess(ticked), simulated=alert.simulated)
-        messages.success(request, f"Examination of cow #{alert.animal.tag} recorded.")
-        return redirect("dashboard:alert", alert_id=alert.id)
-    return render(request, "exam/exam.html", {
-        "alert": alert,
-        "zones": _zones(),
-        "groups": _checklist(ticked, measured),
-        "assessment": K.assess(ticked),
-        "not_ranked": K.NOT_RANKED,
-        "last": last,
-        "check": check,
-        "can_record": request.user.has_perm(RECORD),
-        "simulated_data": alert.simulated,
-    })
+    return _farmer_page(request, alert, K.measured_signs(alert, _herd_warning(alert)))
 
 
 def _farmer_page(request, alert, measured):
@@ -208,16 +149,12 @@ def _farmer_page(request, alert, measured):
 @login_required
 @require_POST
 def assess_view(request, alert_id):
-    """Live result while signs are ticked or questions answered (nothing is stored): the same
-    rules and the same template as the page, so the preview and the recorded result never differ."""
+    """Live result while questions are answered (nothing is stored): the same rules and the same
+    template as the page, so the preview and the saved result never differ."""
     alert = get_object_or_404(Alert.objects.select_related("animal"), pk=alert_id)
-    if _mode(request) == "farmer":
-        t = K.triage(*_answers(request.POST))
-        html = render_to_string("exam/_triage.html", _triage_context(alert, t), request=request)
-        return JsonResponse({**t, "html": html})
-    a = K.assess(_ticked(request.POST))
-    html = render_to_string("exam/_assessment.html", {"a": a}, request=request)
-    return JsonResponse({**a, "html": html})
+    t = K.triage(*_answers(request.POST))
+    html = render_to_string("exam/_triage.html", _triage_context(alert, t), request=request)
+    return JsonResponse({**t, "html": html})
 
 
 @login_required

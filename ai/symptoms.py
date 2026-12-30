@@ -1,7 +1,7 @@
-"""Symptom AI: learn, from REAL examined cases with a lab result, which signs point to a disease.
+"""Symptom AI: learn, from REAL checked cases with a lab result, which signs point to a disease.
 
 Input: the cases exported by `python backend\\manage.py export_cases --out cases.csv` (one row per
-examined alert: collar_*, farmer_*, vet_* sign columns, lab_<disease> labels). No Django import.
+checked alert: collar_* and farmer_* sign columns, lab_<disease> labels). No Django import.
 
 The model is trained only when there are enough real lab results (MIN_POSITIVE positives AND
 MIN_NEGATIVE negatives, MIN_CASES labelled cases; a rule of thumb for a small logistic model).
@@ -52,13 +52,13 @@ def sign_codes(rows):
 
 
 def features(rows):
-    """One value per sign: seen by the farmer or the vet (yes 1, not sure 0.5, no / not asked 0),
-    or measured by the collar. Returns (X, names)."""
+    """One value per sign: seen by the farmer (yes 1, not sure 0.5, no / not asked 0), or
+    measured by the collar. Returns (X, names)."""
     codes = sign_codes(rows)
     X = np.zeros((len(rows), len(codes)))
     for i, r in enumerate(rows):
         for j, c in enumerate(codes):
-            vals = [_num(r.get(f"{src}_{c}")) for src in ("collar", "farmer", "vet")]
+            vals = [_num(r.get(f"{src}_{c}")) for src in ("collar", "farmer")]
             X[i, j] = max([v for v in vals if v is not None] or [0.0])
     return X, codes
 

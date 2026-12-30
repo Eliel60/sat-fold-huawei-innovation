@@ -69,7 +69,7 @@ def email_text(alert, check, t):
         lines += ["", f"Position: {_where(alert)} "
                   f"(https://www.openstreetmap.org/?mlat={alert.lat}&mlon={alert.lon}#map=17/{alert.lat}/{alert.lon})"]
     if settings.SITE_URL:
-        lines += ["", "Open the alert and the examination guide: "
+        lines += ["", "Open the alert: "
                   + settings.SITE_URL + reverse("dashboard:alert", args=[alert.id])]
     lines += ["", "These are the farmer's observations, not a diagnosis: the vet decides."]
     if alert.simulated:

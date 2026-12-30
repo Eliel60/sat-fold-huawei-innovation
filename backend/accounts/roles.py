@@ -2,11 +2,11 @@
 
 Every logged-in user can SEE the dashboard. Actions need a permission:
 
-| Role    | Start examining | Close an alert | Record samples, upload files | Enter lab results | Close a herd alert | Record a clinical exam | Record a farmer check |
-|---------|-----------------|----------------|------------------------------|-------------------|--------------------|------------------------|-----------------------|
-| farmer  | yes             | no             | no                           | no                | no                 | no                     | yes                   |
-| vet     | yes             | yes            | yes                          | yes (from report) | yes                | yes                    | yes                   |
-| lab     | no              | no             | upload files only            | yes               | no                 | no (can view)          | no                    |
+| Role    | Start examining | Close an alert | Record samples, upload files | Enter lab results | Close a herd alert | Record a farmer check |
+|---------|-----------------|----------------|------------------------------|-------------------|--------------------|-----------------------|
+| farmer  | yes             | no             | no                           | no                | no                 | yes                   |
+| vet     | yes             | yes            | yes                          | yes (from report) | yes                | yes                   |
+| lab     | no              | no             | upload files only            | yes               | no                 | no                    |
 
 A superuser has every permission. Assign roles in the admin (Users > Groups) or with
 `python backend\\manage.py assign_role <username> <role>`.
@@ -17,7 +17,7 @@ ROLES = {
     "farmer": ["alerts.examine_alert", "exam.record_farmer_check"],
     "vet": ["alerts.examine_alert", "alerts.close_alert", "alerts.close_herdalert",
             "lab.add_labsample", "lab.add_labfile", "lab.record_lab_result",
-            "exam.add_clinicalexam", "exam.record_farmer_check"],
+            "exam.record_farmer_check"],
     "lab": ["lab.add_labfile", "lab.record_lab_result"],
 }
 
