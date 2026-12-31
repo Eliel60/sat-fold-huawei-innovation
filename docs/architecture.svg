@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/></marker>
+<marker id="arrow-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a96a3"/></marker>
+</defs>
+<rect width="1600" height="900" fill="#ffffff"/>
+<text x="30" y="48" font-size="26" font-weight="bold" fill="#1f2933" text-anchor="start">Livestock Monitor: system architecture</text>
+<text x="30" y="74" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">Collar data goes through Huawei Cloud IoTDA to the server; the AI flags cows that differ from their own normal; the farmer checks and tells the vet.</text>
+<rect x="30" y="90" width="280" height="670" rx="14" fill="#f1f7ee" stroke="#3f7d3a" stroke-width="1.5"/>
+<text x="46" y="118" font-size="14" font-weight="bold" fill="#3f7d3a" text-anchor="start">ON THE FARM</text>
+<rect x="400" y="90" width="300" height="670" rx="14" fill="#fdf1f1" stroke="#c7000b" stroke-width="1.5"/>
+<text x="416" y="118" font-size="14" font-weight="bold" fill="#c7000b" text-anchor="start">HUAWEI CLOUD</text>
+<rect x="790" y="90" width="400" height="670" rx="14" fill="#eef3fa" stroke="#2f5f9e" stroke-width="1.5"/>
+<text x="806" y="118" font-size="14" font-weight="bold" fill="#2f5f9e" text-anchor="start">LIVESTOCK MONITOR SERVER  (Django 6, Python)</text>
+<rect x="1280" y="90" width="290" height="670" rx="14" fill="#f6f3fb" stroke="#6a4c93" stroke-width="1.5"/>
+<text x="1296" y="118" font-size="14" font-weight="bold" fill="#6a4c93" text-anchor="start">PEOPLE</text>
+<rect x="45" y="140" width="250" height="230" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="57" y="163" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">Smart collar</text>
+<text x="57" y="184" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">LILYGO T-Beam (ESP32), C++</text>
+<text x="57" y="202" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• GPS position</text>
+<text x="57" y="220" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Temperature (DS18B20)</text>
+<text x="57" y="238" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Activity (MPU6050)</text>
+<text x="57" y="256" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Heart rate (MAX30102,</text>
+<text x="57" y="274" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">   experimental)</text>
+<text x="57" y="292" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Keeps readings when offline</text>
+<text x="57" y="310" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Code compiles; not yet run</text>
+<text x="57" y="328" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">on a real board</text>
+<rect x="45" y="430" width="250" height="80" rx="9" fill="#ffffff" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="57" y="453" font-size="15" font-weight="bold" fill="#8a96a3" text-anchor="start">LoRaWAN gateway</text>
+<text x="57" y="474" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">Long range, no mobile network</text>
+<text x="57" y="492" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">needed on the farm</text>
+<rect x="45" y="600" width="250" height="130" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="57" y="623" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">Herd simulator (Python)</text>
+<text x="57" y="644" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Simulated cows for the demo,</text>
+<text x="57" y="662" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">always marked as simulated</text>
+<text x="57" y="680" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Sends like a collar (MQTTS),</text>
+<text x="57" y="698" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">or HTTP straight to Django</text>
+<rect x="415" y="140" width="270" height="200" rx="9" fill="#ffffff" stroke="#c7000b" stroke-width="1.6"/>
+<text x="427" y="163" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">IoTDA (IoT Device Access)</text>
+<text x="427" y="184" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Collars connect by MQTTS (8883)</text>
+<text x="427" y="202" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">One device per collar</text>
+<text x="427" y="220" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Data forwarding rule:</text>
+<text x="427" y="238" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">HTTPS push to the server,</text>
+<text x="427" y="256" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">checked with a signed token</text>
+<text x="427" y="274" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Code + tests ready; live run</text>
+<text x="427" y="292" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">needs a Huawei Cloud account</text>
+<rect x="415" y="380" width="270" height="80" rx="9" fill="#ffffff" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="427" y="403" font-size="15" font-weight="bold" fill="#8a96a3" text-anchor="start">ModelArts</text>
+<text x="427" y="424" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">Run the AI scoring in the cloud</text>
+<rect x="415" y="472" width="270" height="80" rx="9" fill="#ffffff" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="427" y="495" font-size="13.5" font-weight="bold" fill="#8a96a3" text-anchor="start">SMN (Simple Message Notification)</text>
+<text x="427" y="516" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">Send the SMS to the vet</text>
+<rect x="415" y="564" width="270" height="80" rx="9" fill="#ffffff" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="427" y="587" font-size="15" font-weight="bold" fill="#8a96a3" text-anchor="start">RDS for MySQL</text>
+<text x="427" y="608" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">Managed database (the server</text>
+<text x="427" y="626" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">already runs on MySQL)</text>
+<rect x="415" y="656" width="270" height="80" rx="9" fill="#ffffff" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="427" y="679" font-size="15" font-weight="bold" fill="#8a96a3" text-anchor="start">OBS (Object Storage)</text>
+<text x="427" y="700" font-size="12.5" font-weight="normal" fill="#8a96a3" text-anchor="start">Model files and backups</text>
+<rect x="805" y="140" width="370" height="70" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="817" y="163" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">1. Data intake</text>
+<text x="817" y="184" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Checks the token, stores every reading</text>
+<rect x="805" y="234" width="370" height="100" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="817" y="257" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">2. AI anomaly score</text>
+<text x="817" y="278" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Isolation Forest (default) or autoencoder</text>
+<text x="817" y="296" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Compares each cow with its own normal</text>
+<text x="817" y="314" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">and with the herd. Never a diagnosis.</text>
+<rect x="805" y="358" width="370" height="90" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="817" y="381" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">3. Alerts</text>
+<text x="817" y="402" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">3 abnormal readings in a row = alert</text>
+<text x="817" y="420" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Also: out of pasture, collar offline, herd</text>
+<rect x="805" y="472" width="370" height="120" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="817" y="495" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">4. Farmer web app (phone friendly)</text>
+<text x="817" y="516" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">My cows table, map (works without</text>
+<text x="817" y="534" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">internet), 3D cow guide, AI feedback</text>
+<text x="817" y="552" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Guided check, treatment history</text>
+<text x="817" y="570" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">After the check: SMS + e-mail to the vet</text>
+<rect x="805" y="640" width="370" height="90" rx="9" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="817" y="663" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">Database</text>
+<text x="817" y="684" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">SQLite (local) or MySQL</text>
+<text x="817" y="702" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Readings, alerts, checks, treatments</text>
+<rect x="1295" y="140" width="260" height="240" rx="9" fill="#ffffff" stroke="#6a4c93" stroke-width="1.6"/>
+<text x="1307" y="163" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">Farmer</text>
+<text x="1307" y="184" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">The only user of the app</text>
+<text x="1307" y="202" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">(phone or PC browser)</text>
+<text x="1307" y="220" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Sees which cow needs a check</text>
+<text x="1307" y="238" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Does the guided check</text>
+<text x="1307" y="256" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Records what the vet gave</text>
+<text x="1307" y="274" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Gets the alert on the phone</text>
+<text x="1307" y="292" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Sees the farm map, even</text>
+<text x="1307" y="310" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">   without internet</text>
+<rect x="1295" y="560" width="260" height="170" rx="9" fill="#ffffff" stroke="#6a4c93" stroke-width="1.6"/>
+<text x="1307" y="583" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="start">Veterinarian</text>
+<text x="1307" y="604" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">No app to learn</text>
+<text x="1307" y="622" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Gets an SMS and an e-mail</text>
+<text x="1307" y="640" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">   with what the farmer saw</text>
+<text x="1307" y="658" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">• Decides and treats</text>
+<path d="M295,220 H413" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="355" y="192" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">MQTTS</text>
+<text x="355" y="206" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">(Wi-Fi now)</text>
+<path d="M170,370 V428" fill="none" stroke="#8a96a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-p)"/>
+<text x="178" y="403" font-size="11.5" font-weight="normal" fill="#8a96a3" text-anchor="start">LoRa radio</text>
+<path d="M295,470 H355 V300 H413" fill="none" stroke="#8a96a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-p)"/>
+<text x="302" y="486" font-size="11.5" font-weight="normal" fill="#8a96a3" text-anchor="start">LoRaWAN</text>
+<path d="M295,665 H370 V322 H413" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="303" y="657" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">demo data</text>
+<path d="M685,240 H745 V175 H803" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="745" y="160" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">HTTPS push</text>
+<path d="M990,210 V232" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990,334 V356" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990,448 V470" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990,594 V638" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M685,420 H745 V300 H803" fill="none" stroke="#8a96a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-p)"/>
+<path d="M803,560 H745 V512 H687" fill="none" stroke="#8a96a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-p)"/>
+<path d="M685,604 H745 V685 H803" fill="none" stroke="#8a96a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-p)"/>
+<path d="M1175,420 H1235 V350 H1293" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1206" y="437" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">alert</text>
+<path d="M1360,380 V532 H1177" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1228" y="524" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">uses the app</text>
+<path d="M1175,575 H1235 V635 H1293" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1210" y="552" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">SMS +</text>
+<text x="1210" y="566" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">e-mail</text>
+<path d="M1293,262 H1177" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1235" y="225" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">check result:</text>
+<text x="1235" y="239" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">true alert or</text>
+<text x="1235" y="253" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">false alarm</text>
+<text x="1235" y="282" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="middle">the AI learns</text>
+<line x1="30" y1="800" x2="80" y2="800" stroke="#1f2933" stroke-width="2"/>
+<text x="90" y="805" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">Built: code and automated tests</text>
+<line x1="330" y1="800" x2="380" y2="800" stroke="#8a96a3" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="390" y="805" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">Planned: not built yet</text>
+<rect x="580" y="790" width="22" height="20" rx="4" fill="#fdf1f1" stroke="#c7000b" stroke-width="1.5"/>
+<text x="612" y="805" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">Huawei Cloud service</text>
+<text x="30" y="840" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">Rule: the system helps the farmer spot a sick cow and tell the vet. It never makes a diagnosis.</text>
+<text x="30" y="864" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">Languages: C++ (collar firmware), Python (Django server, AI, simulator), HTML/CSS/JavaScript (web app).</text>
+</svg>

@@ -32,6 +32,11 @@ the vet decides what she has.
 
 ## Architecture
 
+![System architecture](docs/architecture.png)
+
+Full diagram: [docs/architecture.svg](docs/architecture.svg) (solid = built and tested, dashed =
+planned). Regenerate it with `python docs/tools/make_architecture.py`.
+
 ```
  Collar (LILYGO T-Beam)          Huawei Cloud (Phase 3)          Backend (Django)
  ┌──────────────────┐  MQTT   ┌───────────┐  HTTP push   ┌───────────────────────────┐
